@@ -160,6 +160,7 @@ export class TrafficWindow {
     this.totals = { time: now, upload: uploadTotal, download: downloadTotal }
     const samples = new Map<string, Sample>()
     let partial = false
+    let proxyBytes = 0
     for (const connection of frame.connections ?? []) {
       const { id, start, upload, download } = connection
       const chains = connection.chains ?? []
@@ -192,6 +193,7 @@ export class TrafficWindow {
           old.chains.length !== chains.length ||
           old.chains.some((hop, index) => hop !== chains[index]))
       if (exit === 'reject' && !changed) continue
+      if (exit === 'proxy' && !changed) proxyBytes += up + down
       record(
         bucket,
         connection,
@@ -206,6 +208,28 @@ export class TrafficWindow {
     for (const key of this.minutes.keys()) {
       if (key <= minute - 60 * MINUTE || key > minute) this.minutes.delete(key)
     }
+    return { bucket, proxyBytes }
+  }
+}
+
+export const mergeMinute = (target: TrafficMinute, minute: TrafficMinute) => {
+  if (minute.first - target.last > FRAME_TIMEOUT && !minute.gaps) target.gaps++
+  target.last = minute.last
+  target.gaps += minute.gaps
+  target.rejected += minute.rejected
+  target.coreBytes += minute.coreBytes
+  for (const [key, usage] of minute.rows) {
+    const previous = target.rows.get(key)
+    if (!previous) {
+      target.rows.set(key, { ...usage, routes: new Set(usage.routes) })
+      continue
+    }
+    previous.upload += usage.upload
+    previous.download += usage.download
+    for (const route of usage.routes) {
+      if (previous.routes.size >= 12) break
+      previous.routes.add(route)
+    }
   }
 }
 
@@ -214,39 +238,51 @@ export const summarizeTraffic = (
   since: number,
 ) => {
   const totals = { proxy: 0, direct: 0, unknown: 0, inner: 0 }
-  const apps = new Map<string, Usage>()
-  let first: number | undefined
-  let last = 0
-  let rejected = 0
-  let gaps = 0
+  let merged: TrafficMinute | undefined
   let proxyBytes = 0
-  let coreBytes = 0
   for (const minute of minutes) {
     if (minute.last < since) continue
-    first ??= minute.first
-    last = minute.last
-    gaps += minute.gaps
-    rejected += minute.rejected
-    coreBytes += minute.coreBytes
-    for (const [key, usage] of minute.rows) {
-      const bytes = usage.upload + usage.download
-      totals[usage.category] += bytes
-      if (usage.exit === 'proxy') proxyBytes += bytes
-      const previous = apps.get(key)
-      if (!previous) {
-        apps.set(key, { ...usage, routes: new Set(usage.routes) })
-        continue
-      }
-      previous.upload += usage.upload
-      previous.download += usage.download
-      for (const route of usage.routes) {
-        if (previous.routes.size >= 12) break
-        previous.routes.add(route)
-      }
-    }
+    merged ??= newMinute(minute.first)
+    mergeMinute(merged, minute)
+  }
+  const { last, gaps, rejected, coreBytes, rows: apps } = merged ?? newMinute(0)
+  for (const usage of apps.values()) {
+    const bytes = usage.upload + usage.download
+    totals[usage.category] += bytes
+    if (usage.exit === 'proxy') proxyBytes += bytes
   }
   const rows = [...apps.values()].sort(
     (a, b) => b.upload + b.download - a.upload - a.download,
   )
-  return { totals, rows, first, last, gaps, rejected, proxyBytes, coreBytes }
+  return {
+    totals,
+    rows,
+    first: merged?.first,
+    last,
+    gaps,
+    rejected,
+    proxyBytes,
+    coreBytes,
+  }
+}
+
+export class ProxyTrafficAlert {
+  private samples: Array<{ time: number; bytes: number }> = []
+  private total = 0
+  private triggered = false
+
+  observe(time: number, bytes: number, thresholdMiB: number) {
+    while (this.samples.length && this.samples[0].time <= time - 5 * MINUTE) {
+      this.total -= this.samples.shift()!.bytes
+    }
+    if (!this.samples.length) this.triggered = false
+    if (bytes) {
+      this.samples.push({ time, bytes })
+      this.total += bytes
+    }
+    const above = thresholdMiB > 0 && this.total >= thresholdMiB * 1024 ** 2
+    const alert = above && !this.triggered
+    this.triggered = above
+    return alert
+  }
 }

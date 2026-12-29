@@ -1,5 +1,16 @@
 {
   "traffic": {
+    "today": "Today",
+    "week": "Last 7 days",
+    "month": "Last 30 days",
+    "retention": "Local history",
+    "off": "Off",
+    "days": "Retention in days: {{days}}",
+    "threshold": "Proxy alert over 5 minutes",
+    "warning": "Proxy traffic reached {{threshold}} MiB in the last five minutes.",
+    "loading": "Loading history…",
+    "historyError": "Local history is unavailable or incomplete. Check your storage.",
+    "privacy": "History stores usage per app name and exit category locally from the next full minute. Paths, addresses and rules are excluded. Turning history off deletes saved records.",
     "start": "Start recording",
     "pause": "Pause recording",
     "coverage": "Only connection snapshots received while the window is running are counted. Lightweight mode, sleep and short connections may leave gaps. Usage may differ from provider billing.",

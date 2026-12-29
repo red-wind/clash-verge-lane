@@ -75,6 +75,7 @@ export interface TranslationResources {
       traffic: {
         clear: string
         coverage: string
+        days: string
         direct: string
         directExit: string
         empty: string
@@ -84,25 +85,35 @@ export interface TranslationResources {
         exitTotal: string
         five: string
         gaps: string
+        historyError: string
         hour: string
         inner: string
         innerName: string
+        loading: string
+        month: string
         noRoute: string
         observed: string
+        off: string
         pause: string
         paused: string
+        privacy: string
         proxy: string
         proxyExit: string
         quarter: string
         rejected: string
+        retention: string
         routes: string
         start: string
+        threshold: string
+        today: string
         total: string
         unknown: string
         unknownApp: string
         unknownExit: string
         unobserved: string
         waiting: string
+        warning: string
+        week: string
       }
     }
     home: {
