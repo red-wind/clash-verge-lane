@@ -20,11 +20,18 @@ fn app_routing(source: &str) -> Option<serde_yaml_ng::Value> {
         .remove("app-routing")
 }
 
+#[derive(serde::Deserialize, specta::Type)]
+pub struct RuleWriteGuard {
+    profile: std::string::String,
+    source: std::string::String,
+}
+
 #[tauri::command]
 #[specta::specta]
 pub async fn save_profile_file(
     index: std::string::String,
     file_data: Option<std::string::String>,
+    expected: Option<RuleWriteGuard>,
 ) -> CmdResult<ValidationOutcome> {
     let index: String = index.into();
     let file_data = file_data.map(String::from);
@@ -39,16 +46,30 @@ pub async fn save_profile_file(
         _ => None,
     };
 
-    let (rel_path, is_merge_file, is_script_file, is_rules_file, affects_runtime) = {
-        let profiles = Config::profiles().await;
+    let profiles = Config::profiles().await;
+    let is_rules_file = profiles.latest_arc().get_item(&index).stringify_err()?.itype.as_deref() == Some("rules");
+    let _write = if is_rules_file || expected.is_some() {
+        Some(PROFILE_WRITE_LOCK.lock().await)
+    } else {
+        None
+    };
+    let (rel_path, is_merge_file, is_script_file, affects_runtime) = {
         let profiles_guard = profiles.latest_arc();
         let item = profiles_guard.get_item(&index).stringify_err()?;
+        if let Some(guard) = &expected {
+            let current = profiles_guard.current.as_ref().ok_or("No active profile")?;
+            if current.as_str() != guard.profile
+                || profiles_guard.get_item(current).stringify_err()?.current_rules() != Some(&index)
+                || item.itype.as_deref() != Some("rules")
+            {
+                return Err("The active rule extension changed".into());
+            }
+        }
         let is_merge = item.itype.as_ref().is_some_and(|t| t == "merge");
         let path = item.file.clone().ok_or("file field is null")?;
         let is_script = item.itype.as_ref().is_some_and(|t| t == "script") || path.ends_with(".js");
         let affects_runtime = profiles_guard.affects_runtime(&index);
-        let is_rules = item.itype.as_deref() == Some("rules");
-        (path, is_merge, is_script, is_rules, affects_runtime)
+        (path, is_merge, is_script, affects_runtime)
     };
 
     let profiles_dir = dirs::app_profiles_dir().stringify_err()?;
@@ -67,24 +88,16 @@ pub async fn save_profile_file(
         String::new()
     };
 
+    if expected.is_some_and(|guard| guard.source != original_content.as_str()) {
+        return Err("The rule extension was edited. Reopen the preview before saving.".into());
+    }
     let editing_routing = is_rules_file && app_routing(&file_data) != app_routing(&original_content);
-    let _profile_write = if editing_routing {
-        let write = PROFILE_WRITE_LOCK.lock().await;
-        let profiles = Config::profiles().await.data_arc();
-        let current = profiles.current.as_ref().ok_or("No active profile")?;
-        let item = profiles.get_item(current).stringify_err()?;
-        if item.current_rules() != Some(&index)
-            || profiles.get_item(&index).stringify_err()?.file.as_ref() != Some(&rel_path)
-            || !affects_runtime
-            || read_profile_item_file(Some(rel_path.as_str())).await.stringify_err()? != original_content
-        {
+    if editing_routing {
+        if !affects_runtime {
             return Err("The active rule extension changed".into());
         }
         serde_yaml_ng::from_str::<clash_verge_config_render::SeqMap>(&file_data).stringify_err()?;
-        Some(write)
-    } else {
-        None
-    };
+    }
     fs::write(&file_path, &file_data).await.stringify_err()?;
     crate::enhance::invalidate_chain_item(&file_path);
 

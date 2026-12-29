@@ -220,7 +220,10 @@ function RoutingEditor({
           const latest = await loadRouting(uid, rules)
           if (!isEqual(latest, snapshot))
             throw new Error(t('rules.appRouting.stale'))
-          return saveProfileFile(rules, writeRouting(snapshot.source, draft))
+          return saveProfileFile(rules, writeRouting(snapshot.source, draft), {
+            profile: uid,
+            source: snapshot.source,
+          })
         },
         { id: 'save-profile-file:' + rules, errorNotice: false },
       )

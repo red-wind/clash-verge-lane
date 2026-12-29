@@ -45,6 +45,10 @@ async function readSnapshot() {
   const current = profiles.items?.find((item) => item.uid === profiles.current)
   if (!current?.uid || !current.option?.rules) return
   const rules = current.option.rules
+  if (
+    profiles.items?.filter((item) => item.option?.rules === rules).length !== 1
+  )
+    return
   const [source, view] = await Promise.all([
     readProfileFile(rules),
     getProxyView(),
@@ -57,7 +61,13 @@ async function readSnapshot() {
       rules
   )
     return
-  const groups = view.groups.map((group) => group.name).filter(validRuleField)
+  const groups = view.groups
+    .map((group) => group.name)
+    .filter(
+      (name) =>
+        validRuleField(name) &&
+        !['DIRECT', 'REJECT', 'REJECT-DROP', 'GLOBAL', 'PASS'].includes(name),
+    )
   return {
     profile: current.uid,
     name: current.name || current.uid,
@@ -129,7 +139,10 @@ export function ProcessRuleDialog({
           if (policy !== 'DIRECT' && !latest.groups.includes(policy)) {
             throw new Error(t('connections.ruleDialog.policyUnavailable'))
           }
-          return saveProfileFile(snapshot.rules, plan.content)
+          return saveProfileFile(snapshot.rules, plan.content, {
+            profile: snapshot.profile,
+            source: snapshot.source,
+          })
         },
         { id: 'save-profile-file:' + snapshot.rules, errorNotice: false },
       )

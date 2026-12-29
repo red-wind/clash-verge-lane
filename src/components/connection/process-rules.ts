@@ -35,6 +35,7 @@ export function planProcessRules(
 ) {
   if (!validRuleField(policy)) throw new Error('Invalid process policy')
   const config = parseRuleExtension(source)
+  for (const key of ['prepend', 'append', 'delete']) config[key] ??= []
   const pending = new Set(
     targets.map(({ type, value }) => {
       if (!validRuleField(value)) throw new Error('Invalid process condition')
