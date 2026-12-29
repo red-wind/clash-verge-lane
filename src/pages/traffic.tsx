@@ -12,6 +12,7 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  TextField,
   Typography,
 } from '@mui/material'
 import { useState } from 'react'
@@ -35,11 +36,26 @@ const TrafficPage = () => {
   const [duration, setDuration] = useState(60)
   const [category, setCategory] = useState<Category>('proxy')
   const [confirmClear, setConfirmClear] = useState(false)
-  const { stats, recording, setRecording, interrupted, clearTraffic } =
-    useTrafficAnalysis(duration)
+  const {
+    stats,
+    recording,
+    setRecording,
+    interrupted,
+    clearTraffic,
+    days,
+    changeRetention,
+    threshold,
+    changeThreshold,
+    loading,
+    historyError,
+  } = useTrafficAnalysis(duration)
   const rows = stats.rows.filter((row) => row.category === category)
   const total = Object.values(stats.totals).reduce((a, b) => a + b, 0)
   const sampled = stats.first !== undefined
+  const time = (value: number) =>
+    duration && duration <= 60
+      ? new Date(value).toLocaleTimeString()
+      : new Date(value).toLocaleString()
 
   return (
     <BasePage
@@ -48,7 +64,7 @@ const TrafficPage = () => {
         <Stack direction="row" spacing={1}>
           <Button
             size="small"
-            disabled={!sampled}
+            disabled={!sampled && !days && !historyError}
             onClick={() => setConfirmClear(true)}
           >
             {t('shared.actions.clear')}
@@ -97,6 +113,17 @@ const TrafficPage = () => {
             <MenuItem value={5}>{t('connections.traffic.five')}</MenuItem>
             <MenuItem value={15}>{t('connections.traffic.quarter')}</MenuItem>
             <MenuItem value={60}>{t('connections.traffic.hour')}</MenuItem>
+            {!!days && (
+              <MenuItem value={0}>{t('connections.traffic.today')}</MenuItem>
+            )}
+            {days >= 7 && (
+              <MenuItem value={10080}>{t('connections.traffic.week')}</MenuItem>
+            )}
+            {days >= 30 && (
+              <MenuItem value={43200}>
+                {t('connections.traffic.month')}
+              </MenuItem>
+            )}
           </Select>
         </Box>
         <Box
@@ -156,6 +183,16 @@ const TrafficPage = () => {
               {t('connections.traffic.paused')}
             </Typography>
           )}
+          {loading && (
+            <Typography variant="body2">
+              {t('connections.traffic.loading')}
+            </Typography>
+          )}
+          {historyError && (
+            <Typography variant="body2" color="error">
+              {t('connections.traffic.historyError')}
+            </Typography>
+          )}
           {interrupted && (
             <Typography variant="body2" color="warning.main">
               {t('connections.traffic.waiting')}
@@ -165,8 +202,8 @@ const TrafficPage = () => {
             <>
               <Typography variant="body2">
                 {t('connections.traffic.observed', {
-                  from: new Date(stats.first).toLocaleTimeString(),
-                  to: new Date(stats.last).toLocaleTimeString(),
+                  from: time(stats.first),
+                  to: time(stats.last),
                 })}
               </Typography>
               <Typography variant="body2">
@@ -248,7 +285,13 @@ const TrafficPage = () => {
                           ))}
                         </Box>
                       ) : (
-                        t('connections.traffic.noRoute')
+                        <Typography
+                          variant="caption"
+                          color="text.secondary"
+                          sx={{ display: 'block' }}
+                        >
+                          {t('connections.traffic.noRoute')}
+                        </Typography>
                       )}
                     </TableCell>
                     <TableCell>
@@ -266,13 +309,56 @@ const TrafficPage = () => {
           </TableContainer>
         ) : (
           <Typography align="center" color="text.secondary" sx={{ py: 4 }}>
-            {sampled
-              ? t('connections.traffic.emptyCategory')
-              : t('connections.traffic.empty')}
+            {loading
+              ? t('connections.traffic.loading')
+              : sampled
+                ? t('connections.traffic.emptyCategory')
+                : t('connections.traffic.empty')}
           </Typography>
         )}
+        <Stack
+          direction="row"
+          useFlexGap
+          spacing={1.5}
+          sx={{ flexWrap: 'wrap', pt: 1 }}
+        >
+          <TextField
+            select
+            size="small"
+            label={t('connections.traffic.retention')}
+            value={days}
+            sx={{ flex: '1 1 180px' }}
+            onChange={(event) => {
+              const next = Number(event.target.value)
+              if (!next || duration > next * 1440) setDuration(60)
+              changeRetention(next)
+            }}
+          >
+            <MenuItem value={0}>{t('connections.traffic.off')}</MenuItem>
+            {[1, 7, 30].map((value) => (
+              <MenuItem key={value} value={value}>
+                {t('connections.traffic.days', { days: value })}
+              </MenuItem>
+            ))}
+          </TextField>
+          <TextField
+            select
+            size="small"
+            label={t('connections.traffic.threshold')}
+            value={threshold}
+            sx={{ flex: '1 1 220px' }}
+            onChange={(event) => changeThreshold(Number(event.target.value))}
+          >
+            <MenuItem value={0}>{t('connections.traffic.off')}</MenuItem>
+            {[50, 100, 500, 1000].map((value) => (
+              <MenuItem key={value} value={value}>
+                {value} MiB
+              </MenuItem>
+            ))}
+          </TextField>
+        </Stack>
         <Typography color="text.secondary" variant="caption">
-          {t('connections.traffic.coverage')}
+          {t('connections.traffic.privacy')} {t('connections.traffic.coverage')}
         </Typography>
       </Stack>
       <BaseDialog

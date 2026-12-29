@@ -1,9 +1,12 @@
 import type { ConnectionFrame } from 'tauri-plugin-mihomo-api'
 import { expect, it } from 'vitest'
 
+import { archiveMinute } from '@/services/traffic-history'
+
 import {
   indexExits,
   MINUTE,
+  ProxyTrafficAlert,
   summarizeTraffic,
   TrafficWindow,
 } from './traffic-analysis'
@@ -97,4 +100,43 @@ it('does not guess across route changes, resets or reused IDs, and expires old m
   expect(summarizeTraffic(traffic.minutes.values(), 0).rows).toEqual([])
   traffic.clear()
   expect(summarizeTraffic(traffic.minutes.values(), 0).first).toBeUndefined()
+})
+
+it('keeps routes in memory and restores only application totals from history', () => {
+  const traffic = new TrafficWindow()
+  traffic.observe(frame(), exits, 0)
+  const { bucket } = traffic.observe(
+    frame(connection('private-id', 100)),
+    exits,
+    1000,
+  )
+  const archived = archiveMinute(bucket)
+  const item = [...archived.rows.values()][0]
+  expect(item.app).toBe('example.exe')
+  expect(item.routes.size).toBe(0)
+  expect([...bucket.rows.values()][0].routes.size).toBe(1)
+  expect([...archived.rows.keys()]).toEqual(['["example.exe","proxy","proxy"]'])
+
+  const resumed = new TrafficWindow()
+  resumed.observe(frame(connection('next', 500)), exits, MINUTE)
+  resumed.observe(frame(connection('next', 525)), exits, MINUTE + 1000)
+  expect(
+    summarizeTraffic([archived, ...resumed.minutes.values()], 0),
+  ).toMatchObject({
+    proxyBytes: 125,
+    gaps: 1,
+    rows: [{ app: 'example.exe', download: 125 }],
+  })
+  expect(item.download).toBe(100)
+})
+
+it('alerts once per proxy traffic burst and expires the rolling window', () => {
+  const threshold = new ProxyTrafficAlert()
+  const mib = 1024 ** 2
+  expect(threshold.observe(0, 80 * mib, 100)).toBe(false)
+  expect(threshold.observe(MINUTE, 20 * mib, 100)).toBe(true)
+  expect(threshold.observe(2 * MINUTE, mib, 100)).toBe(false)
+  expect(threshold.observe(5 * MINUTE, 0, 100)).toBe(false)
+  expect(threshold.observe(6 * MINUTE, 99 * mib, 100)).toBe(true)
+  expect(threshold.observe(12 * MINUTE, 100 * mib, 100)).toBe(true)
 })
