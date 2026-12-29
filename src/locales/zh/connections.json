@@ -31,6 +31,17 @@
       "dragHandle": "拖拽控件"
     }
   },
+  "batch": {
+    "title": "批量设置进程规则",
+    "profile": "编辑「{{name}}」的规则扩展，只影响新连接。",
+    "processes": "从当前列表选择进程",
+    "unavailable": "已略过 {{total}} 条缺少进程信息或名称不受支持的连接。",
+    "changed": "规则扩展已更改，请重新打开并核对变更。",
+    "ambiguous": "选中的进程有重复或复杂规则，请先在规则编辑器中核对。",
+    "summary": "新增 {{added}} 条，替换 {{replaced}} 条，跳过 {{skipped}} 条",
+    "review": "保存会重新排版 YAML，行内注释可能丢失。已有脚本或更靠前的规则可能改变匹配结果。",
+    "preview": "查看保存后的规则扩展"
+  },
   "ruleDialog": {
     "title": "添加规则…",
     "matchBy": "匹配对象",
