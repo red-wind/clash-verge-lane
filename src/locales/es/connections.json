@@ -40,7 +40,8 @@
     "clear": "Clear traffic records?",
     "routes": "Observed route samples",
     "noRoute": "Route unavailable",
-    "exit": "Exit"
+    "exit": "Exit",
+    "addToRouting": "Add to App Routing"
   },
   "page": {
     "title": "Conexiones"
