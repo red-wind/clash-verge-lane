@@ -14,6 +14,7 @@ import {
   WindowResizeHandles,
 } from '@/components/layout/window-controller'
 import { useI18n } from '@/hooks/use-i18n'
+import { useTrafficRecorder } from '@/hooks/use-traffic-analysis'
 import { useVerge } from '@/hooks/use-verge'
 import { useWindowDecorations } from '@/hooks/use-window'
 import { useEventBus } from '@/services/bus'
@@ -72,6 +73,11 @@ const resolveDayjsLocale = (language: string) => {
 }
 
 const OS = getSystem()
+
+const TrafficObserver = () => {
+  useTrafficRecorder()
+  return null
+}
 
 const Layout = () => {
   const mode = useThemeMode()
@@ -145,6 +151,7 @@ const Layout = () => {
   return (
     <ThemeProvider theme={theme}>
       <NoticeManager position={verge?.notice_position} />
+      <TrafficObserver />
       <ServiceMigrationDialog />
       <SysproxyPrivilegeDialog />
       <Paper

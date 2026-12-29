@@ -1,3 +1,5 @@
+import BarChartOutlinedIcon from '@mui/icons-material/BarChartOutlined'
+import BarChartRoundedIcon from '@mui/icons-material/BarChartRounded'
 import DnsOutlinedIcon from '@mui/icons-material/DnsOutlined'
 import ForkRightOutlinedIcon from '@mui/icons-material/ForkRightOutlined'
 import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined'
@@ -25,6 +27,7 @@ import ProfilePage from './profiles'
 import ProxyPage from './proxies'
 import RulesPage from './rules'
 import SettingPage from './settings'
+import TrafficPage from './traffic'
 import UnlockPage from './unlock'
 
 type NavigationItem = {
@@ -59,6 +62,14 @@ export const navItems: NavigationItem[] = [
     ...navigationItems.rules,
     icon: [<ForkRightOutlinedIcon key="mui" />, <RulesSvg key="svg" />],
     Component: RulesPage,
+  },
+  {
+    ...navigationItems.traffic,
+    icon: [
+      <BarChartOutlinedIcon key="mui" />,
+      <BarChartRoundedIcon key="color" color="primary" />,
+    ],
+    Component: TrafficPage,
   },
   {
     ...navigationItems.logs,
