@@ -101,8 +101,10 @@ export interface TranslationResources {
         hour: string
         inner: string
         innerName: string
+        liveRates: string
         loading: string
         month: string
+        noDomain: string
         noRoute: string
         observed: string
         off: string
@@ -112,9 +114,16 @@ export interface TranslationResources {
         proxy: string
         proxyExit: string
         quarter: string
+        rateBytes: string
+        rateEmpty: string
+        rateFiltered: string
+        rateHint: string
+        ratePrivacy: string
+        rateSearch: string
         rejected: string
         retention: string
         routes: string
+        site: string
         start: string
         threshold: string
         today: string
@@ -123,6 +132,7 @@ export interface TranslationResources {
         unknownApp: string
         unknownExit: string
         unobserved: string
+        usage: string
         waiting: string
         warning: string
         week: string

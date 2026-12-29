@@ -13,6 +13,8 @@ import {
   TableHead,
   TableRow,
   TableSortLabel,
+  ToggleButton,
+  ToggleButtonGroup,
   TextField,
   Typography,
 } from '@mui/material'
@@ -21,6 +23,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
 import { BaseDialog, BasePage } from '@/components/base'
+import { SiteRatesTable } from '@/components/connection/site-rates'
 import {
   compareTraffic,
   nextTrafficOrder,
@@ -48,6 +51,7 @@ const TrafficPage = () => {
   const navigate = useNavigate()
   const { current, error } = useProfiles()
   const profile = !error && current?.option?.rules ? current.uid : undefined
+  const [showRates, setShowRates] = useState(false)
   const [duration, setDuration] = useState(60)
   const [category, setCategory] = useState<Category>('proxy')
   const [order, setOrder] = useState<TrafficOrder>({
@@ -57,6 +61,7 @@ const TrafficPage = () => {
   const [confirmClear, setConfirmClear] = useState(false)
   const {
     stats,
+    rates,
     recording,
     setRecording,
     interrupted,
@@ -67,77 +72,50 @@ const TrafficPage = () => {
     changeThreshold,
     loading,
     historyError,
-  } = useTrafficAnalysis(duration)
-  const columns = [
-    ['process', t('connections.components.fields.process'), 'left'],
-    ['exitLabel', t('connections.traffic.exit'), 'left'],
-    ['upload', t('shared.labels.uploaded'), 'right'],
-    ['download', t('shared.labels.downloaded'), 'right'],
-    ['total', t('connections.traffic.total'), 'right'],
-  ] as const
-  const rows = stats.rows
-    .filter((row) => row.category === category)
-    .map((row) => ({
-      ...row,
-      process:
-        row.app ||
-        t(
-          category === 'inner'
-            ? 'connections.traffic.innerName'
-            : 'connections.traffic.unknownApp',
-        ),
-      exitLabel: t(`connections.traffic.${row.exit}Exit`),
-      routable:
-        category !== 'inner' && processTarget(row.app)?.type === 'PROCESS-NAME',
-    }))
-    .sort(compareTraffic(order))
-  const showRouting = rows.some((row) => row.routable)
-  const routingLabel = t('connections.traffic.addToRouting')
-  const addToRouting = (app: string) => {
-    if (!profile) return
-    void navigate(navigationItems.appRouting.path, {
-      state: { routingProcess: app, routingProfile: profile },
-    })
-  }
-  const total = Object.values(stats.totals).reduce((a, b) => a + b, 0)
+  } = useTrafficAnalysis(duration, showRates)
   const sampled = stats.first !== undefined
-  const time = (value: number) =>
-    duration && duration <= 60
-      ? new Date(value).toLocaleTimeString()
-      : new Date(value).toLocaleString()
 
-  return (
-    <BasePage
-      title={t('layout.components.navigation.tabs.traffic')}
-      header={
-        <Stack direction="row" spacing={1}>
-          <Button
-            size="small"
-            disabled={!sampled && !days && !historyError}
-            onClick={() => setConfirmClear(true)}
-          >
-            {t('shared.actions.clear')}
-          </Button>
-          <Button
-            size="small"
-            variant={recording ? 'outlined' : 'contained'}
-            onClick={() => setRecording(!recording)}
-          >
-            {recording
-              ? t('connections.traffic.pause')
-              : t('connections.traffic.start')}
-          </Button>
-        </Stack>
-      }
-      contentStyle={{ height: '100%', overflow: 'auto' }}
-    >
-      <Stack spacing={2} sx={{ p: 2, fontVariantNumeric: 'tabular-nums' }}>
-        <NetworkCoverage traffic />
-        {!recording && (
-          <Typography variant="body2" color="text.secondary">
-            {t('rules.appRouting.pausedStats')}
-          </Typography>
-        )}
+  const renderUsage = () => {
+    const columns = [
+      ['process', t('connections.components.fields.process'), 'left'],
+      ['exitLabel', t('connections.traffic.exit'), 'left'],
+      ['upload', t('shared.labels.uploaded'), 'right'],
+      ['download', t('shared.labels.downloaded'), 'right'],
+      ['total', t('connections.traffic.total'), 'right'],
+    ] as const
+    const rows = stats.rows
+      .filter((row) => row.category === category)
+      .map((row) => ({
+        ...row,
+        process:
+          row.app ||
+          t(
+            category === 'inner'
+              ? 'connections.traffic.innerName'
+              : 'connections.traffic.unknownApp',
+          ),
+        exitLabel: t(`connections.traffic.${row.exit}Exit`),
+        routable:
+          category !== 'inner' &&
+          processTarget(row.app)?.type === 'PROCESS-NAME',
+      }))
+      .sort(compareTraffic(order))
+    const showRouting = rows.some((row) => row.routable)
+    const routingLabel = t('connections.traffic.addToRouting')
+    const addToRouting = (app: string) => {
+      if (!profile) return
+      void navigate(navigationItems.appRouting.path, {
+        state: { routingProcess: app, routingProfile: profile },
+      })
+    }
+    const total = Object.values(stats.totals).reduce((a, b) => a + b, 0)
+    const time = (value: number) =>
+      duration && duration <= 60
+        ? new Date(value).toLocaleTimeString()
+        : new Date(value).toLocaleString()
+
+    return (
+      <Stack spacing={2}>
         <Box
           sx={{
             display: 'flex',
@@ -451,6 +429,73 @@ const TrafficPage = () => {
         <Typography color="text.secondary" variant="caption">
           {t('connections.traffic.privacy')} {t('connections.traffic.coverage')}
         </Typography>
+      </Stack>
+    )
+  }
+
+  return (
+    <BasePage
+      title={t('layout.components.navigation.tabs.traffic')}
+      header={
+        <Stack direction="row" spacing={1}>
+          <Button
+            size="small"
+            disabled={!sampled && !days && !historyError}
+            onClick={() => setConfirmClear(true)}
+          >
+            {t('shared.actions.clear')}
+          </Button>
+          <Button
+            size="small"
+            variant={recording ? 'outlined' : 'contained'}
+            onClick={() => setRecording(!recording)}
+          >
+            {recording
+              ? t('connections.traffic.pause')
+              : t('connections.traffic.start')}
+          </Button>
+        </Stack>
+      }
+      contentStyle={{ height: '100%', overflow: 'auto' }}
+    >
+      <Stack spacing={2} sx={{ p: 2, fontVariantNumeric: 'tabular-nums' }}>
+        <NetworkCoverage traffic />
+        {!recording && (
+          <Typography variant="body2" color="text.secondary">
+            {t('rules.appRouting.pausedStats')}
+          </Typography>
+        )}
+        <Stack
+          direction="row"
+          spacing={1}
+          sx={{ alignItems: 'center', justifyContent: 'space-between' }}
+        >
+          <ToggleButtonGroup
+            size="small"
+            exclusive
+            value={showRates}
+            aria-label={t('layout.components.navigation.tabs.traffic')}
+            onChange={(_, value: boolean | null) => {
+              if (value !== null) setShowRates(value)
+            }}
+          >
+            <ToggleButton value={false}>
+              {t('connections.traffic.usage')}
+            </ToggleButton>
+            <ToggleButton value={true}>
+              {t('connections.traffic.liveRates')}
+            </ToggleButton>
+          </ToggleButtonGroup>
+        </Stack>
+        {showRates ? (
+          <SiteRatesTable
+            rates={rates}
+            recording={recording}
+            interrupted={interrupted}
+          />
+        ) : (
+          renderUsage()
+        )}
       </Stack>
       <BaseDialog
         open={confirmClear}

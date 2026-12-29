@@ -41,7 +41,17 @@
     "routes": "观察到的路径样本",
     "noRoute": "路径未记录",
     "exit": "实际出口",
-    "addToRouting": "加入应用分流"
+    "addToRouting": "加入应用分流",
+    "usage": "流量统计",
+    "liveRates": "实时网速",
+    "site": "目标域名",
+    "noDomain": "未识别域名",
+    "rateSearch": "筛选域名、进程或出口",
+    "rateBytes": "近 1 分钟用量",
+    "rateHint": "速度按最近 5 秒的实际传输量计算，包含空闲时间。小请求速率低，不代表节点慢。",
+    "ratePrivacy": "本页不主动测速。仅在内存中保留最近 1 分钟活跃的 256 组域名、进程与出口，排除内核自用流量。",
+    "rateEmpty": "等待传输数据。请用经过 Clash 的应用访问目标网站。",
+    "rateFiltered": "最近 1 分钟没有匹配的传输记录。"
   },
   "page": {
     "title": "连接"

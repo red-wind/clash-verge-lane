@@ -27,6 +27,7 @@ import {
 
 import { subscribeConnectionFrames } from './use-connection-data'
 import { useLocalStorage } from './use-local-storage'
+import { useProfiles } from './use-profiles'
 
 const traffic = new TrafficWindow()
 const listeners = new Set<() => void>()
@@ -70,6 +71,7 @@ const useThreshold = () => useLocalStorage('traffic-warning-mib', 0)
 
 export const useTrafficRecorder = () => {
   const [recording] = useRecording()
+  const { current } = useProfiles()
   const [days] = useRetention()
   const [threshold] = useThreshold()
   const { proxyView, isProxyViewError } = useProxiesData(recording)
@@ -124,7 +126,7 @@ export const useTrafficRecorder = () => {
       lastFrame = 0
       notify()
     }
-  }, [recording])
+  }, [recording, current?.uid])
 }
 
 const useArchive = (since: number, before: number, generation: number) => {
@@ -156,7 +158,7 @@ const useArchive = (since: number, before: number, generation: number) => {
   }
 }
 
-export const useTrafficAnalysis = (duration: number) => {
+export const useTrafficAnalysis = (duration: number, showRates: boolean) => {
   const [recording, setRecording] = useRecording()
   const [days, setDays] = useRetention()
   const [threshold, setThreshold] = useThreshold()
@@ -214,6 +216,7 @@ export const useTrafficAnalysis = (duration: number) => {
   }
   return {
     stats,
+    rates: showRates && recording && !interrupted ? traffic.rates.read() : [],
     recording,
     setRecording,
     interrupted,
