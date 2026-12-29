@@ -1,12 +1,12 @@
+import AltRouteOutlined from '@mui/icons-material/AltRouteOutlined'
+import CheckCircleOutlined from '@mui/icons-material/CheckCircleOutlined'
 import DeleteOutlined from '@mui/icons-material/DeleteOutlined'
+import LanguageOutlined from '@mui/icons-material/LanguageOutlined'
+import RuleOutlined from '@mui/icons-material/RuleOutlined'
 import {
   Alert,
   Box,
   Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   IconButton,
   MenuItem,
   Stack,
@@ -105,7 +105,6 @@ function RoutingEditor({
   const [draft, setDraft] = useState<AppRouting>()
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
-  const [confirming, setConfirming] = useState(false)
   const [saving, setSaving] = useState(false)
   const liveGroups = JSON.stringify(
     proxyView?.groups.map((group) => group.name),
@@ -170,7 +169,6 @@ function RoutingEditor({
           : t('connections.ruleDialog.applyFailed'),
       )
     } finally {
-      setConfirming(false)
       setSaving(false)
     }
   })
@@ -193,16 +191,14 @@ function RoutingEditor({
   const incompatible = snapshot.lookupOff || verge?.tailscale?.enabled
   const conflict = active && incompatible
   const unavailable = unavailableRoutes(snapshot.policy, groups)
-  const dirty = active
-    ? !isEqual(draft, snapshot.policy)
-    : snapshot.policy.mode !== 'off'
+  const dirty = !isEqual(draft, snapshot.policy)
   const invalid = !canApplyRouting(draft, groups)
   const setApps = (apps: AppRoute[]) => setDraft({ ...draft, apps })
-  const modes = {
-    off: t('rules.appRouting.off'),
-    only: t('rules.appRouting.only'),
-    direct: t('rules.appRouting.direct'),
-  }
+  const modes = [
+    ['off', t('rules.appRouting.off'), RuleOutlined],
+    ['only', t('rules.appRouting.only'), AltRouteOutlined],
+    ['direct', t('rules.appRouting.direct'), LanguageOutlined],
+  ] as const
   const description =
     mode === 'off'
       ? t('rules.appRouting.offHint')
@@ -225,23 +221,31 @@ function RoutingEditor({
           {t(dirty ? 'rules.appRouting.discard' : 'shared.actions.refresh')}
         </Button>
       </Stack>
-      <TextField
-        size="small"
-        select
-        label={t('rules.appRouting.mode')}
-        value={mode}
-        disabled={saving}
-        helperText={description}
-        onChange={(event) =>
-          setDraft({ ...draft, mode: event.target.value as AppRouting['mode'] })
-        }
-      >
-        {Object.entries(modes).map(([value, label]) => (
-          <MenuItem key={value} value={value}>
-            {label}
-          </MenuItem>
-        ))}
-      </TextField>
+      <Stack spacing={1} role="group" aria-label={t('rules.appRouting.mode')}>
+        <Stack direction="row" spacing={1}>
+          {modes.map(([value, label, Icon]) => (
+            <Button
+              key={value}
+              fullWidth
+              variant={mode === value ? 'contained' : 'outlined'}
+              aria-pressed={mode === value}
+              disabled={saving}
+              startIcon={mode === value ? <CheckCircleOutlined /> : <Icon />}
+              sx={{
+                minWidth: 0,
+                textTransform: 'none',
+                overflowWrap: 'anywhere',
+              }}
+              onClick={() => setDraft({ ...draft, mode: value })}
+            >
+              {label}
+            </Button>
+          ))}
+        </Stack>
+        <Typography variant="body2" color="text.secondary">
+          {description}
+        </Typography>
+      </Stack>
       {clashConfig?.mode !== 'rule' && (
         <Alert severity="warning">
           {t('connections.ruleDialog.ruleModeHint')}
@@ -250,7 +254,7 @@ function RoutingEditor({
       {incompatible && (active || snapshot.policy.mode !== 'off') && (
         <Alert severity="error">{t('rules.appRouting.conflict')}</Alert>
       )}
-      {!incompatible && unavailable.length > 0 && (
+      {mode === 'only' && !incompatible && unavailable.length > 0 && (
         <Alert severity="error" sx={{ overflowWrap: 'anywhere' }}>
           {t('rules.appRouting.unavailable')}
           {unavailable.map((app) => (
@@ -260,7 +264,7 @@ function RoutingEditor({
           ))}
         </Alert>
       )}
-      {active && (
+      {(active || apps.length > 0) && (
         <>
           <ProcessPicker
             apps={apps}
@@ -271,7 +275,10 @@ function RoutingEditor({
             const selected = proxyView?.groups.find(
               (group) => group.name === app.group,
             )?.now
-            const missing = app.group !== null && !groups.includes(app.group)
+            const missing =
+              app.group !== null &&
+              app.group !== '' &&
+              !groups.includes(app.group)
             const invalidException =
               app.group === null && /[()]/u.test(app.value)
             return (
@@ -300,7 +307,7 @@ function RoutingEditor({
                     value={
                       app.group === null ? 'inherit' : 'group:' + app.group
                     }
-                    error={missing || invalidException}
+                    error={active && (missing || invalidException)}
                     helperText={
                       missing
                         ? t('connections.ruleDialog.policyUnavailable')
@@ -326,7 +333,7 @@ function RoutingEditor({
                       )
                     }}
                   >
-                    {missing && (
+                    {(missing || app.group === '') && (
                       <MenuItem value={'group:' + app.group} disabled>
                         {app.group || t('rules.appRouting.choose')}
                       </MenuItem>
@@ -351,83 +358,47 @@ function RoutingEditor({
               </Stack>
             )
           })}
-          {apps.length === 0 && (
+          {active && apps.length === 0 && (
             <Alert severity="info">{t('rules.appRouting.empty')}</Alert>
           )}
         </>
       )}
       {error && <Alert severity="error">{error}</Alert>}
-      <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
+      {active && conflicts.length > 0 && (
+        <Box
+          component="details"
+          sx={{ typography: 'body2', overflowWrap: 'anywhere' }}
+        >
+          <summary>
+            {t('rules.appRouting.existing', { count: conflicts.length })}
+          </summary>
+          <Typography variant="caption">
+            {t('rules.appRouting.priority')}
+          </Typography>
+          {Array.from(new Set(conflicts)).map((rule) => (
+            <Typography variant="caption" component="div" key={rule}>
+              {rule}
+            </Typography>
+          ))}
+        </Box>
+      )}
+      <Stack
+        direction="row"
+        spacing={2}
+        sx={{ alignItems: 'center', justifyContent: 'flex-end' }}
+      >
+        <Typography variant="caption" color="text.secondary">
+          {t('connections.ruleDialog.newConnections')}
+        </Typography>
         <Button
           variant="contained"
-          disabled={saving || !dirty || invalid || Boolean(conflict)}
-          onClick={() => setConfirming(true)}
+          loading={saving}
+          disabled={!dirty || invalid || Boolean(conflict)}
+          onClick={save}
         >
-          {t('rules.appRouting.preview')}
+          {t('connections.ruleDialog.saveAndApply')}
         </Button>
-      </Box>
-      <Dialog
-        open={confirming}
-        fullWidth
-        maxWidth="sm"
-        onClose={saving ? undefined : () => setConfirming(false)}
-      >
-        <DialogTitle>{modes[mode]}</DialogTitle>
-        <DialogContent>
-          <Stack spacing={1}>
-            <Typography variant="subtitle2">{name}</Typography>
-            <Typography variant="body2">{description}</Typography>
-            {active &&
-              apps.map((app) => (
-                <Typography
-                  key={app.value}
-                  variant="body2"
-                  sx={{ overflowWrap: 'anywhere' }}
-                >
-                  {app.value} →{' '}
-                  {mode === 'direct'
-                    ? 'DIRECT'
-                    : (app.group ?? t('rules.appRouting.inherit'))}
-                </Typography>
-              ))}
-            {active && (
-              <Alert severity="warning">
-                {t('rules.appRouting.priority')}
-                {conflicts.length > 0 && (
-                  <details>
-                    <summary>
-                      {t('rules.appRouting.existing', {
-                        count: conflicts.length,
-                      })}
-                    </summary>
-                    {Array.from(new Set(conflicts)).map((rule) => (
-                      <Typography
-                        variant="caption"
-                        component="div"
-                        key={rule}
-                        sx={{ overflowWrap: 'anywhere' }}
-                      >
-                        {rule}
-                      </Typography>
-                    ))}
-                  </details>
-                )}
-              </Alert>
-            )}
-            <Typography variant="caption">
-              {t('connections.ruleDialog.newConnections')}
-            </Typography>
-          </Stack>
-        </DialogContent>
-        <DialogActions>
-          <Button disabled={saving} onClick={() => setConfirming(false)}>
-            {t('shared.actions.cancel')}
-          </Button>
-          <Button variant="contained" loading={saving} onClick={save}>
-            {t('connections.ruleDialog.saveAndApply')}
-          </Button>
-        </DialogActions>
-      </Dialog>
+      </Stack>
     </Stack>
   )
 }

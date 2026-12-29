@@ -461,7 +461,6 @@ export const translationKeys = [
   'rules.appRouting.empty',
   'rules.appRouting.choose',
   'rules.appRouting.selected',
-  'rules.appRouting.preview',
   'rules.appRouting.discard',
   'rules.appRouting.priority',
   'rules.appRouting.existing',

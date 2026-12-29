@@ -38,8 +38,14 @@ fn valid_field(value: &str) -> bool {
 }
 
 impl SeqMap {
+    pub fn active_app_routing(&self) -> Option<&Value> {
+        self.app_routing
+            .as_ref()
+            .filter(|data| data.get("mode").and_then(Value::as_str) != Some("off"))
+    }
+
     pub fn apply_app_routing(&self, config: &mut Mapping, uid: &str, source: AppRoutingSource) -> Result<(), String> {
-        let Some(data) = &self.app_routing else {
+        let Some(data) = self.active_app_routing() else {
             return Ok(());
         };
         let policy: Policy = serde_yaml_ng::from_value(data.clone()).map_err(|e| e.to_string())?;
@@ -147,6 +153,21 @@ app-routing:
     - {type: PROCESS-NAME, value: chrome.exe, group: null}
 ",
         )
+    }
+
+    #[test]
+    fn paused_policy_preserves_rules_without_requiring_proxy_groups_or_lookup() -> Result<(), String> {
+        let mut policy = extension().map_err(|e| e.to_string())?;
+        let data = policy.app_routing.as_mut().ok_or("Missing policy")?;
+        data["mode"] = Value::from("off");
+        let mut config: Mapping =
+            serde_yaml_ng::from_str("find-process-mode: 'off'\nrules: ['MATCH,Default']").map_err(|e| e.to_string())?;
+        let original = config.clone();
+        for source in [AppRoutingSource::Edit, AppRoutingSource::Saved] {
+            policy.apply_app_routing(&mut config, "Work", source)?;
+            assert_eq!(config, original);
+        }
+        Ok(())
     }
 
     #[test]
