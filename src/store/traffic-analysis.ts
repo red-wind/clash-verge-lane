@@ -59,6 +59,21 @@ interface Sample {
   download: number
   chains: string[]
   exit: Exit | 'reject'
+  evidence: Exit | 'reject' | 'conflict'
+}
+
+const reconcileExit = (
+  previous: Sample | undefined,
+  start: string,
+  leaf: string,
+  observed: Sample['exit'],
+): Sample['evidence'] => {
+  if (!previous || previous.start !== start) return observed
+  if (previous.evidence === 'conflict') return 'conflict'
+  if (previous.chains[0] !== leaf || previous.evidence === 'unknown')
+    return observed
+  if (observed === 'unknown') return previous.evidence
+  return previous.evidence === observed ? observed : 'conflict'
 }
 
 interface Usage {
@@ -126,12 +141,12 @@ export class TrafficWindow {
   private totals?: { time: number; upload: number; download: number }
 
   disconnect() {
-    this.previous.clear()
     this.totals = undefined
   }
 
   clear() {
     this.disconnect()
+    this.previous.clear()
     this.minutes.clear()
   }
 
@@ -165,9 +180,12 @@ export class TrafficWindow {
       const { id, start, upload, download } = connection
       const chains = connection.chains ?? []
       if (samples.has(id)) continue
-      const old = reset ? undefined : this.previous.get(id)
-      const exit = exits.get(chains[0]) ?? 'unknown'
-      samples.set(id, { start, upload, download, chains, exit })
+      const previous = this.previous.get(id)
+      const old = reset ? undefined : previous
+      const observed = exits.get(chains[0]) ?? 'unknown'
+      const evidence = reconcileExit(previous, start, chains[0], observed)
+      const exit = evidence === 'conflict' ? 'unknown' : observed
+      samples.set(id, { start, upload, download, chains, exit, evidence })
       if (reset) continue
       if (
         old &&
