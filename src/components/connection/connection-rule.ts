@@ -71,7 +71,7 @@ export async function getConnectionRootDomain(host: string) {
   return domain && (isIcann || isPrivate) ? domain : undefined
 }
 
-function parseRuleExtension(content: string) {
+export function parseRuleExtension(content: string) {
   const documents = loadAll(content)
   if (documents.length > 1) {
     throw new Error('The rule extension must contain a single YAML document.')

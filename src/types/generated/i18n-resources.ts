@@ -4,6 +4,17 @@
 export interface TranslationResources {
   translation: {
     connections: {
+      batch: {
+        ambiguous: string
+        changed: string
+        preview: string
+        processes: string
+        profile: string
+        review: string
+        summary: string
+        title: string
+        unavailable: string
+      }
       components: {
         actions: {
           active: string

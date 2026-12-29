@@ -1,5 +1,6 @@
 import {
   DeleteForeverRounded,
+  PlaylistAddRounded,
   TableChartRounded,
   TableRowsRounded,
   ViewColumnRounded,
@@ -34,6 +35,7 @@ import { VisibleConnectionRowItem } from '@/components/connection/connection-row
 import { getConnectionStartTime } from '@/components/connection/connection-row-view'
 import type { ConnectionRuleKind } from '@/components/connection/connection-rule'
 import { ConnectionTable } from '@/components/connection/connection-table'
+import { ProcessRuleDialog } from '@/components/connection/process-rule-dialog'
 import { useConnectionData } from '@/hooks/use-connection-data'
 import { useConnectionSetting } from '@/hooks/use-connection-setting'
 import { usePageSearch } from '@/hooks/use-page-search'
@@ -109,6 +111,7 @@ const ConnectionsPage = () => {
   const isTableLayout = setting.layout === 'table'
 
   const [isColumnManagerOpen, setIsColumnManagerOpen] = useState(false)
+  const [batch, setBatch] = useState<IConnectionsItem[] | null>(null)
 
   const selectedConnections =
     connectionsType === 'active'
@@ -225,6 +228,16 @@ const ConnectionsPage = () => {
               <TableChartRounded titleAccess={t('shared.actions.tableView')} />
             )}
           </IconButton>
+          <Tooltip title={t('connections.batch.title')}>
+            <IconButton
+              aria-label={t('connections.batch.title')}
+              color="inherit"
+              disabled={!filterConn.length}
+              onClick={() => setBatch(filterConn)}
+            >
+              <PlaylistAddRounded />
+            </IconButton>
+          </Tooltip>
           <Button size="small" variant="contained" onClick={onCloseAll}>
             <span style={{ whiteSpace: 'nowrap' }}>
               {t('shared.actions.closeAll')}
@@ -356,6 +369,9 @@ const ConnectionsPage = () => {
         />
       )}
       <ConnectionDetail ref={detailRef} />
+      {batch && (
+        <ProcessRuleDialog items={batch} onClose={() => setBatch(null)} />
+      )}
       <Zoom
         in={connectionsType === 'closed' && filterConn.length > 0}
         unmountOnExit
