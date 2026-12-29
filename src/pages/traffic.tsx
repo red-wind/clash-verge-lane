@@ -1,3 +1,4 @@
+import CompareArrowsOutlined from '@mui/icons-material/CompareArrowsOutlined'
 import {
   Box,
   Button,
@@ -23,6 +24,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
 import { BaseDialog, BasePage } from '@/components/base'
+import { SiteComparison } from '@/components/connection/site-comparison'
 import { SiteRatesTable } from '@/components/connection/site-rates'
 import {
   compareTraffic,
@@ -59,6 +61,7 @@ const TrafficPage = () => {
     direction: 'desc',
   })
   const [confirmClear, setConfirmClear] = useState(false)
+  const [comparison, setComparison] = useState<string>()
   const {
     stats,
     rates,
@@ -486,9 +489,18 @@ const TrafficPage = () => {
               {t('connections.traffic.liveRates')}
             </ToggleButton>
           </ToggleButtonGroup>
+          <Button
+            size="small"
+            variant="outlined"
+            startIcon={<CompareArrowsOutlined />}
+            onClick={() => setComparison('')}
+          >
+            {t('proxies.siteComparison.title')}
+          </Button>
         </Stack>
         {showRates ? (
           <SiteRatesTable
+            onCompare={setComparison}
             rates={rates}
             recording={recording}
             interrupted={interrupted}
@@ -497,6 +509,12 @@ const TrafficPage = () => {
           renderUsage()
         )}
       </Stack>
+      {comparison !== undefined && (
+        <SiteComparison
+          initialHost={comparison}
+          onClose={() => setComparison(undefined)}
+        />
+      )}
       <BaseDialog
         open={confirmClear}
         title={t('connections.traffic.clear')}

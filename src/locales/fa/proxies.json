@@ -1,4 +1,19 @@
 {
+  "siteComparison": {
+    "title": "Compare site latency",
+    "host": "Public domain or HTTPS root URL",
+    "invalid": "Enter a public domain without credentials, port, path or query.",
+    "selection": "Select 2–{{max}} nodes",
+    "missing": "At least two available proxy nodes are required. Check your active profile.",
+    "warning": "Probes use a small amount of traffic and update the core’s delay and availability records, which may affect automatic routing. Even an error page counts as a response.",
+    "detail": "Each node gets {{samples}} HTTPS probes to the site root. Page load time and download speed are outside this test.",
+    "node": "Node",
+    "responses": "Responses",
+    "median": "Median latency",
+    "failures": "Failures",
+    "start": "Start comparison",
+    "stop": "Stop further probes"
+  },
   "page": {
     "modes": {
       "rule": "Rule",

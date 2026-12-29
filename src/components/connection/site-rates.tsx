@@ -1,5 +1,7 @@
+import CompareArrowsOutlined from '@mui/icons-material/CompareArrowsOutlined'
 import {
   Box,
+  Button,
   Paper,
   Stack,
   Table,
@@ -18,13 +20,17 @@ import { useTranslation } from 'react-i18next'
 import type { SiteRate } from '@/store/site-rates'
 import parseTraffic from '@/utils/parse-traffic'
 
+import { getSiteURL } from './site-comparison-model'
+
 const bytes = (value: number) => parseTraffic(value).join(' ')
 
 export function SiteRatesTable({
+  onCompare,
   rates,
   recording,
   interrupted,
 }: {
+  onCompare: (host: string) => void
   rates: SiteRate[]
   recording: boolean
   interrupted: boolean
@@ -127,7 +133,22 @@ export function SiteRatesTable({
                 sx={{ overflowWrap: 'anywhere' }}
               >
                 <TableCell component="th" scope="row">
-                  {row.domain}
+                  {getSiteURL(row.host) ? (
+                    <Button
+                      size="small"
+                      sx={{ p: 0, textTransform: 'none', textAlign: 'left' }}
+                      endIcon={<CompareArrowsOutlined />}
+                      title={t('proxies.siteComparison.title')}
+                      aria-label={
+                        t('proxies.siteComparison.title') + ' ' + row.host
+                      }
+                      onClick={() => onCompare(row.host)}
+                    >
+                      {row.domain}
+                    </Button>
+                  ) : (
+                    row.domain
+                  )}
                 </TableCell>
                 <TableCell>{row.process}</TableCell>
                 <TableCell>{row.outlet}</TableCell>
