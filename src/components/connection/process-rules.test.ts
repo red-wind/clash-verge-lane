@@ -30,6 +30,18 @@ const targets = collectProcesses([
   { process: 'b.exe' },
 ]).targets
 
+it.each(['', 'prepend: []', 'delete: null'])(
+  'fills all extension lists for %j',
+  (source) => {
+    const { content } = planProcessRules(source, targets, 'DIRECT')
+    expect(load(content)).toEqual({
+      prepend: ['PROCESS-NAME,a.exe,DIRECT', 'PROCESS-NAME,b.exe,DIRECT'],
+      append: [],
+      delete: [],
+    })
+  },
+)
+
 it('previews additions and replacements together, keeping unrelated rules and metadata', () => {
   const before =
     '# Keep this header\nprepend:\n  - DOMAIN,example.org,DIRECT\nappend:\n  - PROCESS-NAME,a.exe,old\ndelete: []\nextra: 42\n'

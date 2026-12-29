@@ -16,6 +16,7 @@ import type {
   ProfileSelection,
   ProfilePatch,
   ProfileCreate,
+  RuleWriteGuard,
 } from './bindings'
 
 export type {
@@ -71,8 +72,15 @@ export async function readProfileFile(index: string) {
   return commands.readProfileFile(index)
 }
 
-export async function saveProfileFile(index: string, fileData: string) {
-  return (await commands.saveProfileFile(index, fileData)).status === 'valid'
+export async function saveProfileFile(
+  index: string,
+  fileData: string,
+  expected: RuleWriteGuard | null = null,
+) {
+  return (
+    (await commands.saveProfileFile(index, fileData, expected)).status ===
+    'valid'
+  )
 }
 
 export async function importProfile(url: string, option?: IProfileOption) {

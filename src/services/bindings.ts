@@ -162,8 +162,16 @@ export const commands = {
     __TAURI_INVOKE<null>('delete_profile', { index }),
   readProfileFile: (index: string) =>
     __TAURI_INVOKE<string>('read_profile_file', { index }),
-  saveProfileFile: (index: string, fileData: string | null) =>
-    __TAURI_INVOKE<ValidationOutcome>('save_profile_file', { index, fileData }),
+  saveProfileFile: (
+    index: string,
+    fileData: string | null,
+    expected: RuleWriteGuard | null,
+  ) =>
+    __TAURI_INVOKE<ValidationOutcome>('save_profile_file', {
+      index,
+      fileData,
+      expected,
+    }),
   getNextUpdateTime: (uid: string) =>
     __TAURI_INVOKE<number | null>('get_next_update_time', { uid }),
   createLocalBackup: () => __TAURI_INVOKE<null>('create_local_backup'),
@@ -1003,6 +1011,11 @@ export type ProxyViewV1_Serialize = {
   records: { [key in string]: ProxyNodeView_Serialize }
   standalone: string[]
   providers: ProxyProviderView_Serialize[]
+}
+
+export type RuleWriteGuard = {
+  profile: string
+  source: string
 }
 
 export type RunStateView = RunStateView_Serialize | RunStateView_Deserialize

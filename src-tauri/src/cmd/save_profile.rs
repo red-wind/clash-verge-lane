@@ -2,7 +2,7 @@ use super::CmdResult;
 use crate::{
     cmd::StringifyErr as _,
     cmd::validate::{ValidationNoticeTarget, handle_validation_notice},
-    config::{Config, read_profile_item_file},
+    config::{Config, profiles::PROFILE_WRITE_LOCK, read_profile_item_file},
     core::auto_backup::{self, AutoBackupTrigger},
     core::{
         CoreManager, handle,
@@ -14,11 +14,18 @@ use clash_verge_logging::{Type, logging};
 use tokio::fs;
 use tristr::alias::String;
 
+#[derive(serde::Deserialize, specta::Type)]
+pub struct RuleWriteGuard {
+    profile: std::string::String,
+    source: std::string::String,
+}
+
 #[tauri::command]
 #[specta::specta]
 pub async fn save_profile_file(
     index: std::string::String,
     file_data: Option<std::string::String>,
+    expected: Option<RuleWriteGuard>,
 ) -> CmdResult<ValidationOutcome> {
     let index: String = index.into();
     let file_data = file_data.map(String::from);
@@ -33,10 +40,24 @@ pub async fn save_profile_file(
         _ => None,
     };
 
+    let _write = if expected.is_some() {
+        Some(PROFILE_WRITE_LOCK.lock().await)
+    } else {
+        None
+    };
     let (rel_path, is_merge_file, is_script_file, affects_runtime) = {
         let profiles = Config::profiles().await;
         let profiles_guard = profiles.latest_arc();
         let item = profiles_guard.get_item(&index).stringify_err()?;
+        if let Some(guard) = &expected {
+            let current = profiles_guard.current.as_ref().ok_or("No active profile")?;
+            if current.as_str() != guard.profile
+                || profiles_guard.get_item(current).stringify_err()?.current_rules() != Some(&index)
+                || item.itype.as_deref() != Some("rules")
+            {
+                return Err("The active rule extension changed".into());
+            }
+        }
         let is_merge = item.itype.as_ref().is_some_and(|t| t == "merge");
         let path = item.file.clone().ok_or("file field is null")?;
         let is_script = item.itype.as_ref().is_some_and(|t| t == "script") || path.ends_with(".js");
@@ -60,7 +81,11 @@ pub async fn save_profile_file(
         String::new()
     };
 
+    if expected.is_some_and(|guard| guard.source != original_content.as_str()) {
+        return Err("The rule extension was edited. Reopen the preview before saving.".into());
+    }
     fs::write(&file_path, &file_data).await.stringify_err()?;
+    crate::enhance::invalidate_chain_item(&file_path);
 
     let changes_applied = handle_saved_profile_file(
         &file_path_str,
@@ -88,10 +113,12 @@ async fn restore_original(
     original_existed: bool,
 ) -> CmdResult<()> {
     if original_existed {
-        fs::write(file_path, original_content).await.stringify_err()
+        fs::write(file_path, original_content).await.stringify_err()?;
     } else {
-        fs::remove_file(file_path).await.stringify_err()
+        fs::remove_file(file_path).await.stringify_err()?;
     }
+    crate::enhance::invalidate_chain_item(file_path);
+    Ok(())
 }
 
 async fn handle_saved_profile_file(
