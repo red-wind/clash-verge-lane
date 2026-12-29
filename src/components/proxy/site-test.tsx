@@ -6,7 +6,6 @@ import type { ProxyNodeView } from '@/types/proxy-view'
 
 import {
   eligibleNodes,
-  hasProbeHistory,
   probeNodes,
   regularView,
   rememberProbe,
@@ -25,15 +24,22 @@ type Session = {
   run?: AbortController
 }
 
-export function SiteTestProvider({ children }: { children: ReactNode }) {
+export function SiteTestProvider({
+  children,
+  chain = false,
+}: {
+  children: ReactNode
+  chain?: boolean
+}) {
   const { current, enabled, host } = useProxySite()
   const { proxyView, isProxyViewError } = useProxiesData(false)
-  const target = enabled && !isProxyViewError ? host : undefined
+  const target = enabled && !chain && !isProxyViewError ? host : undefined
+  const profile = current?.uid ?? ''
   const [session, setSession] = useState<Session>(() => ({
     revision: '',
     delays: new Map(),
   }))
-  const tracking = !!target || hasProbeHistory()
+  const tracking = !!target
   const revision = useMemo(
     () =>
       tracking && proxyView && current?.uid
@@ -51,8 +57,8 @@ export function SiteTestProvider({ children }: { children: ReactNode }) {
   const { run, delays } = session
   useLayoutEffect(() => () => run?.abort(), [run])
   const view = useMemo(
-    () => proxyView && regularView(proxyView, revision),
-    [proxyView, revision],
+    () => proxyView && regularView(proxyView, profile),
+    [proxyView, profile],
   )
   const nodes = useMemo(
     () => (target && proxyView ? eligibleNodes(proxyView) : new Set<string>()),
@@ -71,7 +77,7 @@ export function SiteTestProvider({ children }: { children: ReactNode }) {
       const controller = new AbortController()
       setSession((previous) => ({ ...previous, run: controller }))
       await probeNodes(list, target, controller.signal, (id, delay) => {
-        rememberProbe(revision, records[id], delay)
+        rememberProbe(profile, records[id], delay)
         setSession((previous) => {
           if (previous.run !== controller) return previous
           return {
@@ -105,6 +111,6 @@ export function SiteTestProvider({ children }: { children: ReactNode }) {
       batch: (name: string, state: HeadState) =>
         void start(visibleNodes(view, name, state, nodes)),
     }
-  }, [view, target, revision, proxyView, nodes, delays, run])
+  }, [view, target, profile, proxyView, nodes, delays, run])
   return <SiteContext value={value}>{children}</SiteContext>
 }

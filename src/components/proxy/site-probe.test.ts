@@ -148,10 +148,17 @@ it('skips hidden, built-in, chain and ambiguous targets', () => {
     ...view.records,
     duplicate: node('duplicate', 'Tokyo', 'B'),
     blocked: { ...node('blocked', 'Block'), type: 'RejectDrop' },
-    chain: { ...node('chain', 'Relay'), type: 'Chain' },
+    chain: { ...node('chain', 'Chain example'), type: 'Chain' },
     hide: { ...node('hide', 'hidden'), hidden: true },
+    relay: node('relay', 'Relay'),
+    fallback: node('fallback', 'Fallback'),
   }
-  expect([...eligibleNodes({ ...view, records })]).toEqual(['a', 'c'])
+  expect([...eligibleNodes({ ...view, records })]).toEqual([
+    'a',
+    'c',
+    'relay',
+    'fallback',
+  ])
 })
 
 it('invalidates a run for a changed node, provider or profile but ignores delay history', () => {
@@ -179,7 +186,11 @@ it('invalidates a run for a changed node, provider or profile but ignores delay 
 })
 
 it('preserves each prior regular history without masking a new regular test', () => {
-  const after = { ...a, history: [...a.history, { delay: 320, time: 'site' }] }
+  vi.useFakeTimers()
+  const after = {
+    ...a,
+    history: [...a.history, { delay: 320, time: new Date().toISOString() }],
+  }
   const raw = { ...view, records: { ...view.records, a: after } }
   const revision = siteRevision('A', 1, view)
   rememberProbe(revision, a, -2)
@@ -215,6 +226,43 @@ it('keeps the ordinary reading after reopening and releases it for fresh health 
   expect(regularView(fresh, reopened)).toBe(fresh)
   vi.advanceTimersByTime(30 * 60 * 1000)
   expect(regularView(raw, reopened).records.a.history).toEqual([])
+})
+
+it('keeps a completed sample separate during a retry and after a cancelled probe replies late', () => {
+  vi.useFakeTimers()
+  const revision = siteRevision('retry', 1, view)
+  const sample = (delay: number) => ({
+    ...view,
+    records: {
+      ...view.records,
+      a: { ...a, history: [{ delay, time: new Date().toISOString() }] },
+    },
+  })
+  rememberProbe(revision, a, -2)
+  vi.advanceTimersByTime(320)
+  const first = sample(320)
+  rememberProbe(revision, a, 320)
+  const changed = {
+    ...first,
+    records: { ...first.records, a: { ...first.records.a, id: 'replaced' } },
+  }
+  expect(regularView(changed, revision)).toBe(changed)
+  const updated = { ...first, providers: [] }
+  expect(regularView(updated, revision).records.a.history).toEqual(a.history)
+  vi.advanceTimersByTime(100)
+  rememberProbe(revision, a, -2)
+  expect(regularView(first, revision).records.a.history).toEqual(a.history)
+  vi.advanceTimersByTime(100)
+  rememberProbe(revision, a, -2)
+  vi.advanceTimersByTime(50)
+  rememberProbe(revision, a, 50)
+  vi.advanceTimersByTime(100)
+  expect(regularView(sample(250), revision).records.a.history).toEqual(
+    a.history,
+  )
+  vi.advanceTimersByTime(5000)
+  const check = sample(201)
+  expect(regularView(check, revision)).toBe(check)
 })
 
 it('orders site responses before failed and untested nodes without changing normal sorts', () => {

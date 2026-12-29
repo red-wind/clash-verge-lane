@@ -45,7 +45,7 @@ export function eligibleNodes(view: Pick<ProxyViewV1, 'records'>) {
       !name ||
       provider === '' ||
       excluded.test(node.type) ||
-      excluded.test(name) ||
+      /^(DIRECT|REJECT|REJECT-DROP|PASS|COMPATIBLE|GLOBAL)$/.test(name) ||
       isChainNodeName(name)
     ) {
       ids.set(key, null)
@@ -114,52 +114,65 @@ export function visibleNodes(
 }
 
 type ProbeHistory = {
+  identity: string
   history: ProxyNodeView['history']
   started: number
   finished: number
   delay: number
 }
 
-const snapshots = new Map<string, Map<string, ProbeHistory>>()
+const snapshots = new Map<string, Map<string, ProbeHistory[]>>()
 const HISTORY_TTL = 30 * 60 * 1000
-
-export const hasProbeHistory = () => snapshots.size > 0
+const nodeIdentity = (node: ProxyNodeView) =>
+  JSON.stringify([node.source, node.type, node.id, node.dialerProxy])
 
 export function rememberProbe(
-  revision: string,
+  profile: string,
   node: ProxyNodeView,
   delay: number,
 ) {
-  const held = snapshots.get(revision) ?? new Map<string, ProbeHistory>()
+  const held = snapshots.get(profile) ?? new Map<string, ProbeHistory[]>()
+  const recent = held.get(node.recordId) ?? []
   const now = Date.now()
   if (delay === -2) {
-    snapshots.delete(revision)
-    snapshots.set(revision, held)
+    snapshots.delete(profile)
+    snapshots.set(profile, held)
     if (snapshots.size > 4) snapshots.delete(snapshots.keys().next().value!)
-    held.set(node.recordId, {
+    recent.unshift({
+      identity: nodeIdentity(node),
       history: node.history.slice(-1),
       started: now,
       finished: now + SITE_TIMEOUT,
       delay,
     })
-  } else {
-    const entry = held.get(node.recordId)
-    if (!entry) return
-    entry.delay = delay
-    if (delay > 0) entry.finished = now
+    held.delete(node.recordId)
+    held.set(node.recordId, recent.slice(0, 10))
+    if (held.size > 1024) held.delete(held.keys().next().value!)
+    return
   }
+  const entry = recent[0]
+  if (!entry) return
+  entry.delay = delay
+  if (delay > 0) entry.finished = now
 }
 
-export function regularView(view: ProxyViewV1, revision: string) {
-  const held = snapshots.get(revision)
+export function regularView(view: ProxyViewV1, profile: string) {
+  const held = snapshots.get(profile)
   if (!held) return view
   let records = view.records
-  for (const [id, entry] of held) {
+  for (const [id, recent] of held) {
     const node = records[id]
     const latest = node?.history.at(-1)
-    if (!latest || (entry.delay > 0 && latest.delay !== entry.delay)) continue
+    if (!latest) continue
     const timestamp = Date.parse(latest.time)
-    if (timestamp < entry.started || timestamp > entry.finished) continue
+    const entry = recent.find(
+      (sample) =>
+        timestamp >= sample.started &&
+        timestamp <= sample.finished &&
+        (sample.delay < 0 || sample.delay === latest.delay) &&
+        sample.identity === nodeIdentity(node),
+    )
+    if (!entry) continue
     const history =
       Date.now() - entry.started > HISTORY_TTL ? [] : entry.history
     if (records === view.records) records = { ...records }
