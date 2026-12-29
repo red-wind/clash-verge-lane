@@ -12,7 +12,10 @@ test('stage a manual-update Windows build without touching the source tree', (t)
   const read = (file) => readFileSync(join(dest, file), 'utf8')
   const base = 'src-tauri/tauri.conf.json'
   const original = readFileSync(base, 'utf8')
-  execFileSync(process.execPath, ['scripts/build/lane-stage.mjs', dest])
+  execFileSync(process.execPath, [
+    join(import.meta.dirname, 'lane-stage.mjs'),
+    dest,
+  ])
   const config = JSON.parse(read(base))
   assert.equal(config.plugins.updater, undefined)
   assert.equal(config.bundle.createUpdaterArtifacts, false)
@@ -29,6 +32,24 @@ test('stage a manual-update Windows build without touching the source tree', (t)
   )
   assert.doesNotMatch(read('src-tauri/src/cmd/app.rs'), /\.install_update\(/)
   assert.doesNotMatch(read('src-tauri/capabilities/desktop.json'), /updater:/)
+  const startup = read('src-tauri/src/utils/schtasks.rs')
+  assert.doesNotMatch(
+    read('src-tauri/src/utils/dirs.rs'),
+    /verge-mihomo-sidecar-/,
+  )
+  assert.doesNotMatch(
+    startup,
+    /"Clash[ -]Verge(?: Auto Launch| \(Admin\)|\.lnk)?"/,
+  )
+  assert.match(startup, /"Clash Verge Lane Auto Launch"/)
+  const scheme = config.plugins['deep-link'].desktop.schemes[0]
+  assert.equal(scheme, 'clash-verge-lane')
+  assert.doesNotMatch(read('src-tauri/src/utils/init.rs'), /Classes\\\\Clash"/)
+  assert.ok(read('src-tauri/src/utils/init.rs').includes(scheme))
+  assert.ok(read('src-tauri/src/utils/server.rs').includes(scheme + ':'))
+  assert.ok(
+    read('crates/clash-verge-subscription/src/deep_link.rs').includes(scheme),
+  )
   assert.doesNotMatch(read('src/services/update.ts'), /return check\(/)
   assert.doesNotMatch(
     read('src/components/home/system-info-card.tsx'),
