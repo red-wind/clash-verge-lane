@@ -243,6 +243,7 @@ const PROXY_POLICY_LABEL_KEYS: Record<string, TranslationKey> =
   )
 
 const normalizeRules = (config: ISeqProfileConfig | null) => ({
+  ...config,
   prepend: (config?.prepend || []).filter((rule) => rule !== null),
   append: (config?.append || []).filter((rule) => rule !== null),
   delete: (config?.delete || []).filter((rule) => rule !== null),

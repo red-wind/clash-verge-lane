@@ -7,6 +7,7 @@
         "profiles": "Cấu hình",
         "connections": "Kết nối",
         "rules": "Quy tắc",
+        "appRouting": "App Routing",
         "traffic": "Traffic",
         "logs": "Nhật ký",
         "unlock": "Kiểm tra",

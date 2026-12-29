@@ -8,6 +8,8 @@ pub struct SeqMap {
     pub prepend: Sequence,
     pub append: Sequence,
     pub delete: Vec<String>,
+    #[serde(rename = "app-routing", skip_serializing_if = "Option::is_none")]
+    pub app_routing: Option<Value>,
 }
 
 /// Index just past the last surviving prepended rule, since scripts may move or remove them.
@@ -42,6 +44,7 @@ pub(crate) fn use_seq(seq: SeqMap, mut config: Mapping, field: &str) -> Mapping 
         prepend,
         append,
         delete,
+        ..
     } = seq;
 
     let added_proxy_names = if field == "proxies" {
@@ -194,6 +197,7 @@ proxy-groups:
             prepend: Sequence::new(),
             append: Sequence::new(),
             delete: vec!["proxy1".to_string()],
+            ..Default::default()
         };
 
         config = use_seq(seq, config, "proxies");
@@ -282,6 +286,7 @@ proxy-groups:
             prepend,
             append,
             delete: vec![],
+            ..Default::default()
         };
 
         config = use_seq(seq, config, "proxies");
@@ -327,6 +332,7 @@ proxy-groups: "invalid"
             prepend: Sequence::new(),
             append: Sequence::new(),
             delete: vec!["proxy1".to_string()],
+            ..Default::default()
         };
 
         config = use_seq(seq, config, "proxies");

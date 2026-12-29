@@ -1,3 +1,4 @@
+mod app_routing;
 mod field;
 mod merge;
 pub mod mihomo_yaml;

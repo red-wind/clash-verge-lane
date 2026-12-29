@@ -1,4 +1,28 @@
 {
+  "appRouting": {
+    "off": "Follow existing rules",
+    "only": "Proxy only selected apps",
+    "direct": "Connect selected apps directly",
+    "offHint": "Remove the app policy for this profile. Keep existing rules and scripts.",
+    "onlyHint": "Other apps and unrecognized processes go DIRECT, including traffic from local proxy ports. Internal connections keep their original rules.",
+    "directHint": "Selected apps go DIRECT. All other traffic keeps its existing rules.",
+    "stale": "The active profile, rule extension or proxy groups changed. Reload before applying. Shared rule extensions are unsupported.",
+    "groups": "{{count}} available groups in this profile",
+    "mode": "Routing mode",
+    "process": "Process path or name",
+    "processHint": "Choose a recent process or enter an absolute path.",
+    "add": "Add",
+    "duplicate": "Process already listed.",
+    "inherit": "Follow existing rules",
+    "empty": "Add at least one process before applying.",
+    "choose": "Choose a group",
+    "selected": "Current selection: {{name}}",
+    "preview": "Preview changes",
+    "discard": "Discard edits and reload",
+    "priority": "App routing takes priority over manual and scripted rules. To keep exceptions such as Git in proxy-only mode, add the process and choose Follow existing rules. Groups can still select DIRECT.",
+    "existing": "View current process rules ({{count}})",
+    "conflict": "App routing requires process lookup and cannot be combined with Tailscale."
+  },
   "page": {
     "provider": {
       "trigger": "Provedor de regras",

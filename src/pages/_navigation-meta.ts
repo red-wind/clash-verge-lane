@@ -13,6 +13,10 @@ export const navigationItems = {
     path: '/connections',
   },
   rules: { label: 'layout.components.navigation.tabs.rules', path: '/rules' },
+  appRouting: {
+    label: 'layout.components.navigation.tabs.appRouting',
+    path: '/app-routing',
+  },
   traffic: {
     label: 'layout.components.navigation.tabs.traffic',
     path: '/traffic',

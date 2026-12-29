@@ -1,3 +1,4 @@
+import AltRouteOutlinedIcon from '@mui/icons-material/AltRouteOutlined'
 import BarChartOutlinedIcon from '@mui/icons-material/BarChartOutlined'
 import BarChartRoundedIcon from '@mui/icons-material/BarChartRounded'
 import DnsOutlinedIcon from '@mui/icons-material/DnsOutlined'
@@ -10,6 +11,7 @@ import SubjectOutlinedIcon from '@mui/icons-material/SubjectOutlined'
 import WifiOutlinedIcon from '@mui/icons-material/WifiOutlined'
 import { type ComponentType, type ReactNode } from 'react'
 
+import AppRoutingSvg from '@/assets/image/itemicon/app-routing.svg?react'
 import ConnectionsSvg from '@/assets/image/itemicon/connections.svg?react'
 import HomeSvg from '@/assets/image/itemicon/home.svg?react'
 import LogsSvg from '@/assets/image/itemicon/logs.svg?react'
@@ -20,6 +22,7 @@ import SettingsSvg from '@/assets/image/itemicon/settings.svg?react'
 import UnlockSvg from '@/assets/image/itemicon/unlock.svg?react'
 
 import { navigationItems } from './_navigation-meta'
+import AppRoutingPage from './app-routing'
 import ConnectionsPage from './connections'
 import HomePage from './home'
 import LogsPage from './logs'
@@ -62,6 +65,11 @@ export const navItems: NavigationItem[] = [
     ...navigationItems.rules,
     icon: [<ForkRightOutlinedIcon key="mui" />, <RulesSvg key="svg" />],
     Component: RulesPage,
+  },
+  {
+    ...navigationItems.appRouting,
+    icon: [<AltRouteOutlinedIcon key="mui" />, <AppRoutingSvg key="svg" />],
+    Component: AppRoutingPage,
   },
   {
     ...navigationItems.traffic,
