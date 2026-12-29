@@ -13,7 +13,7 @@ use crate::{
 };
 use anyhow::{Context as _, Result};
 use clash_verge_config_render::{
-    ChainItem, RenderChain, RenderProfile, RenderSettings, RenderedConfig, ResultLog, render,
+    ChainItem, ChainType, RenderChain, RenderProfile, RenderSettings, RenderedConfig, ResultLog, render,
 };
 use clash_verge_dns_policy::{DnsOverrideState, ProfileDnsSettings, dns_override_source};
 use parking_lot::Mutex;
@@ -188,6 +188,7 @@ pub async fn render_runtime_config(
     let profile_uid = profiles.current.as_deref().unwrap_or_default();
     let settings = get_config_values(profile_uid).await;
     let profile = collect_profile_items(profiles).await?;
+    let rules_item = Arc::clone(&profile.rules_item);
     let dns_override = DnsOverrideState::new(
         profile_uid,
         dns_override_source(profile_uid, &profile.config)?,
@@ -209,6 +210,17 @@ pub async fn render_runtime_config(
     .await;
     if let Ok(item) = profiles.get_item(profile_uid) {
         proxy_chain::apply(&mut config, item);
+    }
+    if let ChainType::Rules(rules) = &rules_item.data
+        && rules.app_routing.is_some()
+    {
+        anyhow::ensure!(
+            settings.tailscale.is_none(),
+            "Disable app routing before enabling Tailscale"
+        );
+        rules
+            .apply_app_routing(&mut config, profile_uid)
+            .map_err(anyhow::Error::msg)?;
     }
     if let Some(network) = settings.tailscale {
         tailscale::apply(&mut config, &network, prepend_end)?;

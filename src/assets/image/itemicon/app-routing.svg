@@ -1,0 +1,10 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="18" cy="18" r="18" fill="url(#app-routing-gradient)"/>
+  <path d="M18 26v-4c0-6 6-6 6-10m-4 2 4-4 4 4m-10 8c0-6-6-6-6-10m-4 2 4-4 4 4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <defs>
+    <linearGradient id="app-routing-gradient" x1="29" y1="32" x2="7" y2="4" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1A74C8"/>
+      <stop offset="1" stop-color="#2BD3C9"/>
+    </linearGradient>
+  </defs>
+</svg>

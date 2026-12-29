@@ -244,6 +244,7 @@ export interface TranslationResources {
             unlock: string
           }
           tabs: {
+            appRouting: string
             connections: string
             home: string
             logs: string
@@ -652,6 +653,30 @@ export interface TranslationResources {
       }
     }
     rules: {
+      appRouting: {
+        add: string
+        choose: string
+        conflict: string
+        direct: string
+        directHint: string
+        discard: string
+        duplicate: string
+        empty: string
+        existing: string
+        groups: string
+        inherit: string
+        mode: string
+        off: string
+        offHint: string
+        only: string
+        onlyHint: string
+        preview: string
+        priority: string
+        process: string
+        processHint: string
+        selected: string
+        stale: string
+      }
       feedback: {
         notifications: {
           provider: {

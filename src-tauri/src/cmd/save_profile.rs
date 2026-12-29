@@ -2,7 +2,7 @@ use super::CmdResult;
 use crate::{
     cmd::StringifyErr as _,
     cmd::validate::{ValidationNoticeTarget, handle_validation_notice},
-    config::{Config, read_profile_item_file},
+    config::{Config, profiles::PROFILE_WRITE_LOCK, read_profile_item_file},
     core::auto_backup::{self, AutoBackupTrigger},
     core::{
         CoreManager, handle,
@@ -13,6 +13,12 @@ use crate::{
 use clash_verge_logging::{Type, logging};
 use tokio::fs;
 use tristr::alias::String;
+
+fn app_routing(source: &str) -> Option<serde_yaml_ng::Value> {
+    serde_yaml_ng::from_str::<serde_yaml_ng::Mapping>(source)
+        .ok()?
+        .remove("app-routing")
+}
 
 #[tauri::command]
 #[specta::specta]
@@ -33,7 +39,7 @@ pub async fn save_profile_file(
         _ => None,
     };
 
-    let (rel_path, is_merge_file, is_script_file, affects_runtime) = {
+    let (rel_path, is_merge_file, is_script_file, is_rules_file, affects_runtime) = {
         let profiles = Config::profiles().await;
         let profiles_guard = profiles.latest_arc();
         let item = profiles_guard.get_item(&index).stringify_err()?;
@@ -41,7 +47,8 @@ pub async fn save_profile_file(
         let path = item.file.clone().ok_or("file field is null")?;
         let is_script = item.itype.as_ref().is_some_and(|t| t == "script") || path.ends_with(".js");
         let affects_runtime = profiles_guard.affects_runtime(&index);
-        (path, is_merge, is_script, affects_runtime)
+        let is_rules = item.itype.as_deref() == Some("rules");
+        (path, is_merge, is_script, is_rules, affects_runtime)
     };
 
     let profiles_dir = dirs::app_profiles_dir().stringify_err()?;
@@ -60,7 +67,25 @@ pub async fn save_profile_file(
         String::new()
     };
 
+    let _profile_write = if is_rules_file && app_routing(&file_data) != app_routing(&original_content) {
+        let write = PROFILE_WRITE_LOCK.lock().await;
+        let profiles = Config::profiles().await.data_arc();
+        let current = profiles.current.as_ref().ok_or("No active profile")?;
+        let item = profiles.get_item(current).stringify_err()?;
+        if item.current_rules() != Some(&index)
+            || profiles.get_item(&index).stringify_err()?.file.as_ref() != Some(&rel_path)
+            || !affects_runtime
+            || read_profile_item_file(Some(rel_path.as_str())).await.stringify_err()? != original_content
+        {
+            return Err("The active rule extension changed".into());
+        }
+        serde_yaml_ng::from_str::<clash_verge_config_render::SeqMap>(&file_data).stringify_err()?;
+        Some(write)
+    } else {
+        None
+    };
     fs::write(&file_path, &file_data).await.stringify_err()?;
+    crate::enhance::invalidate_chain_item(&file_path);
 
     let changes_applied = handle_saved_profile_file(
         &file_path_str,
@@ -88,10 +113,12 @@ async fn restore_original(
     original_existed: bool,
 ) -> CmdResult<()> {
     if original_existed {
-        fs::write(file_path, original_content).await.stringify_err()
+        fs::write(file_path, original_content).await.stringify_err()?;
     } else {
-        fs::remove_file(file_path).await.stringify_err()
+        fs::remove_file(file_path).await.stringify_err()?;
     }
+    crate::enhance::invalidate_chain_item(file_path);
+    Ok(())
 }
 
 async fn handle_saved_profile_file(
