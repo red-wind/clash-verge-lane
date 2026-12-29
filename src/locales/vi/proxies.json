@@ -1,4 +1,18 @@
 {
+  "site": {
+    "title": "Kiểm tra trang",
+    "enable": "Hiển thị độ trễ trang bên cạnh độ trễ thường",
+    "host": "Tên miền công khai hoặc URL gốc HTTPS",
+    "invalid": "Nhập tên miền công khai không có thông tin đăng nhập, cổng, đường dẫn hoặc tham số.",
+    "hint": "Tên miền được lưu cục bộ theo hồ sơ. Nhấn số bên phải để thử một nút hoặc biểu tượng địa cầu để thử các nút đã lọc. Lưu không gửi yêu cầu.",
+    "warning": "Yêu cầu HEAD thủ công dùng ít lưu lượng và cập nhật độ trễ, trạng thái sẵn sàng trong Mihomo. Việc này có thể ảnh hưởng đến định tuyến tự động. Phản hồi không đảm bảo truy cập được.",
+    "single": "Kiểm tra {{host}}",
+    "group": "Thử các nút đã lọc với {{host}}",
+    "stop": "Dừng các lần thử tiếp theo",
+    "limit": "Lọc nhóm để còn từ 1 đến {{max}} nút phù hợp.",
+    "sort": "Sắp xếp theo độ trễ trang",
+    "failed": "Lỗi"
+  },
   "siteComparison": {
     "title": "Compare site latency",
     "host": "Public domain or HTTPS root URL",

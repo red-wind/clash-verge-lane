@@ -1,4 +1,18 @@
 {
+  "site": {
+    "title": "Site test",
+    "enable": "Show site latency beside regular latency",
+    "host": "Public domain or HTTPS root URL",
+    "invalid": "Enter a public domain without credentials, ports, paths or queries.",
+    "hint": "The domain is saved locally for this profile. Click the right-hand reading or the globe to test. Saving sends no requests.",
+    "warning": "Manual HEAD requests use traffic and update Mihomo’s delay and availability history, which can affect automatic routing. A response does not guarantee access.",
+    "single": "Test {{host}}",
+    "group": "Test filtered nodes against {{host}}",
+    "stop": "Stop further site tests",
+    "limit": "Filter the group to 1–{{max}} eligible nodes.",
+    "sort": "Sort by site latency",
+    "failed": "Failed"
+  },
   "siteComparison": {
     "title": "Compare site latency",
     "host": "Public domain or HTTPS root URL",

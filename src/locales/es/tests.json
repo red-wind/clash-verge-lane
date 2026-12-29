@@ -30,6 +30,20 @@
       }
     }
   },
+  "response": {
+    "target": "Destino de prueba del proxy",
+    "setTarget": "Elegir destino",
+    "currentTarget": "Destino actual",
+    "chooseTarget": "Usar {{host}} para probar nodos en la página de proxies",
+    "title": "Respuesta del sitio",
+    "description": "Se envía una solicitud HTTPS HEAD a la raíz del sitio a través del puerto local de Mihomo sin seguir redirecciones. Las reglas actuales pueden usar una conexión directa. Una respuesta no confirma el desbloqueo.",
+    "testHost": "Probar la respuesta de {{host}}",
+    "queued": "En cola",
+    "stop": "Detener",
+    "stopped": "Detenido",
+    "stopHint": "Al detener la prueba se omiten las solicitudes en cola. Las ya enviadas terminarán y se ignorarán sus resultados.",
+    "unavailable": "No se pudieron cargar los sitios de prueba"
+  },
   "statuses": {
     "test": {
       "pending": "Pendiente de detección",

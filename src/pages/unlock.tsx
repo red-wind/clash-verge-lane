@@ -14,6 +14,8 @@ import {
   CircularProgress,
   Divider,
   Grid,
+  ToggleButton,
+  ToggleButtonGroup,
   Tooltip,
   Typography,
   alpha,
@@ -25,6 +27,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { BaseEmpty, BasePage } from '@/components/base'
+import { SiteResponsePanel } from '@/components/test/site-response-panel'
 import {
   checkMediaUnlock,
   checkMediaUnlockItem,
@@ -92,6 +95,7 @@ const dedupeUnlockItems = (items: UnlockItem[]) => {
 const UnlockPage = () => {
   const { t } = useTranslation()
   const theme = useTheme()
+  const [view, setView] = useState<'unlock' | 'response'>('unlock')
 
   const [unlockItems, setUnlockItems] = useState<UnlockItem[]>([])
   const unlockItemsRef = useRef<UnlockItem[]>([])
@@ -229,34 +233,60 @@ const UnlockPage = () => {
 
   return (
     <BasePage
-      title={t('tests.unlock.page.title')}
+      title={t('tests.page.title')}
       header={
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Button
-            variant="contained"
+        <Box
+          sx={{ display: 'flex', alignItems: 'center', gap: 1, flex: 1, ml: 2 }}
+        >
+          <ToggleButtonGroup
             size="small"
-            disabled={
-              unlockItems.length === 0 ||
-              isCheckingAll ||
-              loadingItems.length > 0
-            }
-            onClick={checkAllMedia}
-            startIcon={
-              isCheckingAll ? (
-                <CircularProgress size={16} color="inherit" />
-              ) : (
-                <RefreshRounded />
-              )
-            }
+            color="primary"
+            sx={{
+              '& button': { px: 1.5, fontWeight: 600, textTransform: 'none' },
+            }}
+            exclusive
+            value={view}
+            aria-label={t('tests.page.title')}
+            onChange={(_, next: typeof view | null) => {
+              if (next) setView(next)
+            }}
           >
-            {isCheckingAll
-              ? t('tests.unlock.page.actions.testing')
-              : t('tests.page.actions.testAll')}
-          </Button>
+            <ToggleButton value="unlock">
+              {t('tests.unlock.page.title')}
+            </ToggleButton>
+            <ToggleButton value="response">
+              {t('tests.response.title')}
+            </ToggleButton>
+          </ToggleButtonGroup>
+          {view === 'unlock' && (
+            <Button
+              sx={{ ml: 'auto' }}
+              variant="contained"
+              size="small"
+              disabled={
+                unlockItems.length === 0 ||
+                isCheckingAll ||
+                loadingItems.length > 0
+              }
+              onClick={checkAllMedia}
+              startIcon={
+                isCheckingAll ? (
+                  <CircularProgress size={16} color="inherit" />
+                ) : (
+                  <RefreshRounded />
+                )
+              }
+            >
+              {isCheckingAll
+                ? t('tests.unlock.page.actions.testing')
+                : t('tests.page.actions.testAll')}
+            </Button>
+          )}
         </Box>
       }
     >
-      {unlockItems.length === 0 ? (
+      <SiteResponsePanel active={view === 'response'} />
+      {view === 'response' ? null : unlockItems.length === 0 ? (
         <Box
           sx={{
             display: 'flex',

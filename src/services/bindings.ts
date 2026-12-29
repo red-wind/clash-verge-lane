@@ -196,6 +196,10 @@ export const commands = {
     __TAURI_INVOKE<null>('restore_webdav_backup', { filename }),
   getUnlockItems: () =>
     __TAURI_INVOKE<UnlockItem_Serialize[]>('get_unlock_items'),
+  getSiteResponseTargets: () =>
+    __TAURI_INVOKE<SiteResponseTarget[]>('get_site_response_targets'),
+  checkSiteResponse: (host: string) =>
+    __TAURI_INVOKE<SiteResponse>('check_site_response', { host }),
   checkMediaUnlock: (onComplete: Channel<UnlockItem_Deserialize>) =>
     __TAURI_INVOKE<UnlockItem_Serialize[]>('check_media_unlock', {
       onComplete,
@@ -1088,6 +1092,16 @@ export type SidecarFailureSnapshot_Deserialize = {
 export type SidecarFailureSnapshot_Serialize = {
   revision: number
   detail: string | null
+}
+
+export type SiteResponse = {
+  status: number
+  elapsedMs: number
+}
+
+export type SiteResponseTarget = {
+  name: string
+  host: string
 }
 
 export type SystemInfo = {

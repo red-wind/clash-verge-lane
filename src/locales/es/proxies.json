@@ -1,4 +1,18 @@
 {
+  "site": {
+    "title": "Prueba de sitio",
+    "enable": "Mostrar la latencia del sitio junto a la normal",
+    "host": "Dominio público o URL raíz HTTPS",
+    "invalid": "Introduce un dominio público sin credenciales, puerto, ruta ni parámetros.",
+    "hint": "El dominio se guarda localmente por perfil. Pulsa la cifra derecha para probar un nodo o el globo para los nodos filtrados. Guardar no envía solicitudes.",
+    "warning": "Las solicitudes HEAD manuales consumen algunos datos y actualizan la latencia y disponibilidad en Mihomo. Pueden afectar a la selección automática de rutas. Una respuesta no garantiza el acceso.",
+    "single": "Probar {{host}}",
+    "group": "Probar nodos filtrados con {{host}}",
+    "stop": "Detener las siguientes pruebas",
+    "limit": "Filtra el grupo para tener entre 1 y {{max}} nodos aptos.",
+    "sort": "Ordenar por latencia del sitio",
+    "failed": "Fallo"
+  },
   "siteComparison": {
     "title": "Compare site latency",
     "host": "Public domain or HTTPS root URL",

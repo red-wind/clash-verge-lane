@@ -30,6 +30,20 @@
       }
     }
   },
+  "response": {
+    "target": "Target uji proksi",
+    "setTarget": "Pilih target",
+    "currentTarget": "Target aktif",
+    "chooseTarget": "Gunakan {{host}} untuk menguji simpul di halaman Proksi",
+    "title": "Respons situs",
+    "description": "Mengirim permintaan HTTPS HEAD ke alamat akar situs melalui porta lokal Mihomo tanpa mengikuti pengalihan. Aturan saat ini dapat memakai koneksi langsung. Respons tidak memastikan akses ke layanan.",
+    "testHost": "Uji respons {{host}}",
+    "queued": "Dalam antrean",
+    "stop": "Hentikan",
+    "stopped": "Dihentikan",
+    "stopHint": "Saat dihentikan, permintaan dalam antrean tidak akan dikirim. Permintaan yang sudah dikirim akan selesai dan hasilnya diabaikan.",
+    "unavailable": "Tidak dapat memuat situs pengujian"
+  },
   "statuses": {
     "test": {
       "pending": "Pending",

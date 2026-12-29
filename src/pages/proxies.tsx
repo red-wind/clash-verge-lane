@@ -12,6 +12,7 @@ import {
 import { ProviderButton } from '@/components/proxy/provider-button'
 import { ProxyChainButton } from '@/components/proxy/proxy-chain-button'
 import { ProxyGroups } from '@/components/proxy/proxy-groups'
+import { ProxySiteSettings } from '@/components/proxy/proxy-site-settings'
 import { CLASH_MODES } from '@/hooks/clash-mode'
 import { useClashModeController } from '@/hooks/use-clash-mode-controller'
 import { useLocalStorage } from '@/hooks/use-local-storage'
@@ -94,6 +95,7 @@ const ProxyPage = () => {
       }
       header={
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          {!isChainMode && <ProxySiteSettings />}
           <ProviderButton />
 
           <ButtonGroup size="small">

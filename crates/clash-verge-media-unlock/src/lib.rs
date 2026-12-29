@@ -14,12 +14,14 @@ mod gemini;
 mod muse;
 mod netflix;
 mod prime_video;
+mod site_response;
 mod spotify;
 mod tiktok;
 mod types;
 mod utils;
 mod youtube;
 
+pub use site_response::{SiteResponse, SiteResponseTarget, check_site_response, site_response_targets};
 pub use types::UnlockItem;
 
 const MAX_CONCURRENT_CHECKS: usize = 4;

@@ -717,6 +717,20 @@ export interface TranslationResources {
           sortName: string
         }
       }
+      site: {
+        enable: string
+        failed: string
+        group: string
+        hint: string
+        host: string
+        invalid: string
+        limit: string
+        single: string
+        sort: string
+        stop: string
+        title: string
+        warning: string
+      }
       siteComparison: {
         detail: string
         failures: string
@@ -1808,6 +1822,20 @@ export interface TranslationResources {
           testAll: string
         }
         title: string
+      }
+      response: {
+        chooseTarget: string
+        currentTarget: string
+        description: string
+        queued: string
+        setTarget: string
+        stop: string
+        stopHint: string
+        stopped: string
+        target: string
+        testHost: string
+        title: string
+        unavailable: string
       }
       statuses: {
         test: {

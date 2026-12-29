@@ -1,4 +1,18 @@
 {
+  "site": {
+    "title": "網站測試",
+    "enable": "在一般延遲右側顯示網站延遲",
+    "host": "公開網域或 HTTPS 根網址",
+    "invalid": "請輸入公開網域，不含憑證、連接埠、路徑或參數。",
+    "hint": "網域依訂閱儲存在本機。點選右側數值測試單一節點，點選地球圖示測試篩選後的節點。儲存不會發送請求。",
+    "warning": "手動測試會發送 HEAD 請求並消耗少量流量，更新 Mihomo 的延遲與可用狀態，可能影響自動選路。收到回應不代表網站可正常存取。",
+    "single": "測試 {{host}}",
+    "group": "測試篩選後的節點 · {{host}}",
+    "stop": "停止後續網站測試",
+    "limit": "請將目前群組篩選至 1–{{max}} 個可測試節點。",
+    "sort": "依網站延遲排序",
+    "failed": "失敗"
+  },
   "siteComparison": {
     "title": "Compare site latency",
     "host": "Public domain or HTTPS root URL",

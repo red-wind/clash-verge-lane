@@ -1,4 +1,18 @@
 {
+  "site": {
+    "title": "Uji situs",
+    "enable": "Tampilkan latensi situs di samping latensi biasa",
+    "host": "Domain publik atau URL akar HTTPS",
+    "invalid": "Masukkan domain publik tanpa kredensial, port, jalur, atau parameter.",
+    "hint": "Domain disimpan secara lokal per profil. Klik angka kanan untuk satu simpul atau ikon globe untuk simpul yang difilter. Menyimpan tidak mengirim permintaan.",
+    "warning": "Permintaan HEAD manual menggunakan sedikit data dan memperbarui latensi serta ketersediaan di Mihomo. Ini dapat memengaruhi pemilihan rute otomatis. Respons tidak menjamin akses.",
+    "single": "Uji {{host}}",
+    "group": "Uji simpul yang difilter dengan {{host}}",
+    "stop": "Hentikan uji berikutnya",
+    "limit": "Filter grup hingga tersisa 1–{{max}} simpul yang dapat diuji.",
+    "sort": "Urutkan menurut latensi situs",
+    "failed": "Gagal"
+  },
   "siteComparison": {
     "title": "Compare site latency",
     "host": "Public domain or HTTPS root URL",
