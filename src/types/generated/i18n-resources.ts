@@ -710,6 +710,7 @@ export interface TranslationResources {
     rules: {
       appRouting: {
         add: string
+        byName: string
         choose: string
         conflict: string
         direct: string
@@ -718,20 +719,27 @@ export interface TranslationResources {
         duplicate: string
         empty: string
         existing: string
+        file: string
         groups: string
         inherit: string
         mode: string
+        noMatches: string
         off: string
         offHint: string
         only: string
         onlyHint: string
+        pick: string
         preview: string
         priority: string
         process: string
         processHint: string
+        recent: string
+        running: string
+        search: string
         selected: string
         stale: string
         unavailable: string
+        unavailableProcesses: string
       }
       feedback: {
         notifications: {

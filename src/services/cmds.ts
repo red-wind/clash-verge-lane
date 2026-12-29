@@ -366,6 +366,10 @@ export async function getSystemInfo() {
   return commands.getSystemInfo()
 }
 
+export async function getRunningExecutables() {
+  return commands.getRunningExecutables()
+}
+
 export async function copyIconFile(
   path: string,
   name: 'common' | 'sysproxy' | 'tun',

@@ -1,7 +1,6 @@
 import DeleteOutlined from '@mui/icons-material/DeleteOutlined'
 import {
   Alert,
-  Autocomplete,
   Box,
   Button,
   Dialog,
@@ -25,13 +24,11 @@ import {
   type AppRouting,
   availableGroups,
   canApplyRouting,
-  processOverlaps,
-  processTarget,
   readRouting,
   unavailableRoutes,
   writeRouting,
 } from '@/components/rule/app-routing'
-import { useConnectionData } from '@/hooks/use-connection-data'
+import { ProcessPicker } from '@/components/rule/process-picker'
 import { useProfiles } from '@/hooks/use-profiles'
 import { useVerge } from '@/hooks/use-verge'
 import {
@@ -88,73 +85,6 @@ async function loadRouting(uid: string, rules: string) {
 }
 
 type Snapshot = NonNullable<Awaited<ReturnType<typeof loadRouting>>>
-
-function ProcessPicker({
-  apps,
-  onAdd,
-  disabled,
-}: {
-  apps: AppRoute[]
-  onAdd: (app: AppRoute) => void
-  disabled: boolean
-}) {
-  const { t } = useTranslation()
-  const {
-    response: { data },
-  } = useConnectionData()
-  const [input, setInput] = useState('')
-  const processes = new Set<string>()
-  for (const { metadata } of [
-    ...data.activeConnections,
-    ...data.closedConnections,
-  ]) {
-    const value = metadata.processPath || metadata.process
-    if (value) processes.add(value)
-  }
-  const target = processTarget(input.trim())
-  const duplicate = target && apps.some((app) => processOverlaps(app, target))
-  return (
-    <Stack direction="row" spacing={1} sx={{ alignItems: 'flex-start' }}>
-      <Autocomplete
-        freeSolo
-        fullWidth
-        size="small"
-        disabled={disabled}
-        options={Array.from(processes)}
-        inputValue={input}
-        onInputChange={(_, value) => setInput(value)}
-        renderInput={(params) => (
-          <TextField
-            {...params}
-            label={t('rules.appRouting.process')}
-            helperText={
-              duplicate
-                ? t('rules.appRouting.duplicate')
-                : target?.type === 'PROCESS-NAME'
-                  ? t('connections.ruleDialog.processNameHint')
-                  : input && !target
-                    ? t('connections.ruleDialog.unsupportedValue')
-                    : t('rules.appRouting.processHint')
-            }
-            error={duplicate || Boolean(input && !target)}
-          />
-        )}
-      />
-      <Button
-        variant="outlined"
-        disabled={disabled || !target || duplicate}
-        onClick={() => {
-          if (target) {
-            onAdd(target)
-            setInput('')
-          }
-        }}
-      >
-        {t('rules.appRouting.add')}
-      </Button>
-    </Stack>
-  )
-}
 
 function RoutingEditor({
   uid,
@@ -335,7 +265,7 @@ function RoutingEditor({
           <ProcessPicker
             apps={apps}
             disabled={saving}
-            onAdd={(app) => setApps([...apps, app])}
+            onAdd={(added) => setApps([...apps, ...added])}
           />
           {apps.map((app, index) => {
             const selected = proxyView?.groups.find(

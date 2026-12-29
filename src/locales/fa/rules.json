@@ -22,7 +22,15 @@
     "priority": "App routing takes priority over manual and scripted rules. To keep exceptions such as Git in proxy-only mode, add the process and choose Follow existing rules. Groups can still select DIRECT.",
     "existing": "View current process rules ({{count}})",
     "unavailable": "These saved groups are unavailable. In Rule mode, new connections from the listed processes are rejected. Select replacement groups or turn off app routing.",
-    "conflict": "App routing is suspended. Existing rules apply. Enable process lookup and disable Tailscale, or turn off app routing."
+    "conflict": "App routing is suspended. Existing rules apply. Enable process lookup and disable Tailscale, or turn off app routing.",
+    "pick": "Select processes",
+    "file": "Choose file",
+    "search": "Search by executable name or folder",
+    "recent": "Recent connection",
+    "running": "Running",
+    "byName": "Process name",
+    "unavailableProcesses": "Could not read running processes. Try refreshing or choose a file.",
+    "noMatches": "No matching path or name. Try a different search or match by name."
   },
   "page": {
     "provider": {

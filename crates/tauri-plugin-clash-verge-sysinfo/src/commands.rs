@@ -1,5 +1,6 @@
 use parking_lot::RwLock;
 use serde::Serialize;
+use sysinfo::{ProcessRefreshKind, RefreshKind, System, UpdateKind};
 use tauri::{AppHandle, Runtime, State, command};
 use tauri_plugin_clipboard_manager::ClipboardExt as _;
 
@@ -25,6 +26,28 @@ impl From<&Platform> for SystemInfo {
 pub fn get_system_info(state: State<'_, RwLock<Platform>>) -> Result<SystemInfo, String> {
     let platform = state.inner().read();
     Ok(SystemInfo::from(&*platform))
+}
+
+#[command]
+#[specta::specta]
+pub async fn get_running_executables() -> Result<Vec<String>, String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        let processes = ProcessRefreshKind::nothing()
+            .without_tasks()
+            .with_exe(UpdateKind::Always);
+        let system = System::new_with_specifics(RefreshKind::nothing().with_processes(processes))
+            .map_err(|err| err.to_string())?;
+        let mut paths: Vec<_> = system
+            .processes()
+            .values()
+            .filter_map(|process| process.exe()?.to_str().map(str::to_owned))
+            .collect();
+        paths.sort_unstable();
+        paths.dedup();
+        Ok(paths)
+    })
+    .await
+    .map_err(|err| err.to_string())?
 }
 
 /// 获取应用的运行时间（毫秒）
