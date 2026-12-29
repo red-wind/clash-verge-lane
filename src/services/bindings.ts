@@ -5,6 +5,8 @@ import { invoke as __TAURI_INVOKE, Channel } from '@tauri-apps/api/core'
 /** Commands */
 export const commands = {
   getSystemInfo: () => __TAURI_INVOKE<SystemInfo>('get_system_info'),
+  getRunningExecutables: () =>
+    __TAURI_INVOKE<string[]>('get_running_executables'),
   /**  获取应用的运行时间（毫秒） */
   getAppUptime: () => __TAURI_INVOKE<number>('get_app_uptime'),
   exportDiagnosticInfo: () => __TAURI_INVOKE<null>('export_diagnostic_info'),
