@@ -31,6 +31,10 @@
     }
   },
   "response": {
+    "target": "Đích kiểm tra proxy",
+    "setTarget": "Chọn đích",
+    "currentTarget": "Đích hiện tại",
+    "chooseTarget": "Dùng {{host}} để kiểm tra nút trên trang proxy",
     "title": "Phản hồi trang web",
     "description": "Gửi yêu cầu HTTPS HEAD tới địa chỉ gốc của trang qua cổng Mihomo cục bộ và không theo chuyển hướng. Quy tắc hiện tại có thể cho phép kết nối trực tiếp. Có phản hồi không có nghĩa là đã mở khóa dịch vụ.",
     "testHost": "Kiểm tra phản hồi từ {{host}}",

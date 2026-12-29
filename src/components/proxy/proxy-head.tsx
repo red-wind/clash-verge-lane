@@ -22,7 +22,8 @@ import { showNotice } from '@/services/notice-service'
 import { debugLog } from '@/utils/debug'
 import { isValidUrl } from '@/utils/network'
 
-import type { ProxySortType } from './use-filter-sort'
+import { SiteGroupButton } from './site-controls'
+import { useSiteTests } from './site-test-context'
 import type { HeadState } from './use-head-state'
 
 interface Props {
@@ -48,7 +49,7 @@ export const ProxyHead = ({
 }: Props) => {
   const {
     showType,
-    sortType,
+    sortType: storedSort,
     filterText,
     textState,
     testUrl,
@@ -58,6 +59,8 @@ export const ProxyHead = ({
   } = headState
 
   const { t } = useTranslation()
+  const site = useSiteTests()
+  const sortType = storedSort === 3 && !site?.target ? 0 : storedSort
   const [autoFocus, setAutoFocus] = useState(false)
 
   useEffect(() => {
@@ -110,6 +113,7 @@ export const ProxyHead = ({
         <NetworkCheckRounded />
       </IconButton>
 
+      <SiteGroupButton groupName={groupName} headState={headState} />
       <IconButton
         size="small"
         color="inherit"
@@ -118,15 +122,18 @@ export const ProxyHead = ({
             t('proxies.page.tooltips.sortDefault'),
             t('proxies.page.tooltips.sortDelay'),
             t('proxies.page.tooltips.sortName'),
+            t('proxies.site.sort'),
           ][sortType]
         }
         onClick={() =>
           onHeadState(groupName, {
-            sortType: ((sortType + 1) % 3) as ProxySortType,
+            sortType: ((sortType + 1) %
+              (site?.target ? 4 : 3)) as HeadState['sortType'],
           })
         }
       >
-        {sortType !== 1 && sortType !== 2 && <SortRounded />}
+        {sortType === 0 && <SortRounded />}
+        {sortType === 3 && <SortRounded color="primary" />}
         {sortType === 1 && <AccessTimeRounded />}
         {sortType === 2 && <SortByAlphaRounded />}
       </IconButton>

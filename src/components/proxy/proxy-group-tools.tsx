@@ -22,7 +22,8 @@ import { isValidUrl } from '@/utils/network'
 
 import { BaseSearchBox, type SearchState } from '../base'
 
-import type { ProxySortType } from './use-filter-sort'
+import { SiteGroupButton } from './site-controls'
+import { useSiteTests } from './site-test-context'
 import type { HeadState } from './use-head-state'
 
 interface Props {
@@ -48,7 +49,7 @@ export const ProxyGroupTools = memo(function ProxyGroupTools(props: Props) {
 
   const {
     showType,
-    sortType,
+    sortType: storedSort,
     filterText,
     textState,
     testUrl,
@@ -58,6 +59,8 @@ export const ProxyGroupTools = memo(function ProxyGroupTools(props: Props) {
   } = headState
 
   const { t } = useTranslation()
+  const site = useSiteTests()
+  const sortType = storedSort === 3 && !site?.target ? 0 : storedSort
 
   const { verge } = useVerge()
   const defaultLatencyUrl =
@@ -179,6 +182,11 @@ export const ProxyGroupTools = memo(function ProxyGroupTools(props: Props) {
         <NetworkCheckRounded fontSize="inherit" />
       </IconButton>
 
+      <SiteGroupButton
+        groupName={groupName}
+        headState={headState}
+        onExpand={() => onHeadState(groupName, { open: true })}
+      />
       <IconButton
         size="small"
         color="inherit"
@@ -187,6 +195,7 @@ export const ProxyGroupTools = memo(function ProxyGroupTools(props: Props) {
             t('proxies.page.tooltips.sortDefault'),
             t('proxies.page.tooltips.sortDelay'),
             t('proxies.page.tooltips.sortName'),
+            t('proxies.site.sort'),
           ][sortType]
         }
         onClick={(e) => {
@@ -196,11 +205,13 @@ export const ProxyGroupTools = memo(function ProxyGroupTools(props: Props) {
             // eslint-disable-next-line @eslint-react/dom-no-flush-sync
             flushSync(() => onHeadState(groupName, { open: true }))
           onHeadState(groupName, {
-            sortType: ((sortType + 1) % 3) as ProxySortType,
+            sortType: ((sortType + 1) %
+              (site?.target ? 4 : 3)) as HeadState['sortType'],
           })
         }}
       >
-        {sortType !== 1 && sortType !== 2 && <SortRounded fontSize="inherit" />}
+        {sortType === 0 && <SortRounded fontSize="inherit" />}
+        {sortType === 3 && <SortRounded color="primary" fontSize="inherit" />}
         {sortType === 1 && <AccessTimeRounded fontSize="inherit" />}
         {sortType === 2 && <SortByAlphaRounded fontSize="inherit" />}
       </IconButton>

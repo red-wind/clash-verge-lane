@@ -31,6 +31,10 @@
     }
   },
   "response": {
+    "target": "Proxy test target",
+    "setTarget": "Set target",
+    "currentTarget": "Current target",
+    "chooseTarget": "Use {{host}} for node tests on the Proxies page",
     "title": "Site Response Test",
     "description": "Sends an HTTPS HEAD request to each site’s root through the local Mihomo port without following redirects. Current rules may use a direct connection. A response does not confirm service access.",
     "testHost": "Test response from {{host}}",

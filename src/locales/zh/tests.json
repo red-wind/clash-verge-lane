@@ -31,6 +31,10 @@
     }
   },
   "response": {
+    "target": "代理页测试目标",
+    "setTarget": "设为目标",
+    "currentTarget": "当前目标",
+    "chooseTarget": "将 {{host}} 设为代理页的节点测试目标",
     "title": "站点响应测试",
     "description": "通过 Mihomo 本地端口向站点根路径发送 HTTPS HEAD 请求，不跟随跳转。当前规则可能使请求直连，收到响应不代表服务已解锁。",
     "testHost": "测试 {{host}} 的响应",

@@ -31,6 +31,10 @@
     }
   },
   "response": {
+    "target": "Proxy test hedefi",
+    "setTarget": "Hedef seç",
+    "currentTarget": "Geçerli hedef",
+    "chooseTarget": "Proxy sayfasındaki düğüm testlerinde {{host}} kullan",
     "title": "Site yanıt testi",
     "description": "Yerel Mihomo bağlantı noktası üzerinden sitenin kök adresine HTTPS HEAD isteği gönderilir. Yönlendirmeler izlenmez. Geçerli kurallar doğrudan bağlantı kullanabilir. Yanıt alınması hizmete erişilebildiğini doğrulamaz.",
     "testHost": "{{host}} yanıtını test et",

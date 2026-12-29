@@ -14,6 +14,7 @@ import {
   type ResolvedProxyMember,
 } from '@/types/proxy-view'
 
+import { useSiteTests } from './site-test-context'
 import { filterSort, isDelayFilter } from './use-filter-sort'
 import {
   DEFAULT_STATE,
@@ -51,6 +52,7 @@ type GroupCache = {
   col: number
   latencyTimeout: number | undefined
   delays: DelaySnapshot | undefined
+  siteDelays?: ReadonlyMap<string, number>
   occurrences: ResolvedMemberOccurrence[] | undefined
   projected: ResolvedMemberOccurrence[] | undefined
   items: IRenderItem[]
@@ -112,7 +114,10 @@ export const useRenderList = (
   isChainMode?: boolean,
   selectedGroup?: string | null,
 ) => {
-  const { proxyView } = useProxiesData()
+  const { proxyView: rawView } = useProxiesData()
+  const site = useSiteTests()
+  const proxyView = site?.view ?? rawView
+  const siteDelays = site?.target ? site.delays : undefined
   const { refreshProxy } = useAppRefreshers()
   const { verge } = useVerge()
   const { width } = useWindowWidth()
@@ -232,11 +237,13 @@ export const useRenderList = (
       const isFlat = group === proxyView.global
       const headState = headStates[group.name] || DEFAULT_STATE
       const cached = cache.get(group.name)
+      const order = headState.sortType === 3 ? siteDelays : undefined
       if (
         cached &&
         cached.group === group &&
         cached.headState === headState &&
         cached.col === col &&
+        cached.siteDelays === order &&
         cached.latencyTimeout === latencyTimeout &&
         cached.delays === groupDelays.get(group.name)
       ) {
@@ -264,6 +271,7 @@ export const useRenderList = (
             matchWholeWord: headState.filterMatchWholeWord,
             useRegularExpression: headState.filterUseRegularExpression,
           },
+          order,
         )
         if (
           !refreshRepeated &&
@@ -277,6 +285,7 @@ export const useRenderList = (
         ) {
           cache.set(group.name, {
             ...cached,
+            siteDelays: order,
             latencyTimeout,
             delays: groupDelays.get(group.name),
           })
@@ -331,6 +340,7 @@ export const useRenderList = (
         headState,
         col,
         latencyTimeout: latencyTimeout!,
+        siteDelays: order,
         delays: groupDelays.get(group.name),
         occurrences: resolved,
         projected,
@@ -372,6 +382,7 @@ export const useRenderList = (
     proxyView,
     renderGroups,
     repeatedNameGroups,
+    siteDelays,
     selectedGroup,
   ])
 

@@ -31,6 +31,10 @@
     }
   },
   "response": {
+    "target": "프록시 테스트 대상",
+    "setTarget": "대상으로 설정",
+    "currentTarget": "현재 대상",
+    "chooseTarget": "프록시 페이지에서 노드 테스트 대상으로 {{host}} 사용",
     "title": "사이트 응답 테스트",
     "description": "Mihomo 로컬 포트를 통해 사이트 루트에 HTTPS HEAD 요청을 보냅니다. 리디렉션은 따르지 않습니다. 현재 규칙에 따라 직접 연결될 수 있으며 응답이 있어도 서비스 이용이 보장되지는 않습니다.",
     "testHost": "{{host}} 응답 테스트",

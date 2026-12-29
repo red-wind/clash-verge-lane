@@ -31,6 +31,10 @@
     }
   },
   "response": {
+    "target": "代理頁測試目標",
+    "setTarget": "設為目標",
+    "currentTarget": "目前目標",
+    "chooseTarget": "將 {{host}} 設為代理頁的節點測試目標",
     "title": "網站回應測試",
     "description": "透過 Mihomo 本機連接埠向網站根路徑傳送 HTTPS HEAD 請求，不跟隨重新導向。目前的規則可能使請求直接連線，收到回應不代表服務已解鎖。",
     "testHost": "測試 {{host}} 的回應",

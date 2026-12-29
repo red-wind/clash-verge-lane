@@ -31,6 +31,10 @@
     }
   },
   "response": {
+    "target": "Target uji proksi",
+    "setTarget": "Pilih target",
+    "currentTarget": "Target aktif",
+    "chooseTarget": "Gunakan {{host}} untuk menguji simpul di halaman Proksi",
     "title": "Respons situs",
     "description": "Mengirim permintaan HTTPS HEAD ke alamat akar situs melalui porta lokal Mihomo tanpa mengikuti pengalihan. Aturan saat ini dapat memakai koneksi langsung. Respons tidak memastikan akses ke layanan.",
     "testHost": "Uji respons {{host}}",

@@ -31,6 +31,10 @@
     }
   },
   "response": {
+    "target": "Destino do teste de proxy",
+    "setTarget": "Definir destino",
+    "currentTarget": "Destino atual",
+    "chooseTarget": "Usar {{host}} para testar nós na página de proxies",
     "title": "Resposta do site",
     "description": "Envia uma solicitação HTTPS HEAD à raiz do site pela porta local do Mihomo sem seguir redirecionamentos. As regras atuais podem usar uma conexão direta. Uma resposta não confirma o desbloqueio.",
     "testHost": "Testar resposta de {{host}}",

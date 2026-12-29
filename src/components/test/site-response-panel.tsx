@@ -14,6 +14,8 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { BaseEmpty } from '@/components/base'
+import { ProxySiteSettings } from '@/components/proxy/proxy-site-settings'
+import { useProxySite } from '@/components/proxy/use-proxy-site'
 import { useProfiles } from '@/hooks/use-profiles'
 import { checkSiteResponse, getSiteResponseTargets } from '@/services/cmds'
 import { useQuery } from '@/services/query-client'
@@ -37,6 +39,7 @@ export function SiteResponsePanel({ active }: { active: boolean }) {
 
 function SiteTests({ active }: { active: boolean }) {
   const { t } = useTranslation()
+  const site = useProxySite()
   const { data, error, isPending, refetch } = useQuery({
     queryKey: ['siteResponseTargets'],
     queryFn: getSiteResponseTargets,
@@ -118,11 +121,14 @@ function SiteTests({ active }: { active: boolean }) {
   const busy = phase !== 'idle'
   return (
     <Stack spacing={1.5}>
-      <Stack direction="row" sx={{ alignItems: 'center', gap: 2 }}>
-        <Typography variant="body2" color="text.secondary" sx={{ flex: 1 }}>
-          {t('tests.response.description')}
-        </Typography>
+      <Stack
+        direction="row"
+        sx={{ alignItems: 'center', gap: 1, flexWrap: 'wrap' }}
+      >
+        <Typography variant="body2">{t('tests.response.target')}</Typography>
+        <ProxySiteSettings />
         <Button
+          sx={{ ml: 'auto' }}
           size="small"
           variant="contained"
           startIcon={busy ? <StopRounded /> : <RefreshRounded />}
@@ -136,6 +142,9 @@ function SiteTests({ active }: { active: boolean }) {
           {busy ? t('tests.response.stop') : t('tests.page.actions.testAll')}
         </Button>
       </Stack>
+      <Typography variant="body2" color="text.secondary">
+        {t('tests.response.description')}
+      </Typography>
       {busy && (
         <Typography role="status" variant="caption" color="text.secondary">
           {t('tests.response.stopHint')}
@@ -143,6 +152,7 @@ function SiteTests({ active }: { active: boolean }) {
       )}
       <Grid container spacing={1.5} columns={{ xs: 1, sm: 2, md: 3 }}>
         {targets.map(({ host, names }) => {
+          const selected = site.enabled && site.host === host
           const result = results.get(host) ?? 'pending'
           const response = typeof result === 'object' ? result : undefined
           const color = response
@@ -206,7 +216,13 @@ function SiteTests({ active }: { active: boolean }) {
                 <Divider sx={{ borderStyle: 'dashed', mx: 1.3 }} />
                 <Stack
                   direction="row"
-                  sx={{ px: 1.3, py: 1, gap: 1, alignItems: 'center' }}
+                  sx={{
+                    px: 1.3,
+                    py: 0.75,
+                    gap: 1,
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                  }}
                 >
                   <Chip
                     size="small"
@@ -221,13 +237,25 @@ function SiteTests({ active }: { active: boolean }) {
                   <Typography
                     variant="body2"
                     sx={{
-                      ml: 'auto',
                       fontWeight: 600,
                       fontVariantNumeric: 'tabular-nums',
                     }}
                   >
                     {response ? response.elapsedMs + ' ms' : '—'}
                   </Typography>
+                  <Button
+                    size="small"
+                    aria-label={t('tests.response.chooseTarget', { host })}
+                    aria-pressed={selected}
+                    disabled={!site.available}
+                    onClick={() => site.save(host, !selected)}
+                    variant={selected ? 'outlined' : 'text'}
+                    sx={{ ml: 'auto', py: 0.25, textTransform: 'none' }}
+                  >
+                    {selected
+                      ? t('tests.response.currentTarget')
+                      : t('tests.response.setTarget')}
+                  </Button>
                 </Stack>
               </Card>
             </Grid>

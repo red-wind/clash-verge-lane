@@ -8,7 +8,7 @@ import { ProxySortType } from './use-filter-sort'
 export interface HeadState {
   open?: boolean
   showType: boolean
-  sortType: ProxySortType
+  sortType: ProxySortType | 3
   filterText: string
   filterMatchCase?: boolean
   filterMatchWholeWord?: boolean

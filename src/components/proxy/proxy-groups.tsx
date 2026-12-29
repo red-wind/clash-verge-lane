@@ -42,6 +42,7 @@ import {
   ProxyGroupNavigator,
 } from './proxy-group-navigator'
 import { ProxyRender } from './proxy-render'
+import { SiteTestProvider } from './site-test'
 import type { HeadState } from './use-head-state'
 import {
   PROXY_GROUP_HEADER_SENSORS,
@@ -692,7 +693,9 @@ export const ProxyGroups = (props: Props) => {
           <ChainProxyGroups key={current.uid} {...props} profile={current} />
         </Suspense>
       ) : (
-        <NormalProxyGroups mode={mode} chains={current?.proxy_chains} />
+        <SiteTestProvider>
+          <NormalProxyGroups mode={mode} chains={current?.proxy_chains} />
+        </SiteTestProvider>
       )
   }
 }
