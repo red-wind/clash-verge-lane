@@ -22,7 +22,7 @@ const createNavLookup = <T extends { path: string }>(items: readonly T[]) => {
   return { map, defaultOrder }
 }
 
-const resolveMenuOrder = <T extends { path: string }>(
+export const resolveMenuOrder = <T extends { path: string }>(
   order: string[] | null | undefined,
   defaultOrder: string[],
   map: Map<string, T>,
@@ -39,9 +39,10 @@ const resolveMenuOrder = <T extends { path: string }>(
     }
   }
 
-  for (const path of defaultOrder) {
+  for (const [index, path] of defaultOrder.entries()) {
     if (!seen.has(path)) {
-      resolved.push(path)
+      const after = index ? resolved.indexOf(defaultOrder[index - 1]) + 1 : 0
+      resolved.splice(after, 0, path)
       seen.add(path)
     }
   }
