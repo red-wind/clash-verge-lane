@@ -83,6 +83,38 @@ export interface TranslationResources {
         unavailable: string
         unsupportedValue: string
       }
+      traffic: {
+        clear: string
+        coverage: string
+        direct: string
+        directExit: string
+        empty: string
+        emptyCategory: string
+        exit: string
+        exitHint: string
+        exitTotal: string
+        five: string
+        gaps: string
+        hour: string
+        inner: string
+        innerName: string
+        noRoute: string
+        observed: string
+        pause: string
+        paused: string
+        proxy: string
+        proxyExit: string
+        quarter: string
+        rejected: string
+        routes: string
+        start: string
+        total: string
+        unknown: string
+        unknownApp: string
+        unknownExit: string
+        unobserved: string
+        waiting: string
+      }
     }
     home: {
       components: {
@@ -262,6 +294,7 @@ export interface TranslationResources {
             proxies: string
             rules: string
             settings: string
+            traffic: string
             unlock: string
           }
         }

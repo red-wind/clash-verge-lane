@@ -7,6 +7,7 @@
         "profiles": "Profiller",
         "connections": "Bağlantılar",
         "rules": "Kurallar",
+        "traffic": "Traffic",
         "logs": "Günlükler",
         "unlock": "Test",
         "settings": "Ayarlar"
