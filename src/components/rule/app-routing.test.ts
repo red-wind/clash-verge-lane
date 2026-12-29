@@ -23,10 +23,20 @@ const policy: AppRouting = {
 }
 
 describe('app routing', () => {
+  it('keeps applications and their groups when pausing and switching modes', () => {
+    let saved = writeRouting(source, policy)
+    for (const mode of ['direct', 'off', 'only'] as const) {
+      saved = writeRouting(saved, { ...readRouting(saved, 'A'), mode })
+      expect(readRouting(saved, 'A')).toEqual({ ...policy, mode })
+    }
+  })
+
   it('restores the original rule extension and preserves manually added rules', () => {
     const saved = writeRouting(source, policy)
     expect(readRouting(saved, 'A')).toEqual(policy)
-    expect(writeRouting(saved, { ...policy, mode: 'off' })).toBe(source)
+    expect(writeRouting(saved, { ...policy, mode: 'off', apps: [] })).toBe(
+      source,
+    )
     const extension = load(saved) as Record<string, unknown>
     const prepend = [
       'PROCESS-NAME,git.exe,DIRECT',
@@ -34,6 +44,7 @@ describe('app routing', () => {
     ]
     const edited = dump({ ...extension, prepend }, { forceQuotes: true })
     expect(load(writeRouting(edited, { ...policy, mode: 'off' }))).toEqual({
+      'app-routing': { ...policy, mode: 'off' },
       prepend,
       append: [],
       delete: [],

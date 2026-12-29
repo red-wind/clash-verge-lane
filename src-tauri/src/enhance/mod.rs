@@ -217,7 +217,7 @@ pub async fn render_runtime_config(
         proxy_chain::apply(&mut config, item);
     }
     if let ChainType::Rules(rules) = &rules_item.data
-        && rules.app_routing.is_some()
+        && rules.active_app_routing().is_some()
     {
         let source = APP_ROUTING_SOURCE
             .try_with(|source| *source)

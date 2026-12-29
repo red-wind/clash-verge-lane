@@ -93,7 +93,7 @@ export function readRouting(source: string, profile: string): AppRouting {
   if (data === undefined) return { profile, mode: 'off', apps: [] }
   if (
     data?.profile !== profile ||
-    (data.mode !== 'only' && data.mode !== 'direct') ||
+    (data.mode !== 'only' && data.mode !== 'direct' && data.mode !== 'off') ||
     !Array.isArray(data.apps) ||
     data.apps.some(
       (app) =>
@@ -118,7 +118,7 @@ export function writeRouting(source: string, policy: AppRouting) {
   if (!isEqual(extension(body), original)) {
     throw new Error('Cannot edit the policy without changing other rules.')
   }
-  if (policy.mode === 'off') return body
+  if (policy.mode === 'off' && policy.apps.length === 0) return body
   const newline = source.includes('\r\n') ? '\r\n' : '\n'
   const result =
     body +

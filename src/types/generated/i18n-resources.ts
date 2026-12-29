@@ -729,7 +729,6 @@ export interface TranslationResources {
         only: string
         onlyHint: string
         pick: string
-        preview: string
         priority: string
         process: string
         processHint: string
