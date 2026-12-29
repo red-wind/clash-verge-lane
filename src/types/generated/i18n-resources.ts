@@ -724,11 +724,17 @@ export interface TranslationResources {
         groups: string
         inherit: string
         mode: string
+        needRule: string
+        noCore: string
+        noGroups: string
+        noLookup: string
         noMatches: string
+        noTun: string
         off: string
         offHint: string
         only: string
         onlyHint: string
+        pausedStats: string
         pick: string
         priority: string
         process: string
@@ -740,6 +746,7 @@ export interface TranslationResources {
         stale: string
         unavailable: string
         unavailableProcesses: string
+        unknownCore: string
       }
       feedback: {
         notifications: {

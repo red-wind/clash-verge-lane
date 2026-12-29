@@ -27,6 +27,7 @@ import {
   type TrafficOrder,
 } from '@/components/connection/traffic-sort'
 import { processTarget } from '@/components/rule/app-routing'
+import { NetworkCoverage } from '@/components/rule/network-coverage'
 import { useProfiles } from '@/hooks/use-profiles'
 import { useTrafficAnalysis } from '@/hooks/use-traffic-analysis'
 import { categories, type Category } from '@/store/traffic-analysis'
@@ -131,6 +132,12 @@ const TrafficPage = () => {
       contentStyle={{ height: '100%', overflow: 'auto' }}
     >
       <Stack spacing={2} sx={{ p: 2, fontVariantNumeric: 'tabular-nums' }}>
+        <NetworkCoverage traffic />
+        {!recording && (
+          <Typography variant="body2" color="text.secondary">
+            {t('rules.appRouting.pausedStats')}
+          </Typography>
+        )}
         <Box
           sx={{
             display: 'flex',

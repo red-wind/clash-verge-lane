@@ -29,7 +29,14 @@
     "running": "Running",
     "byName": "Process name",
     "unavailableProcesses": "Could not read running processes. Try refreshing or choose a file.",
-    "noMatches": "No matching path or name. Try a different search or match by name."
+    "noMatches": "No matching path or name. Try a different search or match by name.",
+    "noTun": "TUN is off. Only connections that reach Clash are covered. For other apps, enable TUN under Home → Network settings or point the app to the local proxy port.",
+    "noCore": "The core is stopped. Restart the core in Settings to resume routing and live statistics.",
+    "unknownCore": "Cannot read the current core settings. Check the core status in Settings.",
+    "noLookup": "Process lookup is off. Change find-process-mode to strict or always in the active configuration to identify applications.",
+    "needRule": "App routing is inactive. Select Rule under Home → Proxy mode, then reconnect the application.",
+    "noGroups": "No usable groups in the current profile. Update the subscription or choose a profile with proxy groups.",
+    "pausedStats": "Select Start to record new traffic. Keep the window active and avoid lightweight mode during measurement."
   },
   "page": {
     "provider": {
