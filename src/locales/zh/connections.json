@@ -40,7 +40,8 @@
     "clear": "确定清空流量记录？",
     "routes": "观察到的路径样本",
     "noRoute": "路径未记录",
-    "exit": "实际出口"
+    "exit": "实际出口",
+    "addToRouting": "加入应用分流"
   },
   "page": {
     "title": "连接"

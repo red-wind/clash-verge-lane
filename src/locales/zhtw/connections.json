@@ -40,7 +40,8 @@
     "clear": "Clear traffic records?",
     "routes": "Observed route samples",
     "noRoute": "Route unavailable",
-    "exit": "Exit"
+    "exit": "Exit",
+    "addToRouting": "加入應用分流"
   },
   "page": {
     "title": "連線"

@@ -12,16 +12,27 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  TableSortLabel,
   TextField,
   Typography,
 } from '@mui/material'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router'
 
 import { BaseDialog, BasePage } from '@/components/base'
+import {
+  compareTraffic,
+  nextTrafficOrder,
+  type TrafficOrder,
+} from '@/components/connection/traffic-sort'
+import { processTarget } from '@/components/rule/app-routing'
+import { useProfiles } from '@/hooks/use-profiles'
 import { useTrafficAnalysis } from '@/hooks/use-traffic-analysis'
 import { categories, type Category } from '@/store/traffic-analysis'
 import parseTraffic from '@/utils/parse-traffic'
+
+import { navigationItems } from './_navigation-meta'
 
 const colors = {
   proxy: 'primary',
@@ -33,8 +44,15 @@ const bytes = (value: number) => parseTraffic(value).join(' ')
 
 const TrafficPage = () => {
   const { t } = useTranslation()
+  const navigate = useNavigate()
+  const { current, error } = useProfiles()
+  const profile = !error && current?.option?.rules ? current.uid : undefined
   const [duration, setDuration] = useState(60)
   const [category, setCategory] = useState<Category>('proxy')
+  const [order, setOrder] = useState<TrafficOrder>({
+    column: 'total',
+    direction: 'desc',
+  })
   const [confirmClear, setConfirmClear] = useState(false)
   const {
     stats,
@@ -49,7 +67,37 @@ const TrafficPage = () => {
     loading,
     historyError,
   } = useTrafficAnalysis(duration)
-  const rows = stats.rows.filter((row) => row.category === category)
+  const columns = [
+    ['process', t('connections.components.fields.process'), 'left'],
+    ['exitLabel', t('connections.traffic.exit'), 'left'],
+    ['upload', t('shared.labels.uploaded'), 'right'],
+    ['download', t('shared.labels.downloaded'), 'right'],
+    ['total', t('connections.traffic.total'), 'right'],
+  ] as const
+  const rows = stats.rows
+    .filter((row) => row.category === category)
+    .map((row) => ({
+      ...row,
+      process:
+        row.app ||
+        t(
+          category === 'inner'
+            ? 'connections.traffic.innerName'
+            : 'connections.traffic.unknownApp',
+        ),
+      exitLabel: t(`connections.traffic.${row.exit}Exit`),
+      routable:
+        category !== 'inner' && processTarget(row.app)?.type === 'PROCESS-NAME',
+    }))
+    .sort(compareTraffic(order))
+  const showRouting = rows.some((row) => row.routable)
+  const routingLabel = t('connections.traffic.addToRouting')
+  const addToRouting = (app: string) => {
+    if (!profile) return
+    void navigate(navigationItems.appRouting.path, {
+      state: { routingProcess: app, routingProfile: profile },
+    })
+  }
   const total = Object.values(stats.totals).reduce((a, b) => a + b, 0)
   const sampled = stats.first !== undefined
   const time = (value: number) =>
@@ -228,25 +276,54 @@ const TrafficPage = () => {
         </Stack>
         {rows.length ? (
           <TableContainer component={Paper} variant="outlined">
+            {showRouting && !profile && (
+              <Typography
+                role="status"
+                variant="body2"
+                color="text.secondary"
+                sx={{ px: 2, py: 1 }}
+              >
+                {t('connections.ruleDialog.noProfile')}
+              </Typography>
+            )}
             <Table
               size="small"
               aria-label={t(`connections.traffic.${category}`)}
             >
               <TableHead>
                 <TableRow>
-                  <TableCell>
-                    {t('connections.components.fields.process')}
-                  </TableCell>
-                  <TableCell>{t('connections.traffic.exit')}</TableCell>
-                  <TableCell align="right">
-                    {t('shared.labels.uploaded')}
-                  </TableCell>
-                  <TableCell align="right">
-                    {t('shared.labels.downloaded')}
-                  </TableCell>
-                  <TableCell align="right">
-                    {t('connections.traffic.total')}
-                  </TableCell>
+                  {columns.map(([column, label, align]) => (
+                    <TableCell
+                      key={column}
+                      scope="col"
+                      align={align}
+                      sortDirection={
+                        order.column === column ? order.direction : false
+                      }
+                      sx={{ whiteSpace: 'nowrap' }}
+                    >
+                      <TableSortLabel
+                        active={order.column === column}
+                        direction={
+                          order.column === column
+                            ? order.direction
+                            : nextTrafficOrder(order, column).direction
+                        }
+                        onClick={() =>
+                          setOrder((currentOrder) =>
+                            nextTrafficOrder(currentOrder, column),
+                          )
+                        }
+                      >
+                        {label}
+                      </TableSortLabel>
+                    </TableCell>
+                  ))}
+                  {showRouting && (
+                    <TableCell scope="col" align="right">
+                      {t('layout.components.navigation.tabs.appRouting')}
+                    </TableCell>
+                  )}
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -260,12 +337,7 @@ const TrafficPage = () => {
                       scope="row"
                       sx={{ overflowWrap: 'anywhere' }}
                     >
-                      {row.app ||
-                        t(
-                          category === 'inner'
-                            ? 'connections.traffic.innerName'
-                            : 'connections.traffic.unknownApp',
-                        )}
+                      {row.process}
                       {row.routes.size ? (
                         <Box
                           component="details"
@@ -294,14 +366,26 @@ const TrafficPage = () => {
                         </Typography>
                       )}
                     </TableCell>
-                    <TableCell>
-                      {t(`connections.traffic.${row.exit}Exit`)}
-                    </TableCell>
+                    <TableCell>{row.exitLabel}</TableCell>
                     <TableCell align="right">{bytes(row.upload)}</TableCell>
                     <TableCell align="right">{bytes(row.download)}</TableCell>
                     <TableCell align="right" sx={{ fontWeight: 700 }}>
                       {bytes(row.upload + row.download)}
                     </TableCell>
+                    {showRouting && (
+                      <TableCell align="right">
+                        {row.routable && (
+                          <Button
+                            size="small"
+                            disabled={!profile}
+                            aria-label={`${routingLabel} (${row.app})`}
+                            onClick={() => addToRouting(row.app)}
+                          >
+                            {routingLabel}
+                          </Button>
+                        )}
+                      </TableCell>
+                    )}
                   </TableRow>
                 ))}
               </TableBody>

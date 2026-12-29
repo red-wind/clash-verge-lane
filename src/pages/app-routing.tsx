@@ -16,8 +16,9 @@ import {
 } from '@mui/material'
 import { useLockFn } from 'ahooks'
 import { isEqual } from 'lodash-es'
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLocation, useNavigate } from 'react-router'
 
 import { BaseLoading, BasePage } from '@/components/base'
 import {
@@ -168,6 +169,8 @@ function RoutingEditor({
   updated: number | null
 }) {
   const { t } = useTranslation()
+  const location = useLocation()
+  const navigate = useNavigate()
   const { clashConfig } = useClashConfigData()
   const { proxyView } = useProxiesData()
   const { verge } = useVerge()
@@ -181,6 +184,26 @@ function RoutingEditor({
     proxyView?.groups.map((group) => group.name),
   )
 
+  const acceptProcess = useEffectEvent((policy: AppRouting) => {
+    const request = location.state as {
+      routingProcess?: unknown
+      routingProfile?: unknown
+    } | null
+    if (typeof request?.routingProcess !== 'string') return policy
+    void navigate(location.pathname, { replace: true, state: null })
+    const process = processTarget(request.routingProcess)
+    if (request.routingProfile !== uid || process?.type !== 'PROCESS-NAME') {
+      showNotice.warning('rules.appRouting.stale')
+      return policy
+    }
+    if (policy.apps.some((app) => processOverlaps(app, process))) {
+      showNotice.info('rules.appRouting.duplicate')
+      return policy
+    }
+    showNotice.info('connections.ruleDialog.processNameHint')
+    return { ...policy, apps: [process, ...policy.apps] }
+  })
+
   useEffect(() => {
     let active = true
     loadRouting(uid, rules)
@@ -193,7 +216,8 @@ function RoutingEditor({
         setSnapshot((previous) =>
           previous && previous.source !== result.source ? previous : result,
         )
-        setDraft((previous) => previous ?? result.policy)
+        const policy = acceptProcess(result.policy)
+        setDraft((previous) => previous ?? policy)
       })
       .catch((err: unknown) => {
         if (active) setError(err instanceof Error ? err.message : String(err))

@@ -84,6 +84,7 @@ export interface TranslationResources {
         unsupportedValue: string
       }
       traffic: {
+        addToRouting: string
         clear: string
         coverage: string
         days: string

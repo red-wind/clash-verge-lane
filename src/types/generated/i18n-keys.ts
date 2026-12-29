@@ -43,6 +43,7 @@ export const translationKeys = [
   'connections.traffic.routes',
   'connections.traffic.noRoute',
   'connections.traffic.exit',
+  'connections.traffic.addToRouting',
   'connections.page.title',
   'connections.components.fields.host',
   'connections.components.fields.dlSpeed',
