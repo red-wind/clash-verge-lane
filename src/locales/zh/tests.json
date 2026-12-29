@@ -30,6 +30,16 @@
       }
     }
   },
+  "response": {
+    "title": "站点响应测试",
+    "description": "通过 Mihomo 本地端口向站点根路径发送 HTTPS HEAD 请求，不跟随跳转。当前规则可能使请求直连，收到响应不代表服务已解锁。",
+    "testHost": "测试 {{host}} 的响应",
+    "queued": "排队中",
+    "stop": "停止",
+    "stopped": "已停止",
+    "stopHint": "停止后不再发送新请求。已发出的请求会自行结束，结果将被忽略。",
+    "unavailable": "无法加载测试站点"
+  },
   "statuses": {
     "test": {
       "pending": "待检测",

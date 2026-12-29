@@ -30,6 +30,16 @@
       }
     }
   },
+  "response": {
+    "title": "Website-Antworttest",
+    "description": "Über den lokalen Mihomo-Port wird eine HTTPS-HEAD-Anfrage an den Stammpfad der Website gesendet. Weiterleitungen werden nicht verfolgt. Die aktuellen Regeln können eine direkte Verbindung vorsehen. Eine Antwort bestätigt keine Freischaltung.",
+    "testHost": "Antwort von {{host}} testen",
+    "queued": "Warteschlange",
+    "stop": "Stoppen",
+    "stopped": "Gestoppt",
+    "stopHint": "Beim Stoppen werden keine neuen Anfragen gesendet. Bereits gesendete Anfragen laufen zu Ende und ihre Ergebnisse werden ignoriert.",
+    "unavailable": "Testseiten konnten nicht geladen werden"
+  },
   "statuses": {
     "test": {
       "pending": "Wartend auf Prüfung",

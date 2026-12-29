@@ -1,4 +1,4 @@
-pub use clash_verge_media_unlock::UnlockItem;
+pub use clash_verge_media_unlock::{SiteResponse, SiteResponseTarget, UnlockItem};
 use reqwest::{Client, Proxy};
 use std::time::Duration;
 use tauri::{command, ipc::Channel};
@@ -7,6 +7,27 @@ use tauri::{command, ipc::Channel};
 #[specta::specta]
 pub fn get_unlock_items() -> Vec<UnlockItem> {
     clash_verge_media_unlock::default_unlock_items()
+}
+
+#[command]
+#[specta::specta]
+pub fn get_site_response_targets() -> Vec<SiteResponseTarget> {
+    clash_verge_media_unlock::site_response_targets().collect()
+}
+
+#[command]
+#[specta::specta]
+pub async fn check_site_response(host: String) -> Result<SiteResponse, String> {
+    let port = crate::core::handle::Handle::mihomo()
+        .get_base_config()
+        .await
+        .map_err(|error| error.to_string())?
+        .mixed_port;
+    if port == 0 {
+        return Err("The core mixed port is disabled".into());
+    }
+    let proxy = Proxy::all(format!("http://127.0.0.1:{port}")).map_err(|error| error.to_string())?;
+    clash_verge_media_unlock::check_site_response(proxy, &host).await
 }
 
 async fn create_client() -> Result<Client, String> {

@@ -30,6 +30,16 @@
       }
     }
   },
+  "response": {
+    "title": "Site Response Test",
+    "description": "Sends an HTTPS HEAD request to each site’s root through the local Mihomo port without following redirects. Current rules may use a direct connection. A response does not confirm service access.",
+    "testHost": "Test response from {{host}}",
+    "queued": "Queued",
+    "stop": "Stop",
+    "stopped": "Stopped",
+    "stopHint": "Stopping skips queued requests. Requests already sent will finish and their results will be ignored.",
+    "unavailable": "Could not load test sites"
+  },
   "statuses": {
     "test": {
       "pending": "Pending",

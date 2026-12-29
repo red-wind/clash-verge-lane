@@ -504,6 +504,14 @@ export async function getUnlockItems() {
   return commands.getUnlockItems()
 }
 
+export async function getSiteResponseTargets() {
+  return commands.getSiteResponseTargets()
+}
+
+export async function checkSiteResponse(host: string) {
+  return commands.checkSiteResponse(host)
+}
+
 export async function checkMediaUnlock(onComplete: Channel<UnlockItem>) {
   return commands.checkMediaUnlock(onComplete)
 }

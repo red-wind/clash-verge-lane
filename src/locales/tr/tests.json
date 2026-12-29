@@ -30,6 +30,16 @@
       }
     }
   },
+  "response": {
+    "title": "Site yanıt testi",
+    "description": "Yerel Mihomo bağlantı noktası üzerinden sitenin kök adresine HTTPS HEAD isteği gönderilir. Yönlendirmeler izlenmez. Geçerli kurallar doğrudan bağlantı kullanabilir. Yanıt alınması hizmete erişilebildiğini doğrulamaz.",
+    "testHost": "{{host}} yanıtını test et",
+    "queued": "Sırada",
+    "stop": "Durdur",
+    "stopped": "Durduruldu",
+    "stopHint": "Durdurulduğunda yeni istek gönderilmez. Gönderilmiş istekler tamamlanır ancak sonuçları yok sayılır.",
+    "unavailable": "Test siteleri yüklenemedi"
+  },
   "statuses": {
     "test": {
       "pending": "Beklemede",

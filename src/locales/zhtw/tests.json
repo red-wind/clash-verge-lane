@@ -30,6 +30,16 @@
       }
     }
   },
+  "response": {
+    "title": "網站回應測試",
+    "description": "透過 Mihomo 本機連接埠向網站根路徑傳送 HTTPS HEAD 請求，不跟隨重新導向。目前的規則可能使請求直接連線，收到回應不代表服務已解鎖。",
+    "testHost": "測試 {{host}} 的回應",
+    "queued": "排隊中",
+    "stop": "停止",
+    "stopped": "已停止",
+    "stopHint": "停止後將不再傳送新請求。已送出的請求會自行結束，結果將被忽略。",
+    "unavailable": "無法載入測試網站"
+  },
   "statuses": {
     "test": {
       "pending": "待檢測",

@@ -1688,6 +1688,16 @@ export interface TranslationResources {
         }
         title: string
       }
+      response: {
+        description: string
+        queued: string
+        stop: string
+        stopHint: string
+        stopped: string
+        testHost: string
+        title: string
+        unavailable: string
+      }
       statuses: {
         test: {
           completed: string
