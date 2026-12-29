@@ -25,6 +25,7 @@ const edit = (file, ...edits) => {
 }
 
 const id = 'io.clashverge.lane'
+const scheme = 'clash-verge-lane'
 for (const file of [
   'src-tauri/tauri.conf.json',
   'src-tauri/tauri.windows.conf.json',
@@ -37,7 +38,7 @@ for (const file of [
   config.bundle.publisher = 'Clash Verge Lane'
   if (config.plugins) {
     delete config.plugins.updater
-    config.plugins['deep-link'].desktop.schemes = ['clash-verge-lane']
+    config.plugins['deep-link'].desktop.schemes = [scheme]
   }
   write(file, JSON.stringify(config, null, 2) + '\n')
 }
@@ -48,6 +49,32 @@ capability.permissions = capability.permissions.filter(
   (permission) => !(permission.identifier ?? permission).startsWith('updater:'),
 )
 write(acl, JSON.stringify(capability, null, 2) + '\n')
+
+edit(
+  'src-tauri/src/utils/schtasks.rs',
+  [/"Clash Verge Auto Launch"/, '"Clash Verge Lane Auto Launch"'],
+  [/"Clash Verge"/, '"Clash Verge Lane"'],
+  [/"Clash Verge \(Admin\)"/, '"Clash Verge Lane (Admin)"'],
+  [/"Clash-Verge\.lnk"/, '"Clash-Verge-Lane.lnk"'],
+  [/"Clash Verge\.lnk"/, '"Clash Verge Lane.lnk"'],
+)
+edit(
+  'src-tauri/src/utils/init.rs',
+  [/Classes\\\\Clash"/, 'Classes\\\\' + scheme + '"'],
+  [
+    /Classes\\\\Clash\\\\DefaultIcon/,
+    'Classes\\\\' + scheme + '\\\\DefaultIcon',
+  ],
+  [/Classes\\\\Clash\\\\Shell/, 'Classes\\\\' + scheme + '\\\\Shell'],
+)
+edit('src-tauri/src/utils/server.rs', [
+  /arg\.starts_with\("clash:"\)/,
+  'arg.starts_with("' + scheme + ':")',
+])
+edit('crates/clash-verge-subscription/src/deep_link.rs', [
+  /"clash" \| "clash-verge"/,
+  '"clash" | "clash-verge" | "' + scheme + '"',
+])
 
 edit(
   'src-tauri/src/utils/dirs.rs',
@@ -68,6 +95,9 @@ edit(
     'pub static BACKUP_DIR: &str = "clash-verge-lane-backup-dev";',
   ],
   [/verge-mihomo-sidecar-\{flavor\}/, 'verge-mihomo-lane-{flavor}'],
+  [/verge-mihomo-sidecar-\{\}-\{\}/, 'verge-mihomo-lane-{}-{}'],
+  [/verge-mihomo-sidecar-release-/, 'verge-mihomo-lane-release-'],
+  [/verge-mihomo-sidecar-dev-/, 'verge-mihomo-lane-dev-'],
 )
 edit('src-tauri/src/lib.rs', [
   / *\.plugin\(\n +tauri_plugin_updater::Builder::new\(\)[\s\S]*?\.build\(\),\n +\)\n/,
