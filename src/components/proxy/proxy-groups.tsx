@@ -690,7 +690,9 @@ export const ProxyGroups = (props: Props) => {
     case 'render':
       return isChainMode && current ? (
         <Suspense fallback={<BaseLoading />}>
-          <ChainProxyGroups key={current.uid} {...props} profile={current} />
+          <SiteTestProvider chain>
+            <ChainProxyGroups key={current.uid} {...props} profile={current} />
+          </SiteTestProvider>
         </Suspense>
       ) : (
         <SiteTestProvider>
