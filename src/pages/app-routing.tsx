@@ -25,8 +25,10 @@ import {
   type AppRouting,
   availableGroups,
   canApplyRouting,
+  processOverlaps,
   processTarget,
   readRouting,
+  unavailableRoutes,
   writeRouting,
 } from '@/components/rule/app-routing'
 import { useConnectionData } from '@/hooks/use-connection-data'
@@ -110,9 +112,7 @@ function ProcessPicker({
     if (value) processes.add(value)
   }
   const target = processTarget(input.trim())
-  const duplicate = apps.some(
-    (app) => app.value.toLowerCase() === target?.value.toLowerCase(),
-  )
+  const duplicate = target && apps.some((app) => processOverlaps(app, target))
   return (
     <Stack direction="row" spacing={1} sx={{ alignItems: 'flex-start' }}>
       <Autocomplete
@@ -160,10 +160,12 @@ function RoutingEditor({
   uid,
   rules,
   name,
+  updated,
 }: {
   uid: string
   rules: string
   name: string
+  updated: number | null
 }) {
   const { t } = useTranslation()
   const { clashConfig } = useClashConfigData()
@@ -175,6 +177,9 @@ function RoutingEditor({
   const [attempt, setAttempt] = useState(0)
   const [confirming, setConfirming] = useState(false)
   const [saving, setSaving] = useState(false)
+  const liveGroups = JSON.stringify(
+    proxyView?.groups.map((group) => group.name),
+  )
 
   useEffect(() => {
     let active = true
@@ -185,8 +190,10 @@ function RoutingEditor({
           setError(t('rules.appRouting.stale'))
           return
         }
-        setSnapshot(result)
-        setDraft(result.policy)
+        setSnapshot((previous) =>
+          previous && previous.source !== result.source ? previous : result,
+        )
+        setDraft((previous) => previous ?? result.policy)
       })
       .catch((err: unknown) => {
         if (active) setError(err instanceof Error ? err.message : String(err))
@@ -194,7 +201,7 @@ function RoutingEditor({
     return () => {
       active = false
     }
-  }, [uid, rules, attempt, t])
+  }, [uid, rules, attempt, t, liveGroups, updated])
 
   const reload = () => {
     setSnapshot(undefined)
@@ -250,7 +257,9 @@ function RoutingEditor({
   const { apps, mode } = draft
   const { groups, conflicts } = snapshot
   const active = mode !== 'off'
-  const conflict = active && (snapshot.lookupOff || verge?.tailscale?.enabled)
+  const incompatible = snapshot.lookupOff || verge?.tailscale?.enabled
+  const conflict = active && incompatible
+  const unavailable = unavailableRoutes(snapshot.policy, groups)
   const dirty = active
     ? !isEqual(draft, snapshot.policy)
     : snapshot.policy.mode !== 'off'
@@ -305,8 +314,18 @@ function RoutingEditor({
           {t('connections.ruleDialog.ruleModeHint')}
         </Alert>
       )}
-      {conflict && (
+      {incompatible && (active || snapshot.policy.mode !== 'off') && (
         <Alert severity="error">{t('rules.appRouting.conflict')}</Alert>
+      )}
+      {!incompatible && unavailable.length > 0 && (
+        <Alert severity="error" sx={{ overflowWrap: 'anywhere' }}>
+          {t('rules.appRouting.unavailable')}
+          {unavailable.map((app) => (
+            <Typography key={app.value} variant="body2">
+              {app.value} → {app.group}
+            </Typography>
+          ))}
+        </Alert>
       )}
       {active && (
         <>
@@ -496,6 +515,7 @@ export default function AppRoutingPage() {
           uid={uid}
           rules={rules}
           name={current.name || uid}
+          updated={current.updated}
         />
       ) : isLoading ? (
         <BaseLoading />

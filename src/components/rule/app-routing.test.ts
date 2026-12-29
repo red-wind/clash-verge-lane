@@ -7,6 +7,7 @@ import {
   canApplyRouting,
   processTarget,
   readRouting,
+  unavailableRoutes,
   writeRouting,
 } from './app-routing'
 
@@ -50,6 +51,8 @@ describe('app routing', () => {
     expect(groups).toEqual(['Other', '🤖 AI'])
     expect(canApplyRouting(policy, groups)).toBe(true)
     expect(canApplyRouting(policy, ['AI'])).toBe(false)
+    expect(unavailableRoutes(policy, ['AI'])).toEqual([policy.apps[0]])
+    expect(canApplyRouting({ ...policy, mode: 'off' }, [])).toBe(true)
     expect(availableGroups(['AI', 'AI'], ['AI'])).toEqual([])
   })
 
@@ -63,10 +66,32 @@ describe('app routing', () => {
       ),
     ).toBe(false)
     expect(processTarget('apps/codex')).toBeUndefined()
+    const path: AppRouting['apps'][number] = {
+      type: 'PROCESS-PATH',
+      value: 'C:\\Apps\\Chrome.exe',
+      group: null,
+    }
+    expect(canApplyRouting({ ...policy, apps: [app, path] }, [])).toBe(false)
+    expect(canApplyRouting({ ...policy, apps: [path, app] }, [])).toBe(false)
+    expect(
+      canApplyRouting(
+        {
+          ...policy,
+          apps: [path, { ...path, value: 'D:\\Other\\Chrome.exe' }],
+        },
+        [],
+      ),
+    ).toBe(true)
     expect(processTarget('codex.exe,DIRECT')).toBeUndefined()
     expect(processTarget('codex\n.exe')).toBeUndefined()
     expect(processTarget('C:\\Apps\\Codex.exe')?.type).toBe('PROCESS-PATH')
     expect(processTarget('codex.exe')?.type).toBe('PROCESS-NAME')
     expect(canApplyRouting({ ...policy, mode: 'direct' }, [])).toBe(true)
+  })
+
+  it('accepts omitted rule lists but rejects invalid list types', () => {
+    const partial = "prepend: ['MATCH,Default']\n"
+    expect(readRouting(writeRouting(partial, policy), 'A')).toEqual(policy)
+    expect(() => readRouting('prepend: invalid', 'A')).toThrow()
   })
 })

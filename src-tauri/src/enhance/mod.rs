@@ -13,7 +13,8 @@ use crate::{
 };
 use anyhow::{Context as _, Result};
 use clash_verge_config_render::{
-    ChainItem, ChainType, RenderChain, RenderProfile, RenderSettings, RenderedConfig, ResultLog, render,
+    AppRoutingSource, ChainItem, ChainType, RenderChain, RenderProfile, RenderSettings, RenderedConfig, ResultLog,
+    render,
 };
 use clash_verge_dns_policy::{DnsOverrideState, ProfileDnsSettings, dns_override_source};
 use parking_lot::Mutex;
@@ -22,6 +23,10 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use tokio::fs;
 use tristr::alias::String;
+
+tokio::task_local! {
+    pub(crate) static APP_ROUTING_SOURCE: AppRoutingSource;
+}
 
 struct ConfigValues {
     render: RenderSettings,
@@ -214,13 +219,16 @@ pub async fn render_runtime_config(
     if let ChainType::Rules(rules) = &rules_item.data
         && rules.app_routing.is_some()
     {
-        anyhow::ensure!(
-            settings.tailscale.is_none(),
-            "Disable app routing before enabling Tailscale"
-        );
-        rules
-            .apply_app_routing(&mut config, profile_uid)
-            .map_err(anyhow::Error::msg)?;
+        let source = APP_ROUTING_SOURCE
+            .try_with(|source| *source)
+            .unwrap_or(AppRoutingSource::Saved);
+        if settings.tailscale.is_none() {
+            rules
+                .apply_app_routing(&mut config, profile_uid, source)
+                .map_err(anyhow::Error::msg)?;
+        } else if source == AppRoutingSource::Edit {
+            anyhow::bail!("Disable Tailscale before enabling app routing");
+        }
     }
     if let Some(network) = settings.tailscale {
         tailscale::apply(&mut config, &network, prepend_end)?;

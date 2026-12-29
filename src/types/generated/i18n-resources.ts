@@ -731,6 +731,7 @@ export interface TranslationResources {
         processHint: string
         selected: string
         stale: string
+        unavailable: string
       }
       feedback: {
         notifications: {

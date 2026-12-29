@@ -67,7 +67,8 @@ pub async fn save_profile_file(
         String::new()
     };
 
-    let _profile_write = if is_rules_file && app_routing(&file_data) != app_routing(&original_content) {
+    let editing_routing = is_rules_file && app_routing(&file_data) != app_routing(&original_content);
+    let _profile_write = if editing_routing {
         let write = PROFILE_WRITE_LOCK.lock().await;
         let profiles = Config::profiles().await.data_arc();
         let current = profiles.current.as_ref().ok_or("No active profile")?;
@@ -87,7 +88,7 @@ pub async fn save_profile_file(
     fs::write(&file_path, &file_data).await.stringify_err()?;
     crate::enhance::invalidate_chain_item(&file_path);
 
-    let changes_applied = handle_saved_profile_file(
+    let apply = handle_saved_profile_file(
         &file_path_str,
         &file_path,
         &original_content,
@@ -95,8 +96,14 @@ pub async fn save_profile_file(
         is_merge_file,
         is_script_file,
         affects_runtime,
-    )
-    .await?;
+    );
+    let changes_applied = if editing_routing {
+        crate::enhance::APP_ROUTING_SOURCE
+            .scope(clash_verge_config_render::AppRoutingSource::Edit, apply)
+            .await?
+    } else {
+        apply.await?
+    };
 
     if changes_applied.is_valid()
         && let Some(trigger) = backup_trigger
