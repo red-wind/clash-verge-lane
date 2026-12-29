@@ -39,17 +39,35 @@ export function availableGroups(runtime: string[], live: string[]) {
   )
 }
 
+export function processOverlaps(app: AppRoute, other: AppRoute) {
+  const left = app.value.toLowerCase()
+  const right = other.value.toLowerCase()
+  if (app.type === other.type) return left === right
+  return left.split(/[/\\]/u).at(-1) === right.split(/[/\\]/u).at(-1)
+}
+
+export function unavailableRoutes(policy: AppRouting, groups: string[]) {
+  return policy.mode === 'only'
+    ? policy.apps.filter(
+        (app) => app.group !== null && !groups.includes(app.group),
+      )
+    : []
+}
+
 export function canApplyRouting(policy: AppRouting, groups: string[]) {
   if (policy.mode === 'off') return true
-  const seen = new Set<string>()
   return (
     policy.apps.length > 0 &&
-    policy.apps.every(({ value, type, group }) => {
-      const key = value.toLowerCase()
-      if (seen.has(key) || processTarget(value)?.type !== type) return false
-      seen.add(key)
+    !unavailableRoutes(policy, groups).length &&
+    policy.apps.every((app, index) => {
+      const { value, type, group } = app
+      if (
+        processTarget(value)?.type !== type ||
+        policy.apps.some((other, i) => i < index && processOverlaps(app, other))
+      )
+        return false
       if (policy.mode === 'direct') return true
-      return group === null ? !/[()]/u.test(value) : groups.includes(group)
+      return group !== null || !/[()]/u.test(value)
     })
   )
 }
@@ -61,6 +79,7 @@ function extension(source: string) {
   }
   const mapping = data as Record<string, unknown>
   for (const key of ['prepend', 'append', 'delete']) {
+    if (!(key in mapping)) mapping[key] = []
     const list = mapping[key]
     if (!Array.isArray(list) || list.some((item) => typeof item !== 'string')) {
       throw new Error('Invalid rule extension list.')

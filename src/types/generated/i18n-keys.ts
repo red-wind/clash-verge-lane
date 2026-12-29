@@ -414,6 +414,7 @@ export const translationKeys = [
   'rules.appRouting.discard',
   'rules.appRouting.priority',
   'rules.appRouting.existing',
+  'rules.appRouting.unavailable',
   'rules.appRouting.conflict',
   'rules.page.provider.trigger',
   'rules.page.provider.dialogTitle',

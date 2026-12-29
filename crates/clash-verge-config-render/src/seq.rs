@@ -4,6 +4,7 @@ use std::collections::HashSet;
 use tristr::TriStr;
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
 pub struct SeqMap {
     pub prepend: Sequence,
     pub append: Sequence,

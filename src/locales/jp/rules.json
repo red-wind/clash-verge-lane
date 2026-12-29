@@ -12,7 +12,7 @@
     "process": "Process path or name",
     "processHint": "Choose a recent process or enter an absolute path.",
     "add": "Add",
-    "duplicate": "Process already listed.",
+    "duplicate": "A selected process name or path already covers this entry.",
     "inherit": "Follow existing rules",
     "empty": "Add at least one process before applying.",
     "choose": "Choose a group",
@@ -21,7 +21,8 @@
     "discard": "Discard edits and reload",
     "priority": "App routing takes priority over manual and scripted rules. To keep exceptions such as Git in proxy-only mode, add the process and choose Follow existing rules. Groups can still select DIRECT.",
     "existing": "View current process rules ({{count}})",
-    "conflict": "App routing requires process lookup and cannot be combined with Tailscale."
+    "unavailable": "These saved groups are unavailable. In Rule mode, new connections from the listed processes are rejected. Select replacement groups or turn off app routing.",
+    "conflict": "App routing is suspended. Existing rules apply. Enable process lookup and disable Tailscale, or turn off app routing."
   },
   "page": {
     "provider": {

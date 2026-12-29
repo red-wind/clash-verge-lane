@@ -6,6 +6,7 @@ mod script;
 mod seq;
 mod tun;
 
+pub use app_routing::AppRoutingSource;
 pub use seq::SeqMap;
 
 use self::{
