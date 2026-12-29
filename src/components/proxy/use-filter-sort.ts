@@ -17,13 +17,22 @@ export function filterSort(
   proxies: ResolvedMemberOccurrence[],
   groupName: string,
   filterText: string,
-  sortType: ProxySortType,
+  sortType: ProxySortType | 3,
   latencyTimeout?: number,
   searchState?: ProxySearchState,
+  siteDelays?: ReadonlyMap<string, number>,
 ) {
   const fp = filterProxies(proxies, groupName, filterText, searchState)
-  const sp = sortProxies(fp, groupName, sortType, latencyTimeout)
-  return sp
+  if (sortType === 3) {
+    if (!siteDelays) return fp
+    const rank = ({ member }: ResolvedMemberOccurrence) => {
+      const delay =
+        member.kind === 'node' && siteDelays.get(member.node.recordId)
+      return delay && delay > 0 ? delay : Infinity
+    }
+    return fp.slice().sort((a, b) => rank(a) - rank(b))
+  }
+  return sortProxies(fp, groupName, sortType, latencyTimeout)
 }
 
 const regex1 = /delay([=<>])(\d+|timeout|error)/i

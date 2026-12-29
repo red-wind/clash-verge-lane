@@ -1,4 +1,18 @@
 {
+  "site": {
+    "title": "Site testi",
+    "enable": "Site gecikmesini normal gecikmenin yanında göster",
+    "host": "Genel alan adı veya HTTPS kök adresi",
+    "invalid": "Kimlik bilgisi, bağlantı noktası, yol veya sorgu içermeyen genel bir alan adı girin.",
+    "hint": "Alan adı her profil için yerel olarak kaydedilir. Sağdaki değere tıklayarak tek düğümü, küre simgesiyle filtrelenmiş düğümleri test edin. Kayıt sırasında istek gönderilmez.",
+    "warning": "Elle gönderilen HEAD istekleri az miktarda veri kullanır ve Mihomo gecikme ve erişilebilirlik bilgilerini günceller. Otomatik rota seçimi etkilenebilir. Yanıt almak erişimi garanti etmez.",
+    "single": "{{host}} için test yap",
+    "group": "Filtrelenmiş düğümlerle {{host}} için test yap",
+    "stop": "Sonraki site testlerini durdur",
+    "limit": "Grubu 1 ile {{max}} uygun düğüm kalacak şekilde filtreleyin.",
+    "sort": "Site gecikmesine göre sırala",
+    "failed": "Hata"
+  },
   "page": {
     "modes": {
       "rule": "Kural",

@@ -1,4 +1,18 @@
 {
+  "site": {
+    "title": "Website-Test",
+    "enable": "Website-Latenz neben der normalen Latenz anzeigen",
+    "host": "Öffentliche Domain oder HTTPS-Stammadresse",
+    "invalid": "Öffentliche Domain ohne Anmeldedaten, Port, Pfad oder Parameter eingeben.",
+    "hint": "Die Domain wird pro Profil lokal gespeichert. Rechts einen Knoten testen, mit dem Globus alle gefilterten Knoten. Speichern sendet keine Anfrage.",
+    "warning": "Manuelle HEAD-Anfragen verbrauchen etwas Datenvolumen und aktualisieren Latenz und Verfügbarkeit in Mihomo. Dies kann die automatische Routenwahl beeinflussen. Eine Antwort garantiert keinen Zugriff.",
+    "single": "{{host}} testen",
+    "group": "Gefilterte Knoten mit {{host}} testen",
+    "stop": "Weitere Website-Tests stoppen",
+    "limit": "Auf 1–{{max}} testbare Knoten filtern.",
+    "sort": "Nach Website-Latenz sortieren",
+    "failed": "Fehler"
+  },
   "page": {
     "modes": {
       "rule": "Regel",

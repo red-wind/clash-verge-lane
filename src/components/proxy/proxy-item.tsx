@@ -21,6 +21,8 @@ import {
   type ResolvedProxyMember,
 } from '@/types/proxy-view'
 
+import { SiteDelay } from './site-controls'
+
 interface Props {
   group: ProxyGroupView
   member: ResolvedProxyMember
@@ -98,6 +100,7 @@ export const ProxyItem = (props: Props) => {
       >
         <ListItemText
           title={name}
+          sx={{ overflow: 'hidden', whiteSpace: 'nowrap' }}
           secondary={
             <>
               <Box
@@ -134,6 +137,7 @@ export const ProxyItem = (props: Props) => {
         <ListItemIcon
           sx={{
             justifyContent: 'flex-end',
+            alignItems: 'center',
             color: 'primary.main',
             display: isPreset ? 'none' : '',
           }}
@@ -184,6 +188,7 @@ export const ProxyItem = (props: Props) => {
               sx={{ fontSize: 16 }}
             />
           )}
+          <SiteDelay member={member} />
         </ListItemIcon>
       </ListItemButton>
     </ListItem>

@@ -650,6 +650,20 @@ export interface TranslationResources {
           sortName: string
         }
       }
+      site: {
+        enable: string
+        failed: string
+        group: string
+        hint: string
+        host: string
+        invalid: string
+        limit: string
+        single: string
+        sort: string
+        stop: string
+        title: string
+        warning: string
+      }
     }
     rules: {
       feedback: {

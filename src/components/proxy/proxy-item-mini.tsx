@@ -11,6 +11,8 @@ import {
   type ResolvedProxyMember,
 } from '@/types/proxy-view'
 
+import { SiteDelay } from './site-controls'
+
 interface Props {
   group: ProxyGroupView
   member: ResolvedProxyMember
@@ -153,7 +155,13 @@ export const ProxyItemMini = (props: Props) => {
         )}
       </Box>
       <Box
-        sx={{ ml: 0.5, color: 'primary.main', display: isPreset ? 'none' : '' }}
+        sx={{
+          ml: 0.5,
+          color: 'primary.main',
+          display: isPreset ? 'none' : 'flex',
+          alignItems: 'center',
+          flexShrink: 0,
+        }}
       >
         {!unresolved && delayValue === -2 && (
           <Widget>
@@ -203,6 +211,7 @@ export const ProxyItemMini = (props: Props) => {
               sx={{ fontSize: 16, mr: 0.5, display: 'block' }}
             />
           )}
+        <SiteDelay member={member} />
       </Box>
       {!unresolved && group.fixed && group.fixed === name && (
         <span
