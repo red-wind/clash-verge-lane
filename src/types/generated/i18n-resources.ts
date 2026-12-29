@@ -707,6 +707,21 @@ export interface TranslationResources {
           sortName: string
         }
       }
+      siteComparison: {
+        detail: string
+        failures: string
+        host: string
+        invalid: string
+        median: string
+        missing: string
+        node: string
+        responses: string
+        selection: string
+        start: string
+        stop: string
+        title: string
+        warning: string
+      }
     }
     rules: {
       appRouting: {

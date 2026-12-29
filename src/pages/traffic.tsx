@@ -21,6 +21,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
 import { BaseDialog, BasePage } from '@/components/base'
+import { SiteComparison } from '@/components/connection/site-comparison'
 import {
   compareTraffic,
   nextTrafficOrder,
@@ -55,6 +56,7 @@ const TrafficPage = () => {
     direction: 'desc',
   })
   const [confirmClear, setConfirmClear] = useState(false)
+  const [comparison, setComparison] = useState<string>()
   const {
     stats,
     recording,
@@ -111,6 +113,13 @@ const TrafficPage = () => {
       title={t('layout.components.navigation.tabs.traffic')}
       header={
         <Stack direction="row" spacing={1}>
+          <Button
+            size="small"
+            variant="outlined"
+            onClick={() => setComparison('')}
+          >
+            {t('proxies.siteComparison.title')}
+          </Button>
           <Button
             size="small"
             disabled={!sampled && !days && !historyError}
@@ -452,6 +461,12 @@ const TrafficPage = () => {
           {t('connections.traffic.privacy')} {t('connections.traffic.coverage')}
         </Typography>
       </Stack>
+      {comparison !== undefined && (
+        <SiteComparison
+          initialHost={comparison}
+          onClose={() => setComparison(undefined)}
+        />
+      )}
       <BaseDialog
         open={confirmClear}
         title={t('connections.traffic.clear')}
