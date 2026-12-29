@@ -41,7 +41,17 @@
     "routes": "Observed route samples",
     "noRoute": "Route unavailable",
     "exit": "Exit",
-    "addToRouting": "Add to App Routing"
+    "addToRouting": "Add to App Routing",
+    "usage": "Traffic totals",
+    "liveRates": "Live speeds",
+    "site": "Destination domain",
+    "noDomain": "Unknown domain",
+    "rateSearch": "Filter by domain, app or exit",
+    "rateBytes": "Last minute",
+    "rateHint": "Rates average the last 5 seconds of observed transfers, including idle time. Small transfers may look slow even on a fast connection.",
+    "ratePrivacy": "This view sends no test requests. Up to 256 recent domain, app and exit combinations stay in memory for one minute. The core’s own traffic is excluded.",
+    "rateEmpty": "Waiting for transfers. Open the site in an app that uses Clash.",
+    "rateFiltered": "No matching transfers in the last minute."
   },
   "page": {
     "title": "Connections"

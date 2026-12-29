@@ -2,6 +2,8 @@ import type { ConnectionFrame } from 'tauri-plugin-mihomo-api'
 
 import type { ProxyNodeView } from '@/types/proxy-view'
 
+import { SiteRates } from './site-rates'
+
 export const MINUTE = 60_000
 export const FRAME_TIMEOUT = 5_000
 export const categories = ['proxy', 'direct', 'inner', 'unknown'] as const
@@ -133,15 +135,18 @@ const record = (
       [metadata.type, match, chain || '?'].filter(Boolean).join(' → '),
     )
   }
+  return row
 }
 
 export class TrafficWindow {
   readonly minutes = new Map<number, TrafficMinute>()
+  readonly rates = new SiteRates()
   private previous = new Map<string, Sample>()
   private totals?: { time: number; upload: number; download: number }
 
   disconnect() {
     this.totals = undefined
+    this.rates.clear()
   }
 
   clear() {
@@ -163,6 +168,7 @@ export class TrafficWindow {
       now - last.time > FRAME_TIMEOUT ||
       uploadTotal < last.upload ||
       downloadTotal < last.download
+    this.rates.advance(now, reset)
     const minute = Math.floor(now / MINUTE) * MINUTE
     const bucket = this.minutes.get(minute) ?? newMinute(now)
     if (reset && this.minutes.size) bucket.gaps++
@@ -212,7 +218,7 @@ export class TrafficWindow {
           old.chains.some((hop, index) => hop !== chains[index]))
       if (exit === 'reject' && !changed) continue
       if (exit === 'proxy' && !changed) proxyBytes += up + down
-      record(
+      const usage = record(
         bucket,
         connection,
         changed || exit === 'reject' ? 'unknown' : exit,
@@ -220,6 +226,19 @@ export class TrafficWindow {
         down,
         changed,
       )
+      if (usage.category !== 'inner') {
+        this.rates.record(
+          {
+            app: usage.app,
+            host: connection.metadata.host,
+            exit: usage.exit,
+            node: usage.exit === 'proxy' ? chains[0] : '',
+          },
+          last.time,
+          up,
+          down,
+        )
+      }
     }
     if (partial) bucket.gaps++
     this.previous = samples

@@ -46,6 +46,112 @@ const frame = (
   ...connections: NonNullable<ConnectionFrame['connections']>
 ): ConnectionFrame => ({ uploadTotal: 0, downloadTotal: 1000, connections })
 
+const visit = (id: string, host: string, bytes: number, node = 'Node') => {
+  const entry = connection(id, bytes, node)
+  entry.metadata.host = host
+  entry.upload = bytes / 2
+  return entry
+}
+
+it('measures the same domain separately per exit and merges parallel connections over real elapsed time', () => {
+  const traffic = new TrafficWindow()
+  const sample = (n: number) =>
+    frame(
+      visit('first', 'Files.Example.org.', n * 400),
+      visit('second', 'files.example.org', n * 200),
+      visit('direct', 'files.example.org', n * 100, 'DIRECT'),
+      visit('other', 'static.example.org', n * 50),
+      connection('check', n * 10000, 'Node', 'INNER'),
+    )
+  traffic.observe(sample(1), exits, 1000)
+  traffic.observe(sample(2), exits, 2500)
+  const rows = traffic.rates.read()
+  expect(rows).toHaveLength(3)
+  expect(rows).toContainEqual(
+    expect.objectContaining({
+      app: 'example.exe',
+      host: 'files.example.org',
+      node: 'Node',
+      exit: 'proxy',
+      download: 400,
+      upload: 200,
+      bytes: 900,
+    }),
+  )
+  expect(rows.find((row) => row.exit === 'direct')?.bytes).toBe(150)
+  expect(traffic.minutes.size).toBe(1)
+  for (const item of traffic.minutes.values()) {
+    expect(JSON.stringify([...archiveMinute(item).rows])).not.toContain(
+      'example.org',
+    )
+  }
+})
+
+it('limits live site detail without losing any bytes in application totals', () => {
+  const traffic = new TrafficWindow()
+  traffic.observe(frame(), exits, 0)
+  const connections = Array.from({ length: 300 }, (_, i) =>
+    visit(String(i), 'site-' + i + '.example.org', 100),
+  )
+  traffic.observe(frame(...connections), exits, 1000)
+  expect(traffic.rates.read()).toHaveLength(256)
+  expect(summarizeTraffic(traffic.minutes.values(), 0).proxyBytes).toBe(45_000)
+})
+
+it('expires rate samples on idle, disconnect, counter reset and clear', () => {
+  const traffic = new TrafficWindow()
+  const push = (n: number, time: number) =>
+    traffic.observe(frame(visit('file', 'files.example.org', n)), exits, time)
+  push(0, 0)
+  push(500, 1000)
+  push(500, 5000)
+  expect(traffic.rates.read()[0].download).toBe(100)
+  push(500, 6000)
+  expect(traffic.rates.read()[0]).toMatchObject({ download: 0, bytes: 750 })
+  for (let now = 11000; now <= 61000; now += 5000) push(500, now)
+  expect(traffic.rates.read()).toEqual([])
+  push(600, 62000)
+  traffic.disconnect()
+  expect(traffic.rates.read()).toEqual([])
+  push(900, 63000)
+  push(1000, 64000)
+  expect(traffic.rates.read()[0].download).toBe(100)
+  push(5000, 70000)
+  expect(traffic.rates.read()).toEqual([])
+  push(10, 71000)
+  expect(traffic.rates.read()).toEqual([])
+  push(110, 72000)
+  traffic.clear()
+  expect(traffic.rates.read()).toEqual([])
+})
+
+it('avoids assigning ambiguous bytes to a node and drops IP addresses and URL contents', () => {
+  const traffic = new TrafficWindow()
+  traffic.observe(frame(visit('file', 'files.example.org', 0)), exits, 0)
+  traffic.observe(
+    frame(
+      visit('file', 'files.example.org', 300, 'DIRECT'),
+      visit('ip', '10.1.1.1', 500),
+      visit('url', 'https://user@example.org/private', 200),
+      visit('rejected', 'example.org', 800, 'REJECT'),
+    ),
+    exits,
+    1000,
+  )
+  expect(traffic.rates.read()).toMatchObject([
+    { host: 'files.example.org', exit: 'unknown', node: '', download: 300 },
+    { host: '', download: 700 },
+  ])
+})
+
+it('uses only the observed fraction of an interval that overlaps the five-second window', () => {
+  const traffic = new TrafficWindow()
+  for (const time of [0, 3000, 6500]) {
+    traffic.observe(frame(visit('stream', 'example.org', time)), exits, time)
+  }
+  expect(traffic.rates.read()[0]).toMatchObject({ download: 1000, upload: 500 })
+})
+
 it('accounts for observed deltas once and re-establishes a baseline after reconnect', () => {
   const traffic = new TrafficWindow()
   for (const [time, total] of [100, 160, 160, 500, 520].entries()) {

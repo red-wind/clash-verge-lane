@@ -41,7 +41,17 @@
     "routes": "Observed route samples",
     "noRoute": "Route unavailable",
     "exit": "Exit",
-    "addToRouting": "加入應用分流"
+    "addToRouting": "加入應用分流",
+    "usage": "流量統計",
+    "liveRates": "即時網速",
+    "site": "目標網域",
+    "noDomain": "未識別網域",
+    "rateSearch": "篩選網域、行程或出口",
+    "rateBytes": "近 1 分鐘用量",
+    "rateHint": "速度按最近 5 秒的實際傳輸量計算，包含閒置時間。小型請求速率低，不代表節點慢。",
+    "ratePrivacy": "本頁不主動測速。僅在記憶體中保留最近 1 分鐘的 256 組網域、行程與出口，排除核心自用流量。",
+    "rateEmpty": "等待傳輸資料。請用透過 Clash 的應用程式瀏覽目標網站。",
+    "rateFiltered": "最近 1 分鐘沒有符合的傳輸記錄。"
   },
   "page": {
     "title": "連線"
