@@ -126,6 +126,12 @@ edit(
   [/ +<UpdateButton [^\n]+\n/],
 )
 edit(
+  'src/components/setting/setting-verge-basic.tsx',
+  [/import \{ UpdateViewer \} from [^\n]+\n/],
+  [/ {2}const updateRef = [^\n]+\n/],
+  [/ +<UpdateViewer ref=\{updateRef\} \/>\n/],
+)
+edit(
   'src/components/setting/setting-verge-advanced.tsx',
   [/import \{ updateLastCheckTime \} from [^\n]+\n/],
   [/import \{ checkForUpdate as checkUpdate \} from [^\n]+\n/],

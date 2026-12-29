@@ -52,6 +52,10 @@ test('stage a manual-update Windows build without touching the source tree', (t)
   )
   assert.doesNotMatch(read('src/services/update.ts'), /return check\(/)
   assert.doesNotMatch(
+    read('src/components/setting/setting-verge-basic.tsx'),
+    /UpdateViewer/,
+  )
+  assert.doesNotMatch(
     read('src/components/home/system-info-card.tsx'),
     /onCheckUpdate/,
   )
