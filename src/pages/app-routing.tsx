@@ -31,6 +31,7 @@ import {
   unavailableRoutes,
   writeRouting,
 } from '@/components/rule/app-routing'
+import { NetworkCoverage } from '@/components/rule/network-coverage'
 import { ProcessPicker } from '@/components/rule/process-picker'
 import { useProfiles } from '@/hooks/use-profiles'
 import { useVerge } from '@/hooks/use-verge'
@@ -214,7 +215,9 @@ function RoutingEditor({
   const { apps, mode } = draft
   const { groups, conflicts } = snapshot
   const active = mode !== 'off'
-  const incompatible = snapshot.lookupOff || verge?.tailscale?.enabled
+  const lookupOff =
+    snapshot.lookupOff || clashConfig?.findProcessMode?.toLowerCase() === 'off'
+  const incompatible = lookupOff || verge?.tailscale?.enabled
   const conflict = active && incompatible
   const unavailable = unavailableRoutes(snapshot.policy, groups)
   const dirty = !isEqual(draft, snapshot.policy)
@@ -272,13 +275,20 @@ function RoutingEditor({
           {description}
         </Typography>
       </Stack>
-      {clashConfig?.mode !== 'rule' && (
-        <Alert severity="warning">
-          {t('connections.ruleDialog.ruleModeHint')}
+      {clashConfig?.mode && clashConfig.mode.toLowerCase() !== 'rule' && (
+        <Alert severity="warning">{t('rules.appRouting.needRule')}</Alert>
+      )}
+      {incompatible && (
+        <Alert severity="error">
+          {t(
+            verge?.tailscale?.enabled
+              ? 'rules.appRouting.conflict'
+              : 'rules.appRouting.noLookup',
+          )}
         </Alert>
       )}
-      {incompatible && (active || snapshot.policy.mode !== 'off') && (
-        <Alert severity="error">{t('rules.appRouting.conflict')}</Alert>
+      {mode === 'only' && !groups.length && (
+        <Alert severity="warning">{t('rules.appRouting.noGroups')}</Alert>
       )}
       {mode === 'only' && !incompatible && unavailable.length > 0 && (
         <Alert severity="error" sx={{ overflowWrap: 'anywhere' }}>
@@ -439,19 +449,22 @@ export default function AppRoutingPage() {
       title={t('layout.components.navigation.tabs.appRouting')}
       contentStyle={{ overflow: 'auto', padding: '16px' }}
     >
-      {uid && rules ? (
-        <RoutingEditor
-          key={uid + ':' + rules}
-          uid={uid}
-          rules={rules}
-          name={current.name || uid}
-          updated={current.updated}
-        />
-      ) : isLoading ? (
-        <BaseLoading />
-      ) : (
-        <Alert severity="info">{t('connections.ruleDialog.noProfile')}</Alert>
-      )}
+      <Stack spacing={2}>
+        <NetworkCoverage />
+        {uid && rules ? (
+          <RoutingEditor
+            key={uid + ':' + rules}
+            uid={uid}
+            rules={rules}
+            name={current.name || uid}
+            updated={current.updated}
+          />
+        ) : isLoading ? (
+          <BaseLoading />
+        ) : (
+          <Alert severity="info">{t('connections.ruleDialog.noProfile')}</Alert>
+        )}
+      </Stack>
     </BasePage>
   )
 }
