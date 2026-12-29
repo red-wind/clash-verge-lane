@@ -82,6 +82,61 @@ it('uses the actual leaf, keeps unknowns separate, and counts inner proxy bytes 
   })
 })
 
+it('keeps a conflicting leaf unresolved until the connection changes', () => {
+  const traffic = new TrafficWindow()
+  const direct = indexExits([{ name: 'Shared', type: 'Direct' }])
+  const proxy = indexExits([{ name: 'Shared', type: 'Vless' }])
+  const frameBytes = [direct, direct, proxy, proxy, proxy].map(
+    (nodes, i) =>
+      traffic.observe(
+        frame(connection('same', 100 * i, 'Shared')),
+        nodes,
+        1000 * (i + 1),
+      ).proxyBytes,
+  )
+  expect(frameBytes).toEqual([0, 0, 0, 0, 0])
+  expect(summarizeTraffic(traffic.minutes.values(), 0).totals).toMatchObject({
+    direct: 100,
+    unknown: 300,
+    proxy: 0,
+  })
+  traffic.disconnect()
+  traffic.observe(frame(connection('same', 500, 'Shared')), proxy, 6000)
+  expect(
+    traffic.observe(frame(connection('same', 600, 'Shared')), proxy, 7000)
+      .proxyBytes,
+  ).toBe(0)
+  const next = {
+    ...connection('same', 20, 'Shared'),
+    start: new Date(7500).toISOString(),
+  }
+  traffic.observe(frame(next), proxy, 8000)
+  expect(
+    traffic.observe(frame({ ...next, download: 70 }), proxy, 9000).proxyBytes,
+  ).toBe(50)
+})
+
+it('accepts a late initial lookup but does not forget prior evidence during a refresh', () => {
+  const traffic = new TrafficWindow()
+  const missing = indexExits([])
+  const direct = indexExits([{ name: 'Node', type: 'Direct' }])
+  for (const [i, nodes] of [
+    missing,
+    exits,
+    exits,
+    missing,
+    direct,
+    direct,
+  ].entries()) {
+    traffic.observe(frame(connection('same', 100 * i)), nodes, 1000 * (i + 1))
+  }
+  expect(summarizeTraffic(traffic.minutes.values(), 0).totals).toMatchObject({
+    direct: 0,
+    unknown: 400,
+    proxy: 100,
+  })
+})
+
 it('does not guess across route changes, resets or reused IDs, and expires old minutes', () => {
   const traffic = new TrafficWindow()
   traffic.observe(frame(connection('a', 10)), exits, 1000)
