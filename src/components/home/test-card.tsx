@@ -7,7 +7,7 @@ import { isSortable } from '@dnd-kit/react/sortable'
 import { Add, NetworkCheck } from '@mui/icons-material'
 import { Box, IconButton, Tooltip, alpha, styled } from '@mui/material'
 import { nanoid } from 'nanoid'
-import { useEffect, useRef, useMemo, useCallback } from 'react'
+import { useRef, useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import apple from '@/assets/image/test/apple.svg?raw'
@@ -70,9 +70,7 @@ export const TestCard = () => {
   const { verge, mutateVerge, patchVerge } = useVerge()
   const viewerRef = useRef<TestViewerRef>(null)
 
-  const testList = useMemo(() => {
-    return verge?.test_list ?? DEFAULT_TEST_LIST
-  }, [verge?.test_list])
+  const testList = verge?.test_list ?? DEFAULT_TEST_LIST
 
   const onTestListItemChange = useCallback(
     (uid: string, patch?: Partial<IVergeTestItem>) => {
@@ -139,12 +137,6 @@ export const TestCard = () => {
     [testList, mutateVerge, patchVerge],
   )
 
-  useEffect(() => {
-    if (verge && !verge.test_list) {
-      patchVerge({ test_list: DEFAULT_TEST_LIST }).catch(showNotice.error)
-    }
-  }, [verge, patchVerge])
-
   const renderTestItems = useMemo(
     () => (
       <Box
@@ -203,7 +195,11 @@ export const TestCard = () => {
         </DragDropProvider>
       </ScrollBox>
 
-      <TestViewer ref={viewerRef} onChange={onTestListItemChange} />
+      <TestViewer
+        ref={viewerRef}
+        testList={testList}
+        onChange={onTestListItemChange}
+      />
     </EnhancedCard>
   )
 }

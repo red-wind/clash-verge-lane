@@ -14,6 +14,7 @@ import type {
 import { showNotice } from '@/services/notice-service'
 
 interface Props {
+  testList: IVergeTestItem_Serialize[]
   onChange: (uid: string, patch?: Partial<IVergeTestItem>) => void
 }
 
@@ -23,13 +24,12 @@ export interface TestViewerRef {
 }
 
 export const TestViewer = forwardRef<TestViewerRef, Props>(
-  ({ onChange }, ref) => {
+  ({ testList, onChange }, ref) => {
     const { t } = useTranslation()
     const [open, setOpen] = useState(false)
     const [openType, setOpenType] = useState<'new' | 'edit'>('new')
     const [loading, setLoading] = useState(false)
-    const { verge, patchVerge } = useVerge()
-    const testList = verge?.test_list ?? []
+    const { patchVerge } = useVerge()
     const { control, ...formIns } = useForm<IVergeTestItem_Deserialize>({
       defaultValues: {
         name: '',
