@@ -1,6 +1,6 @@
 # Clash Verge Lane
 
-[**İndir Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0-preview.1/Clash-Verge-Lane-0.1.0-preview.1-windows-x64.zip) · [0.1.0 Preview 1](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0-preview.1) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0-preview.1/Clash-Verge-Lane-0.1.0-preview.1-windows-x64.zip.sha256)
+[**İndir Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip) · [0.1.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip.sha256)
 
 Clash Verge Lane, [Mihomo](https://github.com/MetaCubeX/mihomo) çekirdeğini kullanan, [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) tabanlı resmî olmayan bir sürümdür.
 
@@ -24,7 +24,7 @@ Kaydettikten sonra uygulamayı yeniden bağlayın. Trafik Clash’e ulaşmıyors
 
 **Site yanıt testi** bölümünde `x.com` adresini hedef olarak ayarlayın. Vekiller sayfasındaki değerler **normal gecikme | düğüm üzerinden site yanıt süresi** sırasıyla gösterilir. Sayfa değiştirince sonuçlar korunur. Elle başlattığınız testler veri kullanır. Yanıt süresi bant genişliğini ölçmez ve hizmete erişimi doğrulamaz.
 
-[GPL-3.0](../../LICENSE)
+[Kaynak kod](https://github.com/red-wind/clash-verge-lane/tree/lane-0.1.0) · [GPL-3.0-only](../../LICENSE)
 
 ---
 

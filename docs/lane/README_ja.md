@@ -1,6 +1,6 @@
 # Clash Verge Lane
 
-[**ダウンロード Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0-preview.1/Clash-Verge-Lane-0.1.0-preview.1-windows-x64.zip) · [0.1.0 Preview 1](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0-preview.1) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0-preview.1/Clash-Verge-Lane-0.1.0-preview.1-windows-x64.zip.sha256)
+[**ダウンロード Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip) · [0.1.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip.sha256)
 
 Clash Verge Lane は、[Mihomo](https://github.com/MetaCubeX/mihomo) を採用した [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) の非公式フォークです。
 
@@ -26,7 +26,7 @@ ZIP ファイルをすべて展開し、タスクトレイから Clash Verge を
 
 手動テストでは少量の通信が発生します。測定対象は応答時間で、帯域幅は測定しません。応答があってもサービスを利用できるとは限りません。
 
-[GPL-3.0](../../LICENSE)
+[ソースコード](https://github.com/red-wind/clash-verge-lane/tree/lane-0.1.0) · [GPL-3.0-only](../../LICENSE)
 
 ---
 

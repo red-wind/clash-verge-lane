@@ -1,6 +1,6 @@
-# Components in the Windows x64 preview
+# Components in the Windows x64 release
 
-Clash Verge Lane is based on [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev). The application source for each published build is the commit in `LANE_REVISION`. See the [Lane repository](https://github.com/red-wind/clash-verge-lane), [build notes](https://github.com/red-wind/clash-verge-lane/blob/lane/main/docs/lane/maintenance.md) and [GPL-3.0 license](https://github.com/red-wind/clash-verge-lane/blob/lane/main/LICENSE).
+Clash Verge Lane 0.1.0 (2026-12-30) adds per-app routing, traffic analysis and site response tests to [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev). The application source for each published build is the commit in `LANE_REVISION`. See the [0.1.0 source](https://github.com/red-wind/clash-verge-lane/tree/lane-0.1.0), [build notes](https://github.com/red-wind/clash-verge-lane/blob/lane-0.1.0/docs/lane/maintenance.md) and [GPL-3.0-only license](https://github.com/red-wind/clash-verge-lane/blob/lane-0.1.0/LICENSE).
 
 | File | Source |
 | --- | --- |
@@ -13,7 +13,7 @@ This product includes GeoLite2 data created by MaxMind, available from [MaxMind]
 
 ## SHA-256 of bundled resources
 
-The data files and loopback utility use moving release tags. Compare the extracted files with these hashes to identify the versions in this preview.
+The data files and loopback utility use moving release tags. Compare the extracted files with these hashes to identify the versions in this release.
 
 ```text
 397f7c0549849a70463779c0710aa17c098ab705d98d0231f97e4cf4127a88c8  ASN.mmdb

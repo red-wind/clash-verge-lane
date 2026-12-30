@@ -1,6 +1,6 @@
 # Clash Verge Lane
 
-[**下載 Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0-preview.1/Clash-Verge-Lane-0.1.0-preview.1-windows-x64.zip) · [0.1.0 預覽版 1](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0-preview.1) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0-preview.1/Clash-Verge-Lane-0.1.0-preview.1-windows-x64.zip.sha256)
+[**下載 Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip) · [0.1.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip.sha256)
 
 Clash Verge Lane 是 [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) 的非官方分支，採用 [Mihomo](https://github.com/MetaCubeX/mihomo) 核心。開啟 TUN 時，可以指定哪些程式能使用代理，也能查到各程式用了多少代理流量。
 
@@ -26,7 +26,7 @@ Clash Verge Lane 是 [Clash Verge Rev](https://github.com/clash-verge-rev/clash-
 
 手動測試會消耗流量，也可能影響自動選路。回應時間無法衡量下載頻寬，收到回應也不保證服務已解鎖。選用 HTTP 測試時會依本機規則連線，可能直連。
 
-[GPL-3.0](../../LICENSE)
+[原始碼](https://github.com/red-wind/clash-verge-lane/tree/lane-0.1.0) · [GPL-3.0-only](../../LICENSE)
 
 ---
 

@@ -1,6 +1,6 @@
 # Clash Verge Lane
 
-[**Tải xuống Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0-preview.1/Clash-Verge-Lane-0.1.0-preview.1-windows-x64.zip) · [0.1.0 Preview 1](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0-preview.1) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0-preview.1/Clash-Verge-Lane-0.1.0-preview.1-windows-x64.zip.sha256)
+[**Tải xuống Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip) · [0.1.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip.sha256)
 
 Clash Verge Lane là một nhánh không chính thức của [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev), sử dụng lõi [Mihomo](https://github.com/MetaCubeX/mihomo).
 
@@ -26,7 +26,7 @@ Bật **Proxy → Kiểm tra trang web**, lưu `x.com`. Màn hình hiển thị 
 
 Đo thủ công tốn dữ liệu, không đo băng thông. Có phản hồi chưa chắc truy cập được dịch vụ.
 
-[GPL-3.0](../../LICENSE)
+[Mã nguồn](https://github.com/red-wind/clash-verge-lane/tree/lane-0.1.0) · [GPL-3.0-only](../../LICENSE)
 
 ---
 

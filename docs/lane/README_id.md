@@ -1,6 +1,6 @@
 # Clash Verge Lane
 
-[**Unduh Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0-preview.1/Clash-Verge-Lane-0.1.0-preview.1-windows-x64.zip) · [0.1.0 Preview 1](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0-preview.1) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0-preview.1/Clash-Verge-Lane-0.1.0-preview.1-windows-x64.zip.sha256)
+[**Unduh Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip) · [0.1.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip.sha256)
 
 Clash Verge Lane adalah cabang tidak resmi dari [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) yang menggunakan inti [Mihomo](https://github.com/MetaCubeX/mihomo).
 
@@ -26,7 +26,7 @@ Aktifkan **Proksi → Uji situs** dan simpan `x.com`. Setiap simpul menampilkan 
 
 Uji manual memakai data dan tidak mengukur lebar pita. Respons tidak menjamin layanan dapat diakses.
 
-[GPL-3.0](../../LICENSE)
+[Kode sumber](https://github.com/red-wind/clash-verge-lane/tree/lane-0.1.0) · [GPL-3.0-only](../../LICENSE)
 
 ---
 

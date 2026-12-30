@@ -1,6 +1,6 @@
 # Clash Verge Lane
 
-[**Descargar Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0-preview.1/Clash-Verge-Lane-0.1.0-preview.1-windows-x64.zip) · [0.1.0 Preview 1](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0-preview.1) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0-preview.1/Clash-Verge-Lane-0.1.0-preview.1-windows-x64.zip.sha256)
+[**Descargar Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip) · [0.1.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip.sha256)
 
 Clash Verge Lane es una versión no oficial de [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) que utiliza el núcleo [Mihomo](https://github.com/MetaCubeX/mihomo).
 
@@ -22,7 +22,7 @@ Por defecto, las aplicaciones elegidas siguen las reglas de la suscripción, inc
 
 En **Descubrir → Respuesta del sitio**, pulsa **Elegir destino** en `x.com`. En **Proxies** verás `latencia habitual | respuesta a través del nodo`. Pulsa el valor de la derecha. La prueba manual consume datos, no mide el ancho de banda ni garantiza el acceso. Los resultados se conservan al cambiar de página.
 
-[GPL-3.0](../../LICENSE)
+[Código fuente](https://github.com/red-wind/clash-verge-lane/tree/lane-0.1.0) · [GPL-3.0-only](../../LICENSE)
 
 ---
 
