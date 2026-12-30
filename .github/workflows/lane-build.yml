@@ -1,6 +1,13 @@
 name: Lane desktop builds
 
 on:
+  push:
+    branches: ['**']
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+  pull_request:
+    branches: [lane/main]
   workflow_dispatch:
     inputs:
       apple_runner:
@@ -8,19 +15,15 @@ on:
         type: choice
         default: macos-26
         options: [macos-26, macos-15, macos-15-intel]
-  push:
-    branches: [lane/main, ci/multi-platform]
-    tags: ['lane-*']
 
 permissions:
   contents: read
 
 concurrency:
-  group: lane-build-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref_type == 'branch' }}
+  group: lane-build-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/lane/main' }}
 
 env:
-  LANE_VERSION: '0.2.0'
   NODE_OPTIONS: --max-old-space-size=4096
   CARGO_INCREMENTAL: '0'
   CARGO_PROFILE_RELEASE_DEBUG: '0'
@@ -28,9 +31,26 @@ env:
   CARGO_PROFILE_RELEASE_LTO: 'false'
 
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      publish: ${{ steps.release.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26.15.1'
+      - id: release
+        run: node scripts/build/lane-release.mjs >> "$GITHUB_OUTPUT"
+
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:
@@ -41,28 +61,50 @@ jobs:
           node-version: '26.15.1'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: node --test scripts/build/lane-*.test.mjs
+      - run: pnpm run format:check
+      - run: pnpm run lint
+      - run: pnpm run typecheck
       - run: pnpm run test
       - run: pnpm run i18n:check
+      - name: Check generated translations
+        run: |
+          pnpm run i18n:types
+          git diff --exit-code -- src/types/generated
+      - run: node --test scripts/build/lane-*.test.mjs
+
+  rust:
+    runs-on: windows-latest
+    timeout-minutes: 75
+    env:
+      CARGO_PROFILE_DEV_DEBUG: '0'
+      CARGO_PROFILE_TEST_DEBUG: '0'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26.15.1'
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-make
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: lane-windows-tests
+      - run: cargo make rust-validate --all
 
   build:
+    needs: plan
     name: Build ${{ matrix.target }}
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.target == 'x86_64-pc-windows-msvc' && 'windows-latest' || matrix.target == 'x86_64-apple-darwin' && 'macos-15-intel' || inputs.apple_runner }}
     timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: windows-latest
-            target: x86_64-pc-windows-msvc
-          - os: ${{ inputs.apple_runner || 'macos-26' }}
-            target: aarch64-apple-darwin
-            arch: arm64
-          - os: macos-15-intel
-            target: x86_64-apple-darwin
-            arch: x86_64
+        target: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["aarch64-apple-darwin","x86_64-apple-darwin"]' || '["x86_64-pc-windows-msvc"]') }}
     env:
       TARGET: ${{ matrix.target }}
+      LANE_VERSION: ${{ needs.plan.outputs.version }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -100,7 +142,7 @@ jobs:
         if: runner.os == 'macOS'
         working-directory: lane-build
         env:
-          ARCH: ${{ matrix.arch }}
+          ARCH: ${{ matrix.target == 'aarch64-apple-darwin' && 'arm64' || 'x86_64' }}
         run: |
           bundle="target/$TARGET/release/bundle"
           images=("$bundle"/dmg/*.dmg)
@@ -134,6 +176,13 @@ jobs:
       - name: Package and checksum
         working-directory: lane-build
         run: node scripts/build/lane-package.mjs package ${{ matrix.target }}
+      - name: Check Windows package and test app routing with its core
+        if: runner.os == 'Windows'
+        working-directory: lane-build
+        shell: bash
+        run: |
+          node scripts/build/lane-verify-windows.mjs "lane-dist/Clash-Verge-Lane-$LANE_VERSION-windows-x64.zip" "$LANE_VERSION" "$GITHUB_SHA"
+          node scripts/build/lane-integration.mjs "target/$TARGET/release/verge-mihomo.exe"
       - uses: actions/upload-artifact@v7
         with:
           name: lane-${{ matrix.target }}
@@ -142,32 +191,50 @@ jobs:
           compression-level: 0
           retention-days: 14
 
-  draft:
-    if: github.event_name == 'push' && github.ref_type == 'tag'
-    needs: [check, build]
+  publish:
+    if: >-
+      github.repository == 'red-wind/clash-verge-lane' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/lane/main' &&
+      needs.plan.outputs.publish == 'true'
+    needs: [plan, check, rust, build]
     permissions:
       contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      LANE_VERSION: ${{ needs.plan.outputs.version }}
     steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: docs/lane/releases
       - uses: actions/download-artifact@v8
         with:
-          pattern: lane-*
-          merge-multiple: true
+          name: lane-x86_64-pc-windows-msvc
           path: packages
-      - name: Prepare a draft for review
+      - name: Publish the verified Windows package
         working-directory: packages
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          test "$GITHUB_REF_NAME" = "lane-$LANE_VERSION"
-          files=()
-          for platform in windows-x64.zip macos-arm64.dmg macos-x64.dmg; do
-            file="Clash-Verge-Lane-$LANE_VERSION-$platform"
-            test -s "$file"
-            sha256sum --check "$file.sha256"
-            files+=("$file" "$file.sha256")
-          done
-          gh release create "$GITHUB_REF_NAME" "${files[@]}" --repo "$GITHUB_REPOSITORY" \
-            --verify-tag --draft --title "Clash Verge Lane $LANE_VERSION" \
-            --notes "Test builds. The macOS apps are ad hoc signed and have not been notarized. The Windows executable is unsigned."
+          set -euo pipefail
+          file="Clash-Verge-Lane-$LANE_VERSION-windows-x64.zip"
+          test -s "$file"
+          sha256sum "$file" | cmp - "$file.sha256"
+          tag="lane-$LANE_VERSION"
+          notes="../docs/lane/releases/$LANE_VERSION.md"
+          if [[ -s "$notes" ]]; then
+            args=(--notes-file "$notes")
+          else
+            args=(--generate-notes --notes "Windows x64 · Unsigned ZIP. Extract the entire folder before running clash-verge.exe.")
+          fi
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/lane%2Fmain" --jq .sha)
+          if [[ "$head" != "$GITHUB_SHA" ]]; then
+            echo "::notice::A newer commit is on lane/main. Skipping this release."
+            exit 0
+          fi
+          gh release create "$tag" "$file" "$file.sha256" --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --latest --title "Clash Verge Lane $LANE_VERSION" "${args[@]}"
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir published
+          cmp "$file.sha256" "published/$file.sha256"
+          cmp "$file" "published/$file"

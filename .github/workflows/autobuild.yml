@@ -18,6 +18,7 @@ concurrency:
 jobs:
   check_commit:
     name: Check Commit Needs Build
+    if: github.repository != 'red-wind/clash-verge-lane'
     uses: ./.github/workflows/check-commit-needs-build.yml
     with:
       tag_name: autobuild
