@@ -15,19 +15,19 @@
     "failed": "失敗"
   },
   "siteComparison": {
-    "title": "Compare site latency",
-    "host": "Public domain or HTTPS root URL",
-    "invalid": "Enter a public domain without credentials, port, path or query.",
-    "selection": "Select 2–{{max}} nodes",
-    "missing": "At least two available proxy nodes are required. Check your active profile.",
-    "warning": "Probes use a small amount of traffic and update the core’s delay and availability records, which may affect automatic routing. Even an error page counts as a response.",
-    "detail": "Each node gets {{samples}} HTTPS probes to the site root. Page load time and download speed are outside this test.",
-    "node": "Node",
-    "responses": "Responses",
-    "median": "Median latency",
-    "failures": "Failures",
-    "start": "Start comparison",
-    "stop": "Stop further probes"
+    "title": "網站延遲比較",
+    "host": "公用網域名稱或 HTTPS 根網址",
+    "invalid": "請輸入公用網域名稱或 HTTPS 根網址，不含認證資訊、連接埠、路徑及參數。",
+    "selection": "選擇 2 至 {{max}} 個節點",
+    "missing": "至少需要兩個可測試的節點，請檢查目前訂閱。",
+    "warning": "測試會發送少量請求，消耗流量並更新核心記錄的延遲和可用狀態，可能影響自動選路。收到回應不代表網站可正常使用。",
+    "detail": "每個節點會對網站根網址執行 {{samples}} 次 HTTPS 測試。僅測量回應延遲，不測量網頁載入時間或下載速度。",
+    "node": "節點",
+    "responses": "回應次數",
+    "median": "回應延遲中位數",
+    "failures": "失敗次數",
+    "start": "開始比較",
+    "stop": "停止後續測試"
   },
   "page": {
     "modes": {

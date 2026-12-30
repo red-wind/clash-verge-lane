@@ -1,11 +1,11 @@
 {
   "site": {
     "title": "Uji situs",
-    "enable": "Tampilkan latensi situs di samping latensi biasa",
+    "enable": "Tampilkan latensi situs di sebelah kanan latensi biasa",
     "host": "Domain publik atau URL akar HTTPS",
     "invalid": "Masukkan domain publik tanpa kredensial, port, jalur, atau parameter.",
-    "hint": "Domain disimpan secara lokal per profil. Klik angka kanan untuk menguji satu simpul atau ikon bola dunia untuk seluruh grup. Simpul dengan galat atau waktu habis pada pengujian biasa dilewati. Menyimpan tidak mengirim permintaan.",
-    "warning": "Permintaan HEAD manual menggunakan sedikit data dan memperbarui latensi serta ketersediaan di Mihomo. Ini dapat memengaruhi pemilihan rute otomatis. Respons tidak menjamin akses.",
+    "hint": "Domain disimpan di perangkat ini untuk setiap profil. Klik angka di sebelah kanan untuk menguji satu simpul atau ikon bola dunia untuk menguji seluruh grup. Uji grup melewati simpul yang mengalami galat atau kehabisan waktu saat pengukuran latensi biasa. Menyimpan tidak mengirim permintaan.",
+    "warning": "Uji manual mengirim permintaan HEAD yang memakai sedikit data dan memperbarui riwayat latensi serta ketersediaan di Mihomo. Hal ini dapat memengaruhi perutean otomatis. Respons tidak menjamin situs dapat diakses.",
     "single": "Uji {{host}}",
     "group": "Uji seluruh grup terhadap {{host}}",
     "stop": "Hentikan uji berikutnya",
@@ -15,19 +15,19 @@
     "failed": "Gagal"
   },
   "siteComparison": {
-    "title": "Compare site latency",
-    "host": "Public domain or HTTPS root URL",
-    "invalid": "Enter a public domain without credentials, port, path or query.",
-    "selection": "Select 2–{{max}} nodes",
-    "missing": "At least two available proxy nodes are required. Check your active profile.",
-    "warning": "Probes use a small amount of traffic and update the core’s delay and availability records, which may affect automatic routing. Even an error page counts as a response.",
-    "detail": "Each node gets {{samples}} HTTPS probes to the site root. Page load time and download speed are outside this test.",
-    "node": "Node",
-    "responses": "Responses",
-    "median": "Median latency",
-    "failures": "Failures",
-    "start": "Start comparison",
-    "stop": "Stop further probes"
+    "title": "Bandingkan latensi situs",
+    "host": "Domain publik atau URL akar HTTPS",
+    "invalid": "Masukkan domain publik atau URL akar HTTPS tanpa kredensial, port, jalur, atau parameter kueri.",
+    "selection": "Pilih 2–{{max}} simpul",
+    "missing": "Diperlukan setidaknya dua simpul proksi yang tersedia. Periksa profil aktif.",
+    "warning": "Pengujian memakai sedikit data dan memperbarui catatan latensi serta ketersediaan pada inti. Hal ini dapat memengaruhi perutean otomatis. Halaman galat pun dihitung sebagai respons.",
+    "detail": "Setiap simpul mengirim {{samples}} permintaan HTTPS ke alamat akar situs. Uji ini hanya mengukur latensi respons, tanpa mengukur waktu muat halaman atau kecepatan unduh.",
+    "node": "Simpul",
+    "responses": "Jumlah respons",
+    "median": "Median latensi",
+    "failures": "Jumlah kegagalan",
+    "start": "Mulai perbandingan",
+    "stop": "Hentikan pengujian berikutnya"
   },
   "page": {
     "modes": {

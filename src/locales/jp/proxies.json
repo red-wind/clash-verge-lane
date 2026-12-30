@@ -4,8 +4,8 @@
     "enable": "通常の遅延の右側にサイトの遅延を表示",
     "host": "公開ドメインまたは HTTPS ルート URL",
     "invalid": "認証情報、ポート、パス、パラメーターを含まない公開ドメインを入力してください。",
-    "hint": "ドメインはプロファイルごとに端末に保存されます。右の数値で個別に、地球アイコンでグループ全体をテストします。通常の遅延測定でタイムアウトまたはエラーのノードはスキップします。保存時にリクエストは送信されません。",
-    "warning": "手動テストでは HEAD リクエストで少量の通信が発生し、Mihomo の遅延と可用性が更新されます。自動経路選択に影響する場合があります。応答があってもアクセス可能とは限りません。",
+    "hint": "ドメインはプロファイルごとに端末に保存されます。右側の数値をクリックするとそのノードを、地球アイコンをクリックするとグループ全体をテストします。グループテストでは、通常の遅延測定でタイムアウトやエラーが発生したノードをスキップします。保存時にリクエストは送信しません。",
+    "warning": "手動テストでは HEAD リクエストで少量の通信が発生し、Mihomo の遅延と稼働状況の履歴が更新されます。自動経路選択に影響する場合があります。応答があってもアクセスできるとは限りません。",
     "single": "{{host}} をテスト",
     "group": "グループ全体を {{host}} でテスト",
     "stop": "以降のサイトテストを停止",
@@ -15,19 +15,19 @@
     "failed": "失敗"
   },
   "siteComparison": {
-    "title": "Compare site latency",
-    "host": "Public domain or HTTPS root URL",
-    "invalid": "Enter a public domain without credentials, port, path or query.",
-    "selection": "Select 2–{{max}} nodes",
-    "missing": "At least two available proxy nodes are required. Check your active profile.",
-    "warning": "Probes use a small amount of traffic and update the core’s delay and availability records, which may affect automatic routing. Even an error page counts as a response.",
-    "detail": "Each node gets {{samples}} HTTPS probes to the site root. Page load time and download speed are outside this test.",
-    "node": "Node",
-    "responses": "Responses",
-    "median": "Median latency",
-    "failures": "Failures",
-    "start": "Start comparison",
-    "stop": "Stop further probes"
+    "title": "サイトの遅延を比較",
+    "host": "公開ドメインまたは HTTPS ルート URL",
+    "invalid": "認証情報、ポート、パス、クエリを含まない公開ドメインまたは HTTPS ルート URL を入力してください。",
+    "selection": "ノードを2～{{max}}個選択",
+    "missing": "テスト可能なプロキシノードが2つ以上必要です。使用中のプロファイルを確認してください。",
+    "warning": "テストでは少量の通信が発生し、コアの遅延と稼働状況の記録が更新されます。自動経路選択に影響する場合があります。エラーページも応答として数えます。",
+    "detail": "各ノードからサイトのルートに HTTPS リクエストを{{samples}}回送信します。測定するのは応答時間のみで、ページの読み込み時間やダウンロード速度は測定しません。",
+    "node": "ノード",
+    "responses": "応答回数",
+    "median": "遅延の中央値",
+    "failures": "失敗回数",
+    "start": "比較を開始",
+    "stop": "以降のテストを停止"
   },
   "page": {
     "modes": {

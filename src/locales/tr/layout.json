@@ -7,8 +7,8 @@
         "profiles": "Profiller",
         "connections": "Bağlantılar",
         "rules": "Kurallar",
-        "appRouting": "App Routing",
-        "traffic": "Traffic",
+        "appRouting": "Uygulama yönlendirme",
+        "traffic": "Trafik",
         "logs": "Günlükler",
         "unlock": "Test",
         "settings": "Ayarlar"

@@ -7,8 +7,8 @@
         "profiles": "Profil",
         "connections": "Koneksi",
         "rules": "Aturan",
-        "appRouting": "App Routing",
-        "traffic": "Traffic",
+        "appRouting": "Perutean aplikasi",
+        "traffic": "Trafik",
         "logs": "Log",
         "unlock": "Test",
         "settings": "Pengaturan"

@@ -7,8 +7,8 @@
         "profiles": "الملفات الشخصية",
         "connections": "الاتصالات",
         "rules": "القواعد",
-        "appRouting": "App Routing",
-        "traffic": "Traffic",
+        "appRouting": "توجيه التطبيقات",
+        "traffic": "حركة البيانات",
         "logs": "السجلات",
         "unlock": "Test",
         "settings": "الإعدادات"

@@ -7,8 +7,8 @@
         "profiles": "Профили",
         "connections": "Соединения",
         "rules": "Правила",
-        "appRouting": "App Routing",
-        "traffic": "Traffic",
+        "appRouting": "Маршруты приложений",
+        "traffic": "Трафик",
         "logs": "Логи",
         "unlock": "Тест",
         "settings": "Настройки"

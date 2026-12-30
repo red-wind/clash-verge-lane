@@ -7,8 +7,8 @@
         "profiles": "Cấu hình",
         "connections": "Kết nối",
         "rules": "Quy tắc",
-        "appRouting": "App Routing",
-        "traffic": "Traffic",
+        "appRouting": "Định tuyến theo ứng dụng",
+        "traffic": "Lưu lượng",
         "logs": "Nhật ký",
         "unlock": "Kiểm tra",
         "settings": "Cài đặt"

@@ -4,7 +4,7 @@
     "enable": "Website-Latenz neben der normalen Latenz anzeigen",
     "host": "Öffentliche Domain oder HTTPS-Stammadresse",
     "invalid": "Öffentliche Domain ohne Anmeldedaten, Port, Pfad oder Parameter eingeben.",
-    "hint": "Die Domain wird lokal pro Profil gespeichert. Rechts einen Knoten testen, mit dem Globus die ganze Gruppe. Knoten mit Zeitüberschreitung oder Fehler im Standardtest werden übersprungen. Speichern sendet keine Anfrage.",
+    "hint": "Die Domain wird pro Profil lokal gespeichert. Klicken Sie für einen Knoten auf den Messwert rechts, für die ganze Gruppe auf die Weltkugel. Der Gruppentest überspringt Knoten mit Zeitüberschreitung oder Fehler im Standardtest. Beim Speichern werden keine Anfragen gesendet.",
     "warning": "Manuelle HEAD-Anfragen verbrauchen etwas Datenvolumen und aktualisieren Latenz und Verfügbarkeit in Mihomo. Dies kann die automatische Routenwahl beeinflussen. Eine Antwort garantiert keinen Zugriff.",
     "single": "{{host}} testen",
     "group": "Ganze Gruppe mit {{host}} testen",
@@ -15,19 +15,19 @@
     "failed": "Fehler"
   },
   "siteComparison": {
-    "title": "Compare site latency",
-    "host": "Public domain or HTTPS root URL",
-    "invalid": "Enter a public domain without credentials, port, path or query.",
-    "selection": "Select 2–{{max}} nodes",
-    "missing": "At least two available proxy nodes are required. Check your active profile.",
-    "warning": "Probes use a small amount of traffic and update the core’s delay and availability records, which may affect automatic routing. Even an error page counts as a response.",
-    "detail": "Each node gets {{samples}} HTTPS probes to the site root. Page load time and download speed are outside this test.",
-    "node": "Node",
-    "responses": "Responses",
-    "median": "Median latency",
-    "failures": "Failures",
-    "start": "Start comparison",
-    "stop": "Stop further probes"
+    "title": "Website-Latenz vergleichen",
+    "host": "Öffentliche Domain oder HTTPS-Stammadresse",
+    "invalid": "Öffentliche Domain ohne Anmeldedaten, Port, Pfad oder Parameter eingeben.",
+    "selection": "2 bis {{max}} Knoten auswählen",
+    "missing": "Mindestens zwei verfügbare Proxy-Knoten sind erforderlich. Prüfen Sie das aktive Profil.",
+    "warning": "Die Tests verbrauchen etwas Datenvolumen und aktualisieren im Kern die Werte für Latenz und Verfügbarkeit. Das kann die automatische Routenwahl beeinflussen. Auch eine Fehlerseite zählt als Antwort.",
+    "detail": "Über jeden Knoten gehen {{samples}} HTTPS-Anfragen an die Stammadresse der Website. Ladezeit und Downloadgeschwindigkeit werden nicht gemessen.",
+    "node": "Knoten",
+    "responses": "Antworten",
+    "median": "Median der Latenz",
+    "failures": "Fehler",
+    "start": "Vergleich starten",
+    "stop": "Weitere Tests stoppen"
   },
   "page": {
     "modes": {
