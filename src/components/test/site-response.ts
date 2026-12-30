@@ -1,6 +1,11 @@
 import type { SiteResponse, SiteResponseTarget } from '@/services/bindings'
 
-export type SiteResult = SiteResponse | 'testing' | 'failed'
+export type SiteResult =
+  | SiteResponse
+  | { elapsedMs: number; status?: never }
+  | 'testing'
+  | 'timeout'
+  | 'failed'
 
 const responses = new Map<string, Map<string, SiteResult>>()
 
@@ -31,7 +36,7 @@ export function groupTargets(targets: SiteResponseTarget[]) {
 export async function runSiteChecks(
   hosts: string[],
   signal: AbortSignal,
-  request: (host: string) => Promise<SiteResponse>,
+  request: (host: string) => Promise<Exclude<SiteResult, 'testing'>>,
   report: (host: string, result: SiteResult) => void,
 ) {
   const queue = hosts.values()

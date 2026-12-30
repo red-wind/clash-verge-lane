@@ -31,6 +31,11 @@
     }
   },
   "response": {
+    "route": "Test rotası",
+    "http": "Geçerli kurallar · HTTP (doğrudan olabilir)",
+    "nodeHint": "Grubun etkin düğümüyle ölçer ve süreleri vekil sunucu sayfasıyla paylaşır. Test veri kullanır ve otomatik seçimi etkileyebilir. Yanıt erişimi garanti etmez.",
+    "noNode": "Etkin düğüm yok. Kural veya Genel modda bir düğüm ya da başka bir grup seçin.",
+    "received": "Yanıt alındı",
     "target": "Proxy test hedefi",
     "setTarget": "Hedef seç",
     "currentTarget": "Geçerli hedef",

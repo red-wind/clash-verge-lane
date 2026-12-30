@@ -31,6 +31,11 @@
     }
   },
   "response": {
+    "route": "Test route",
+    "http": "Current rules · HTTP (may connect directly)",
+    "nodeHint": "Uses the selected group’s active node and shares timings with Proxies. Tests use data and may affect automatic selection. A response does not confirm access.",
+    "noNode": "No active proxy node. Choose a node in Rule or Global mode, or select another group.",
+    "received": "Response",
     "target": "Proxy test target",
     "setTarget": "Set target",
     "currentTarget": "Current target",

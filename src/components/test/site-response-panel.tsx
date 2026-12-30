@@ -7,6 +7,8 @@ import {
   CircularProgress,
   Divider,
   Grid,
+  MenuItem,
+  Select,
   Stack,
   Typography,
 } from '@mui/material'
@@ -16,7 +18,6 @@ import { useTranslation } from 'react-i18next'
 import { BaseEmpty } from '@/components/base'
 import { ProxySiteSettings } from '@/components/proxy/proxy-site-settings'
 import { useProxySite } from '@/components/proxy/use-proxy-site'
-import { useProfiles } from '@/hooks/use-profiles'
 import { checkSiteResponse, getSiteResponseTargets } from '@/services/cmds'
 import { useQuery } from '@/services/query-client'
 
@@ -27,6 +28,12 @@ import {
   saveResponse,
   type SiteResult,
 } from './site-response'
+import {
+  checkNodeResponse,
+  readNodeResponses,
+  useSiteRoute,
+  type SiteRoute,
+} from './use-site-route'
 
 type Result = SiteResult | 'queued' | 'stopped'
 
@@ -34,29 +41,30 @@ const statusKeys = {
   queued: 'tests.response.queued',
   testing: 'tests.unlock.page.actions.testing',
   stopped: 'tests.response.stopped',
+  timeout: 'shared.labels.timeout',
   failed: 'tests.statuses.test.failed',
   pending: 'tests.statuses.test.pending',
 } as const
 
 export function SiteResponsePanel({ active }: { active: boolean }) {
-  const { current } = useProfiles()
-  const scope = JSON.stringify([current?.uid, current?.updated])
-  return <SiteTests key={scope} active={active} scope={scope} />
+  const route = useSiteRoute(active)
+  return active ? <SiteTests key={route.key} route={route} /> : null
 }
 
-function SiteTests({ active, scope }: { active: boolean; scope: string }) {
+function SiteTests({ route }: { route: SiteRoute }) {
   const { t } = useTranslation()
   const site = useProxySite()
+  const { scope, node, http, group, groups } = route
+  const available = http || !!node
+  const completedResults = () =>
+    http ? readResponses(scope) : readNodeResponses(route)
   const { data, error, isPending, refetch } = useQuery({
     queryKey: ['siteResponseTargets'],
     queryFn: getSiteResponseTargets,
-    enabled: active,
     retry: false,
     refetchOnWindowFocus: false,
   })
-  const [results, setResults] = useState<Map<string, Result>>(() =>
-    readResponses(scope),
-  )
+  const [results, setResults] = useState<Map<string, Result>>(completedResults)
   const [phase, setPhase] = useState<'idle' | 'running' | 'stopping'>('idle')
   const batchRef = useRef<AbortController | null>(null)
 
@@ -69,18 +77,14 @@ function SiteTests({ active, scope }: { active: boolean; scope: string }) {
     [],
   )
 
-  useLayoutEffect(() => {
-    if (!active) batchRef.current?.abort()
-  }, [active])
-
   const run = async (hosts: string[]) => {
-    if (batchRef.current) return
+    if (batchRef.current || !available) return
     const controller = new AbortController()
     batchRef.current = controller
     controller.signal.onabort = () => {
       if (batchRef.current !== controller) return
       setPhase('stopping')
-      const completed = readResponses(scope)
+      const completed = completedResults()
       setResults((previous) => {
         const next = new Map(previous)
         for (const [host, result] of next) {
@@ -100,9 +104,11 @@ function SiteTests({ active, scope }: { active: boolean; scope: string }) {
       await runSiteChecks(
         hosts,
         controller.signal,
-        checkSiteResponse,
+        http
+          ? checkSiteResponse
+          : (host) => checkNodeResponse(route, host, controller.signal),
         (host, result) => {
-          saveResponse(scope, host, result)
+          if (http) saveResponse(scope, host, result)
           setResults((previous) => new Map(previous).set(host, result))
         },
       )
@@ -114,7 +120,6 @@ function SiteTests({ active, scope }: { active: boolean; scope: string }) {
     }
   }
 
-  if (!active) return null
   if (isPending) return <CircularProgress size={22} />
   if (error || !data?.length)
     return (
@@ -136,6 +141,31 @@ function SiteTests({ active, scope }: { active: boolean; scope: string }) {
         direction="row"
         sx={{ alignItems: 'center', gap: 1, flexWrap: 'wrap' }}
       >
+        <Select
+          size="small"
+          displayEmpty
+          disabled={busy}
+          value={http ? 'http' : group ? 'group:' + group.name : ''}
+          onChange={(event) => route.choose(event.target.value)}
+          inputProps={{ 'aria-label': t('tests.response.route') }}
+          sx={{ minWidth: 160, maxWidth: '100%', fontSize: 14 }}
+          renderValue={() =>
+            http
+              ? t('tests.response.http')
+              : group
+                ? [group.name, node?.name ?? group.now]
+                    .filter(Boolean)
+                    .join(' → ')
+                : t('tests.response.route')
+          }
+        >
+          {groups.map((item) => (
+            <MenuItem key={item.name} value={'group:' + item.name}>
+              {[item.name, item.now].filter(Boolean).join(' → ')}
+            </MenuItem>
+          ))}
+          <MenuItem value="http">{t('tests.response.http')}</MenuItem>
+        </Select>
         <Typography variant="body2">{t('tests.response.target')}</Typography>
         <ProxySiteSettings />
         <Button
@@ -143,7 +173,7 @@ function SiteTests({ active, scope }: { active: boolean; scope: string }) {
           size="small"
           variant="contained"
           startIcon={busy ? <StopRounded /> : <RefreshRounded />}
-          disabled={phase === 'stopping'}
+          disabled={!available || phase === 'stopping'}
           onClick={() =>
             busy
               ? batchRef.current?.abort()
@@ -153,8 +183,15 @@ function SiteTests({ active, scope }: { active: boolean; scope: string }) {
           {busy ? t('tests.response.stop') : t('tests.page.actions.testAll')}
         </Button>
       </Stack>
-      <Typography variant="body2" color="text.secondary">
-        {t('tests.response.description')}
+      <Typography
+        variant="body2"
+        color={available ? 'text.secondary' : 'warning.main'}
+      >
+        {http
+          ? t('tests.response.description')
+          : node
+            ? t('tests.response.nodeHint')
+            : t('tests.response.noNode')}
       </Typography>
       {busy && (
         <Typography role="status" variant="caption" color="text.secondary">
@@ -167,10 +204,10 @@ function SiteTests({ active, scope }: { active: boolean; scope: string }) {
           const result = results.get(host) ?? 'pending'
           const response = typeof result === 'object' ? result : undefined
           const color = response
-            ? response.status >= 400
+            ? response.status !== undefined && response.status >= 400
               ? 'warning'
               : 'info'
-            : result === 'failed'
+            : result === 'failed' || result === 'timeout'
               ? 'error'
               : 'default'
           return (
@@ -207,7 +244,7 @@ function SiteTests({ active, scope }: { active: boolean; scope: string }) {
                   <Button
                     variant="outlined"
                     size="small"
-                    disabled={busy}
+                    disabled={!available || busy}
                     aria-label={t('tests.response.testHost', { host })}
                     sx={{
                       minWidth: 32,
@@ -241,7 +278,9 @@ function SiteTests({ active, scope }: { active: boolean; scope: string }) {
                     variant="outlined"
                     label={
                       typeof result === 'object'
-                        ? 'HTTP ' + result.status
+                        ? result.status === undefined
+                          ? t('tests.response.received')
+                          : 'HTTP ' + result.status
                         : t(statusKeys[result])
                     }
                   />

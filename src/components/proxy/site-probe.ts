@@ -4,8 +4,10 @@ import isFQDN from 'validator/es/lib/isFQDN'
 import delayManager from '@/services/delay'
 import {
   createMemberResolver,
+  findCurrentGroupMember,
   isChainNodeName,
   providerNameOf,
+  type ProxyGroupView,
   type ProxyNodeView,
   type ProxyViewV1,
 } from '@/types/proxy-view'
@@ -19,6 +21,15 @@ const readings = new Map<string, Map<string, Map<string, number>>>()
 
 export function readSiteDelays(revision: string, host: string) {
   return new Map(readings.get(revision)?.get(host))
+}
+
+export function readNodeDelays(revision: string, recordId: string) {
+  const delays = new Map<string, number>()
+  for (const [host, nodes] of readings.get(revision) ?? []) {
+    const delay = nodes.get(recordId)
+    if (delay !== undefined && delay !== SITE_SKIPPED) delays.set(host, delay)
+  }
+  return delays
 }
 
 export function saveSiteDelay(
@@ -76,6 +87,29 @@ export function eligibleNodes(view: Pick<ProxyViewV1, 'records'>) {
     }
   }
   return new Set([...ids.values()].filter((id) => id !== null))
+}
+
+export const isSiteGroup = (group: ProxyGroupView) =>
+  ['Selector', 'Fallback', 'URLTest'].includes(group.type)
+
+export function activeSiteNode(
+  view: ProxyViewV1,
+  group: ProxyGroupView,
+): ProxyNodeView | undefined {
+  const seen = new Set<string>()
+  let current = group
+  while (!seen.has(current.name) && isSiteGroup(current)) {
+    seen.add(current.name)
+    const matches = current.members.filter((ref) => ref.name === current.now)
+    if (matches.length !== 1) return
+    const selected = findCurrentGroupMember(view, current)?.member
+    if (!selected) return
+    if (selected.kind === 'node')
+      return eligibleNodes(view).has(selected.node.recordId)
+        ? selected.node
+        : undefined
+    current = selected.group
+  }
 }
 
 export function siteRevision(
@@ -142,6 +176,7 @@ export function groupNodes(
 }
 
 type ProbeHistory = {
+  request?: symbol
   identity: string
   history: ProxyNodeView['history']
   started: number
@@ -159,6 +194,7 @@ export function rememberProbe(
   node: ProxyNodeView,
   delay: number,
   nodeCount = 0,
+  request?: symbol,
 ) {
   const held = snapshots.get(profile) ?? new Map<string, ProbeHistory[]>()
   const recent = held.get(node.recordId) ?? []
@@ -168,6 +204,7 @@ export function rememberProbe(
     snapshots.set(profile, held)
     if (snapshots.size > 4) snapshots.delete(snapshots.keys().next().value!)
     recent.unshift({
+      request,
       identity: nodeIdentity(node),
       history: node.history.slice(-1),
       started: now,
@@ -180,7 +217,7 @@ export function rememberProbe(
       held.delete(held.keys().next().value!)
     return
   }
-  const entry = recent[0]
+  const entry = recent.find((sample) => sample.request === request)
   if (!entry) return
   entry.delay = delay
   if (delay > 0) entry.finished = now
