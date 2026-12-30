@@ -1,6 +1,6 @@
 # Clash Verge Lane
 
-[**下载 Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-windows-x64.zip) · [0.2.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.2.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-windows-x64.zip.sha256) · [English](../docs/lane/README_en.md) · [繁體中文](../docs/lane/README_zhtw.md)
+[**下载 Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/latest) · [English](../docs/lane/README_en.md) · [繁體中文](../docs/lane/README_zhtw.md)
 
 [**下载 Intel Mac 测试版 (DMG)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-macos-x64-preview.71e09f9d.dmg) · [安装说明](../docs/lane/macos.md)
 
@@ -25,7 +25,7 @@ Clash Verge Lane 是 [Clash Verge Rev](https://github.com/clash-verge-rev/clash-
 
 在「仅选中应用使用代理」模式下，未选中和无法识别的进程直连。内核自己的请求按原规则处理。
 
-每个订阅单独保存应用列表和策略组。只有普通规则明确指向纯代理出口时，Lane 才会改用指定组。直连、拒绝、混合组、动态组和复杂规则仍按原策略处理。如果订阅更新后删掉了指定组，该应用的新连接会被拒绝。重新选组或改回「沿用原规则」即可。
+首次切换到还没设置分流的订阅，Lane 会沿用之前保存的应用列表和模式，按新订阅的规则选组。以后各份订阅可以单独修改。只有普通规则明确指向纯代理出口时，Lane 才会改用指定组。直连、拒绝、混合组、动态组和复杂规则仍按原策略处理。如果订阅更新后删掉了指定组，该应用的新连接会被拒绝。重新选组或改回「沿用原规则」即可。
 
 [查看应用分流截图](../docs/lane/routing.png)
 
@@ -39,13 +39,13 @@ Clash Verge Lane 是 [Clash Verge Rev](https://github.com/clash-verge-rev/clash-
 
 图中的 6.26 MB 是直连流量，不计入应用代理的 3.33 MB。「实时网速」只统计现有连接，不会额外下载文件。
 
-默认从主窗口启动时累计。退出客户端，或在轻量模式下销毁主窗口，都会清零。想留到下次查看，可以开启「本地历史」。短连接可能漏计，实际扣费以服务商记录为准。
+默认从主窗口启动时累计，切换订阅不会清零。退出客户端，或在轻量模式下销毁主窗口，都会清零。想留到下次查看，可以开启「本地历史」。短连接可能漏计，实际扣费以服务商记录为准。
 
 ## 站点响应测试
 
 在「测试 → 站点响应测试」里把 `x.com` 设为目标。回到「代理」，点节点卡片上竖线右边的数字或 `—`，就能单独测试这个节点。点组内的地球图标可以测整组。
 
-以 `74 | 228 ms` 为例，常规延迟是 74 ms，通过这个节点访问 `x.com` 的响应时间是 228 ms。切换页面后结果会保留。测试会消耗少量流量，也可能影响自动选路。站点有响应不代表账号能登录或视频能播放。
+以 `74 | 228 ms` 为例，常规延迟是 74 ms，通过这个节点访问 `x.com` 的响应时间是 228 ms。本次运行中，切回同一版本的订阅可查看之前测过的节点。测试会消耗少量流量，也可能影响自动选路。站点有响应不代表账号能登录或视频能播放。
 
 [查看站点响应测试截图](../docs/lane/sites.png)
 
@@ -55,7 +55,7 @@ Clash Verge Lane 是 [Clash Verge Rev](https://github.com/clash-verge-rev/clash-
 
 Lane 和 Clash Verge Rev 分开保存配置，但共用系统服务、端口和 TUN。请勿同时运行两个客户端。
 
-[构建与维护](../docs/lane/maintenance.md) · [贡献指南](../CONTRIBUTING.md) · [源码](https://github.com/red-wind/clash-verge-lane/tree/lane-0.2.0) · [GPL-3.0-only](../LICENSE)
+[构建与维护](../docs/lane/maintenance.md) · [贡献指南](../CONTRIBUTING.md) · [源码](https://github.com/red-wind/clash-verge-lane/tree/lane/main) · [GPL-3.0-only](../LICENSE)
 
 ---
 

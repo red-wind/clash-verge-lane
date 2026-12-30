@@ -1,6 +1,6 @@
 # Clash Verge Lane
 
-[**دریافت Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-windows-x64.zip) · [0.2.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.2.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-windows-x64.zip.sha256)
+[**دریافت Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/latest)
 
 [**دریافت نسخهٔ آزمایشی برای مک‌های اینتل (DMG)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-macos-x64-preview.71e09f9d.dmg) · [راهنمای نصب](macos.md#testing-clash-verge-lane-on-macos)
 
@@ -26,7 +26,7 @@ Clash Verge Lane شاخه‌ای غیررسمی از [Clash Verge Rev](https://g
 
 در «آزمون پاسخ سایت»، `x.com` را انتخاب کنید. صفحهٔ پراکسی‌ها «تأخیر معمول | زمان پاسخ سایت از طریق گره» را نشان می‌دهد. با تغییر صفحه نتایج می‌مانند. آزمون دستی ترافیک مصرف می‌کند، پهنای باند را نمی‌سنجد و دسترسی به سرویس را تضمین نمی‌کند.
 
-[کد منبع](https://github.com/red-wind/clash-verge-lane/tree/lane-0.2.0) · [GPL-3.0-only](../../LICENSE)
+[کد منبع](https://github.com/red-wind/clash-verge-lane/tree/lane/main) · [GPL-3.0-only](../../LICENSE)
 
 ---
 

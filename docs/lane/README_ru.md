@@ -1,6 +1,6 @@
 # Clash Verge Lane
 
-[**Скачать Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-windows-x64.zip) · [0.2.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.2.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-windows-x64.zip.sha256)
+[**Скачать Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/latest)
 
 [**Скачать тестовую версию для Mac с процессором Intel (DMG)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-macos-x64-preview.71e09f9d.dmg) · [Инструкция по установке](macos.md#testing-clash-verge-lane-on-macos)
 
@@ -24,7 +24,7 @@ Lane хранит настройки отдельно в `%APPDATA%\io.clashverg
 
 Откройте **Тест → Отклик сайтов** и нажмите **Выбрать** на карточке `x.com`. В разделе **Прокси** вы увидите `обычная задержка | отклик через узел`. Нажмите на правое значение, чтобы запустить проверку. Она расходует трафик, не измеряет пропускную способность и не подтверждает доступ к сервису. При переходе между страницами результаты сохраняются.
 
-[Исходный код](https://github.com/red-wind/clash-verge-lane/tree/lane-0.2.0) · [GPL-3.0-only](../../LICENSE)
+[Исходный код](https://github.com/red-wind/clash-verge-lane/tree/lane/main) · [GPL-3.0-only](../../LICENSE)
 
 ---
 

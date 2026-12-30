@@ -1,6 +1,6 @@
 # Clash Verge Lane
 
-[**Unduh Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-windows-x64.zip) · [0.2.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.2.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-windows-x64.zip.sha256)
+[**Unduh Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/latest)
 
 [**Unduh versi uji untuk Mac Intel (DMG)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-macos-x64-preview.71e09f9d.dmg) · [Panduan instalasi](macos.md#testing-clash-verge-lane-on-macos)
 
@@ -28,7 +28,7 @@ Aktifkan **Proksi → Uji situs** dan simpan `x.com`. Setiap simpul menampilkan 
 
 Uji manual memakai data dan tidak mengukur lebar pita. Respons tidak menjamin layanan dapat diakses.
 
-[Kode sumber](https://github.com/red-wind/clash-verge-lane/tree/lane-0.2.0) · [GPL-3.0-only](../../LICENSE)
+[Kode sumber](https://github.com/red-wind/clash-verge-lane/tree/lane/main) · [GPL-3.0-only](../../LICENSE)
 
 ---
 

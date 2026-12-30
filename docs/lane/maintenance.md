@@ -58,7 +58,11 @@ node --test scripts/build/lane-stage.test.mjs scripts/build/lane-package.test.mj
 
 [Lane desktop builds](../../.github/workflows/lane-build.yml) 从 Git 索引导出干净副本，只在副本里替换应用标识、协议、版本和更新设置。直接在源码目录运行 `pnpm run build` 仍会读取 Clash Verge Rev 的配置。
 
-提交到 `ci/multi-platform` 或 `lane/main` 后，GitHub Actions 分别构建 Windows x64、Apple 芯片和 Intel Mac 版本。构建产物和校验文件保留 14 天。测试 Mac 版本前请读[安装和分流说明](macos.md)。
+推送代码或向 `lane/main` 提交 PR 后，Actions 会检查前端格式、类型、翻译和单元测试，运行 Windows 上可用的 Rust 测试和 Clippy，再核对 Windows x64 压缩包。只推送文档不会发版。
+
+集成测试使用发行包配套的 Mihomo，在回环地址启动两个测试服务。选中的进程访问代理域名要走新订阅的代理组，访问直连域名和本机地址要直连。未选中的进程访问相同代理域名也要直连。测试不读取个人订阅，不修改 TUN 或系统代理。
+
+Mac 测试包由 Actions 的 **Run workflow** 单独构建。产物和校验文件保留 14 天。请先读[安装和分流说明](macos.md)。
 
 如果 Apple 芯片任务一直排队，打开 Actions 中的 Lane desktop builds，点击 Run workflow，切换到另一款 Mac 构建机。默认使用 macos-26，也可选 macos-15。两者都无法调度时，可用 macos-15-intel 交叉编译 ARM 包。交叉编译只能验证文件和架构，发布前仍需在 Apple 芯片上运行。
 
@@ -68,7 +72,13 @@ node --test scripts/build/lane-stage.test.mjs scripts/build/lane-package.test.mj
 
 ```bash
 set -e
-version=0.2.0
+version=$(node scripts/build/lane-release.mjs | sed -n 's/^version=//p')
+pnpm run lint
+pnpm run typecheck
+pnpm run test
+pnpm run i18n:check
+node --test scripts/build/lane-*.test.mjs
+cargo make rust-validate --all
 target=$(rustc -vV | awk '/^host: / {print $2}')
 case "$target" in
   x86_64-pc-windows-msvc) args=(--no-bundle) ;;
@@ -83,14 +93,23 @@ pnpm run prebuild "$target"
 node scripts/build/lane-package.mjs prepare "$target"
 pnpm run build --target "$target" "${args[@]}"
 node scripts/build/lane-package.mjs package "$target"
+if [[ "$target" == x86_64-pc-windows-msvc ]]; then
+  node scripts/build/lane-verify-windows.mjs "lane-dist/Clash-Verge-Lane-$version-windows-x64.zip" "$version" "$(cat LANE_REVISION)"
+  node scripts/build/lane-integration.mjs "target/$target/release/verge-mihomo.exe"
+fi
 ls -l "$PWD/lane-dist"
 ```
 
 每个包都带有源码提交号 `LANE_REVISION`、许可证和组件来源。预构建会下载内核、服务程序和规则数据，重新构建时资源版本可能不同。0.2.0 的 Windows 正式版和 Intel Mac 预览版所用的版本及校验值见[组件清单](components.md)。
 
-### 发布前检查
+### Windows 自动发布
+
+合并到 `lane/main` 的代码通过全部 Windows 检查后，工作流在这次提交上创建 `lane-<版本号>` 标签，上传 ZIP 和 SHA-256 文件，发布为 Latest，再下载两个附件逐字节核对。安装包不提交到 Git。
+
+补丁版本从已有的正式标签递增。可以在合并前把发行说明放进 `docs/lane/releases/<版本号>.md`，没有对应文件时由 GitHub 生成。不要预先打标签。开发分支、PR、手动构建、已打过正式标签的提交和已经落后于主分支的任务都不会发布。失败时先检查 Actions 日志，临时故障可重跑失败任务。改过源码后要重新推送并通过全部检查。
+
+### 人工验收
 
 - Windows 解压到新目录，从包里启动客户端，核对配置目录、内核和手动更新。
 - Mac 分别核对 Apple 芯片和 Intel 包。检查签名和镜像，再从“应用程序”启动，导入测试订阅，核对菜单栏、服务授权、系统代理和 TUN。退出后检查系统代理和 DNS 是否恢复。
 - 检查应用本体和联网辅助进程，核对直连、拒绝和代理规则，确认流量统计与连接链路相符。换节点后复测站点响应。
-- 将工作流里的版本改为待发布版本，推送同名的 `lane-<版本号>` 标签。三个平台构建和检查全部通过后，工作流只创建 GitHub Release 草稿。复核产物、签名状态、校验文件和各语言下载链接，再手动发布。安装包不提交到 Git。

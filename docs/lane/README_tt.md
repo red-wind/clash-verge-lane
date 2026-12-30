@@ -1,6 +1,6 @@
 # Clash Verge Lane
 
-[**Йөкләү Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-windows-x64.zip) · [0.2.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.2.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-windows-x64.zip.sha256)
+[**Йөкләү Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/latest)
 
 [**Intel процессорлы Mac өчен сынау версиясен йөкләү (DMG)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-macos-x64-preview.71e09f9d.dmg) · [Урнаштыру тәртибе](macos.md#testing-clash-verge-lane-on-macos)
 
@@ -26,7 +26,7 @@ Lane көйләүләре аерым `%APPDATA%\io.clashverge.lane` папкас
 
 «Сайт җавабын тикшерү» бүлегендә `x.com` адресын сайлагыз. Прокси битендәге саннар «гадәти тоткарлык | төен аша сайттан җавап алу вакыты» тәртибендә күрсәтелә. Башка биткә күчкәч тә нәтиҗәләр саклана. Кулдан тикшерү бераз трафик сарыф итә. Тикшерү каналның үткәрү сәләтен үлчәми, җавап алу хезмәттән файдаланып булуын расламый.
 
-[Чыганак код](https://github.com/red-wind/clash-verge-lane/tree/lane-0.2.0) · [GPL-3.0-only](../../LICENSE)
+[Чыганак код](https://github.com/red-wind/clash-verge-lane/tree/lane/main) · [GPL-3.0-only](../../LICENSE)
 
 ---
 

@@ -1,6 +1,6 @@
 # Clash Verge Lane
 
-[**下載 Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-windows-x64.zip) · [0.2.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.2.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-windows-x64.zip.sha256)
+[**下載 Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/latest)
 
 [**下載 Intel Mac 測試版 (DMG)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-macos-x64-preview.71e09f9d.dmg) · [安裝說明](macos.md)
 
@@ -28,7 +28,7 @@ Clash Verge Lane 是 [Clash Verge Rev](https://github.com/clash-verge-rev/clash-
 
 手動測試會消耗流量，也可能影響自動選路。回應時間無法衡量下載頻寬，收到回應也不保證服務已解鎖。選用 HTTP 測試時會依本機規則連線，可能直連。
 
-[原始碼](https://github.com/red-wind/clash-verge-lane/tree/lane-0.2.0) · [GPL-3.0-only](../../LICENSE)
+[原始碼](https://github.com/red-wind/clash-verge-lane/tree/lane/main) · [GPL-3.0-only](../../LICENSE)
 
 ---
 

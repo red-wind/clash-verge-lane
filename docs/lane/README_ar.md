@@ -1,6 +1,6 @@
 # Clash Verge Lane
 
-[**تنزيل Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-windows-x64.zip) · [0.2.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.2.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-windows-x64.zip.sha256)
+[**تنزيل Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/latest)
 
 [**تنزيل النسخة التجريبية لأجهزة Mac بمعالجات Intel (DMG)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-macos-x64-preview.71e09f9d.dmg) · [دليل التثبيت](macos.md#testing-clash-verge-lane-on-macos)
 
@@ -26,7 +26,7 @@ Clash Verge Lane فرع غير رسمي من [Clash Verge Rev](https://github.co
 
 في «اختبار استجابة المواقع» اختر `x.com` هدفًا لاختبار العُقد. في صفحة الوكلاء تظهر القراءتان بالترتيب «زمن الاستجابة المعتاد | زمن استجابة الموقع عبر العقدة». تبقى النتائج عند التنقل بين الصفحات. تستهلك الاختبارات اليدوية بعض البيانات. تقيس زمن الاستجابة فقط، ولا تقيس عرض النطاق أو تؤكد إمكانية استخدام الخدمة.
 
-[الشيفرة المصدرية](https://github.com/red-wind/clash-verge-lane/tree/lane-0.2.0) · [GPL-3.0-only](../../LICENSE)
+[الشيفرة المصدرية](https://github.com/red-wind/clash-verge-lane/tree/lane/main) · [GPL-3.0-only](../../LICENSE)
 
 ---
 

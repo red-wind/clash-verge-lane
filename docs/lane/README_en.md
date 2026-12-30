@@ -1,6 +1,6 @@
 # Clash Verge Lane
 
-[**Download Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-windows-x64.zip) · [0.2.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.2.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-windows-x64.zip.sha256) · [简体中文](../../.github/README.md)
+[**Download Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/latest) · [简体中文](../../.github/README.md)
 
 [**Download the Intel Mac preview (DMG)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-macos-x64-preview.71e09f9d.dmg) · [Installation guide](macos.md#testing-clash-verge-lane-on-macos)
 
@@ -16,7 +16,7 @@ For example, if your profile routes `192.168.0.0/16` directly, Chrome will still
 
 Apps that already use the local proxy port can work without TUN. Enable TUN to capture traffic from other apps. With **Proxy only selected apps**, unselected apps and unidentified processes go direct. Mihomo’s own requests follow the profile.
 
-Lane saves your choices per profile. A group override only applies to simple rules with a known proxy-only destination. Mixed groups, dynamic groups, existing process rules and complex conditions keep their original policies. If a profile update removes your chosen group, Lane rejects new connections from that app until you pick another group or restore **Follow existing rules**.
+The first time you switch to a profile without app routing, Lane copies your saved apps and mode. Group choices stay with their original profile. A group override only applies to simple rules with a known proxy-only destination. Mixed groups, dynamic groups, existing process rules and complex conditions keep their original policies. If a profile update removes your chosen group, Lane rejects new connections from that app until you pick another group or restore **Follow existing rules**.
 
 ## Traffic
 
@@ -34,7 +34,7 @@ In `74 | 228 ms`, 74 ms is the usual latency and 228 ms is the time the node too
 
 Quit Lane and extract the new release into a fresh folder, including `resources`. Lane reads your existing settings from `%APPDATA%\io.clashverge.lane`. Lane and Clash Verge Rev have separate settings but share the system service, ports and TUN. Run one client at a time.
 
-[App routing](./routing.png) · [Traffic](./traffic.png) · [Site tests](./sites.png) · [Source](https://github.com/red-wind/clash-verge-lane/tree/lane-0.2.0) · [GPL-3.0-only](../../LICENSE)
+[App routing](./routing.png) · [Traffic](./traffic.png) · [Site tests](./sites.png) · [Source](https://github.com/red-wind/clash-verge-lane/tree/lane/main) · [GPL-3.0-only](../../LICENSE)
 
 ---
 
