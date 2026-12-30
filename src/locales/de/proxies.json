@@ -4,7 +4,7 @@
     "enable": "Website-Latenz neben der normalen Latenz anzeigen",
     "host": "Öffentliche Domain oder HTTPS-Stammadresse",
     "invalid": "Öffentliche Domain ohne Anmeldedaten, Port, Pfad oder Parameter eingeben.",
-    "hint": "Die Domain wird pro Profil lokal gespeichert. Klicken Sie für einen Knoten auf den Messwert rechts, für die ganze Gruppe auf die Weltkugel. Der Gruppentest überspringt Knoten mit Zeitüberschreitung oder Fehler im Standardtest. Beim Speichern werden keine Anfragen gesendet.",
+    "hint": "Die Einstellungen werden pro Profil lokal gespeichert. Profile ohne eigene Einstellungen verwenden die zuletzt gespeicherten Werte. Klicken Sie für einen Knoten auf den Messwert rechts, für die ganze Gruppe auf die Weltkugel. Der Gruppentest überspringt Knoten mit Zeitüberschreitung oder Fehler im Standardtest. Beim Speichern werden keine Anfragen gesendet.",
     "warning": "Manuelle HEAD-Anfragen verbrauchen etwas Datenvolumen und aktualisieren Latenz und Verfügbarkeit in Mihomo. Dies kann die automatische Routenwahl beeinflussen. Eine Antwort garantiert keinen Zugriff.",
     "single": "{{host}} testen",
     "group": "Ganze Gruppe mit {{host}} testen",

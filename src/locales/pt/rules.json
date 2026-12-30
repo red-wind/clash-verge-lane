@@ -8,6 +8,7 @@
     "directHint": "Os aplicativos selecionados se conectam diretamente (DIRECT). O restante do tráfego segue as regras atuais.",
     "stale": "O perfil ativo, a extensão de regras ou os grupos de proxy mudaram. Recarregue os dados antes de aplicar as alterações. Não é possível compartilhar a mesma extensão de regras entre perfis.",
     "groups": "Grupos disponíveis neste perfil · {{count}}",
+    "carryOver": "Ao mudar pela primeira vez para um perfil sem roteamento de aplicativos configurado, a lista de aplicativos e o modo salvos no perfil anterior são usados automaticamente. As regras do novo perfil definem os grupos de proxy.",
     "mode": "Modo de roteamento",
     "process": "Caminho ou nome do processo",
     "processHint": "Escolha um processo das conexões recentes ou digite o caminho completo do executável.",

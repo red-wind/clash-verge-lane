@@ -8,6 +8,7 @@
     "directHint": "Aplikasi terpilih terhubung langsung (DIRECT). Trafik lainnya tetap mengikuti aturan yang ada.",
     "stale": "Profil aktif, ekstensi aturan, atau grup proksi berubah. Muat ulang sebelum menerapkan perubahan. Satu ekstensi aturan tidak dapat dipakai bersama oleh beberapa profil.",
     "groups": "{{count}} grup tersedia di profil ini",
+    "carryOver": "Saat pertama kali beralih ke profil yang belum memiliki pengaturan perutean aplikasi, daftar aplikasi dan mode yang tersimpan di profil sebelumnya akan digunakan otomatis. Aturan profil baru menentukan grup proksi.",
     "mode": "Mode perutean",
     "process": "Lokasi atau nama proses",
     "processHint": "Pilih proses yang baru terhubung atau masukkan jalur lengkap berkas yang dapat dijalankan.",

@@ -18,6 +18,7 @@ import {
   regularView,
   rememberProbe,
   saveSiteDelay,
+  siteInstance,
   siteRevision,
   SITE_SKIPPED,
 } from './site-probe'
@@ -26,6 +27,7 @@ import { useProxySite } from './use-proxy-site'
 
 type Session = {
   revision: string
+  instance: string
   target?: string
   delays: ReadonlyMap<string, number>
   run?: AbortController
@@ -42,15 +44,20 @@ export function SiteTestProvider({
   const { proxyView, isProxyViewError } = useProxiesData(false)
   const target = enabled && !chain && !isProxyViewError ? host : undefined
   const profile = current?.uid ?? ''
+  const tracking = !!target
+  const instance = useMemo(
+    () => (tracking && proxyView ? siteInstance(proxyView) : ''),
+    [tracking, proxyView],
+  )
   const activeSinceRef = useRef(0)
   useLayoutEffect(() => {
     activeSinceRef.current = Date.now()
-  }, [profile, current?.updated])
+  }, [profile, current?.updated, instance])
   const [session, setSession] = useState<Session>(() => ({
     revision: '',
+    instance: '',
     delays: new Map(),
   }))
-  const tracking = !!target
   const revision = useMemo(
     () =>
       tracking && proxyView && current?.uid
@@ -58,9 +65,14 @@ export function SiteTestProvider({
         : '',
     [current?.uid, current?.updated, proxyView, tracking],
   )
-  if (session.revision !== revision || session.target !== target) {
+  if (
+    session.revision !== revision ||
+    session.instance !== instance ||
+    session.target !== target
+  ) {
     setSession({
       revision,
+      instance,
       target,
       delays: target ? readSiteDelays(revision, target) : new Map(),
     })
@@ -105,7 +117,11 @@ export function SiteTestProvider({
         })
       })
       if (!controller.signal.aborted)
-        setSession((previous) => ({ ...previous, run: undefined }))
+        setSession((previous) =>
+          previous.run === controller
+            ? { ...previous, run: undefined }
+            : previous,
+        )
     }
     const stop = () => {
       run?.abort()

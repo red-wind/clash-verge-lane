@@ -57,9 +57,10 @@ pub async fn save_profile_file(
         let profiles_guard = profiles.latest_arc();
         let item = profiles_guard.get_item(&index).stringify_err()?;
         if let Some(guard) = &expected {
-            let current = profiles_guard.current.as_ref().ok_or("No active profile")?;
-            if current.as_str() != guard.profile
-                || profiles_guard.get_item(current).stringify_err()?.current_rules() != Some(&index)
+            let owner = profiles_guard.get_item(&guard.profile).stringify_err()?;
+            if owner.current_rules() != Some(&index)
+                || (profiles_guard.affects_runtime(&index)
+                    && profiles_guard.current.as_deref() != Some(guard.profile.as_str()))
                 || item.itype.as_deref() != Some("rules")
             {
                 return Err("The active rule extension changed".into());

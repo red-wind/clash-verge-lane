@@ -8,6 +8,7 @@
     "directHint": "Las aplicaciones elegidas se conectan directamente (DIRECT). El resto del tráfico sigue las reglas actuales.",
     "stale": "Ha cambiado el perfil activo, la extensión de reglas o los grupos de proxies. Vuelve a cargar los datos antes de aplicar los cambios. No se admite compartir una extensión de reglas entre perfiles.",
     "groups": "Grupos disponibles en este perfil · {{count}}",
+    "carryOver": "La primera vez que cambies a un perfil sin reglas de enrutamiento de aplicaciones, se usarán las aplicaciones y el modo guardados en el perfil anterior. Las reglas del nuevo perfil determinarán los grupos de proxy.",
     "mode": "Modo de enrutamiento",
     "process": "Ruta o nombre del proceso",
     "processHint": "Elige un proceso de las conexiones recientes o escribe la ruta absoluta del ejecutable.",

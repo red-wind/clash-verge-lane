@@ -27,7 +27,8 @@ const rawGroup = (value: string) => value
 export function useSiteRoute(active: boolean) {
   const { current, error } = useProfiles()
   const { clashConfig } = useClashConfigData()
-  const { proxyView, isProxyViewError } = useProxiesData(active)
+  const { proxyView, isProxyViewPending, isProxyViewError } =
+    useProxiesData(active)
   const mode = resolveClashMode(clashConfig?.mode)
   const profile = current?.uid ?? ''
   const scope = JSON.stringify([profile, current?.updated, mode])
@@ -58,7 +59,7 @@ export function useSiteRoute(active: boolean) {
   }, [view, profile, current?.updated, mode])
   const groups = inventory?.groups ?? []
   const revision = inventory?.revision ?? ''
-  const http = value === 'http'
+  const http = !!view && value === 'http'
   const group = http
     ? undefined
     : (groups.find((item) => 'group:' + item.name === value) ??
@@ -78,10 +79,17 @@ export function useSiteRoute(active: boolean) {
   }
 
   return {
+    pending: isProxyViewPending,
     scope,
     key: http
       ? scope
-      : JSON.stringify([scope, revision, group?.name, node?.recordId]),
+      : JSON.stringify([
+          scope,
+          revision,
+          group?.name,
+          node?.recordId,
+          node?.id,
+        ]),
     profile,
     revision,
     groups,

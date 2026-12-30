@@ -1,5 +1,5 @@
 use crate::{BUILTIN_POLICIES, SeqMap};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_yaml_ng::{Mapping, Value};
 use std::collections::{HashMap, HashSet};
 
@@ -9,14 +9,15 @@ pub enum AppRoutingSource {
     Edit,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
 enum Mode {
     Only,
     Direct,
+    Off,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Policy {
     profile: String,
@@ -24,7 +25,7 @@ struct Policy {
     apps: Vec<Application>,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Application {
     #[serde(rename = "type")]
@@ -191,6 +192,53 @@ fn proxy_condition<'a>(rule: &'a str, proxies: &HashMap<&str, bool>) -> Option<(
 }
 
 impl SeqMap {
+    pub fn seed_app_routing(&self, owner: &str, uid: &str, target: &str) -> Result<Option<String>, String> {
+        let Some(data) = &self.app_routing else {
+            return Ok(None);
+        };
+        let Ok(mut policy) = serde_yaml_ng::from_value::<Policy>(data.clone()) else {
+            return Ok(None);
+        };
+        if owner.is_empty() || uid.is_empty() || owner == uid || policy.profile != owner || policy.apps.is_empty() {
+            return Ok(None);
+        }
+        let Ok(original) = serde_yaml_ng::from_str::<Mapping>(target) else {
+            return Ok(None);
+        };
+        if original.contains_key("app-routing") || serde_yaml_ng::from_str::<Self>(target).is_err() {
+            return Ok(None);
+        }
+        policy.profile = uid.to_owned();
+        for app in &mut policy.apps {
+            app.group = None;
+        }
+        let json = serde_json::to_string(&policy).map_err(|e| e.to_string())?;
+        let newline = if target.contains("\r\n") { "\r\n" } else { "\n" };
+        let mut result = if target.trim_start().starts_with('{') && !target.contains('#') {
+            if original.is_empty() {
+                String::new()
+            } else {
+                serde_yaml_ng::to_string(&original)
+                    .map_err(|e| e.to_string())?
+                    .replace('\n', newline)
+            }
+        } else {
+            target.to_owned()
+        };
+        if !result.is_empty() && !result.ends_with('\n') {
+            result.push_str(newline);
+        }
+        result.push_str(&format!("app-routing: {json}{newline}"));
+        let Ok(mut edited) = serde_yaml_ng::from_str::<Mapping>(&result) else {
+            return Ok(None);
+        };
+        let expected = serde_yaml_ng::to_value(&policy).map_err(|e| e.to_string())?;
+        if edited.remove("app-routing") != Some(expected) || edited != original {
+            return Err("Cannot preserve existing rules when carrying over applications".into());
+        }
+        Ok(Some(result))
+    }
+
     pub fn active_app_routing(&self) -> Option<&Value> {
         self.app_routing
             .as_ref()
@@ -250,6 +298,7 @@ impl SeqMap {
                 return Err("Invalid or duplicate process in app routing".into());
             }
             match (&policy.mode, app.group) {
+                (Mode::Off, _) => return Ok(()),
                 (Mode::Direct, _) => managed.push(Value::from(format!("{kind},{value},DIRECT"))),
                 (Mode::Only, Some(name)) => {
                     let available = valid_field(&name)
@@ -317,6 +366,68 @@ impl SeqMap {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn switching_profiles_keeps_processes_but_not_group_overrides() -> Result<(), Box<dyn std::error::Error>> {
+        let from = extension()?;
+        let original = "# Personal rules\r\nprepend: ['DOMAIN,lan.test,DIRECT']\r\nappend: []\r\ndelete: []\r\n";
+        let edited = from
+            .seed_app_routing("Work", "Home", original)?
+            .ok_or("missing policy")?;
+        assert!(edited.starts_with(original));
+        let home: SeqMap = serde_yaml_ng::from_str(&edited)?;
+        let data = home.active_app_routing().ok_or("inactive")?;
+        assert_eq!(data["profile"], "Home");
+        assert_eq!(data["apps"][0]["value"], r"C:\OpenAI\Codex.exe");
+        assert_eq!(data["apps"][1]["value"], "chrome.exe");
+        assert!(data["apps"][0]["group"].is_null());
+        assert!(from.seed_app_routing("Work", "Home", &edited)?.is_none());
+        assert!(from.seed_app_routing("Other", "Home", original)?.is_none());
+        let mut config: Mapping = serde_yaml_ng::from_str("rules: ['GEOIP,CN,DIRECT', 'MATCH,HomeGroup']")?;
+        home.apply_app_routing(&mut config, "Home", AppRoutingSource::Saved)?;
+        let rules = config["rules"].as_sequence().ok_or("missing rules")?;
+        assert!(
+            rules[0]
+                .as_str()
+                .is_some_and(|r| r.starts_with("NOT,") && r.ends_with(",DIRECT"))
+        );
+        assert_eq!(rules[1], "GEOIP,CN,DIRECT");
+        assert_eq!(rules[2], "MATCH,HomeGroup");
+        Ok(())
+    }
+
+    #[test]
+    fn explicit_opt_out_survives_another_switch() -> Result<(), Box<dyn std::error::Error>> {
+        let mut from = extension()?;
+        let cleared = "app-routing: {profile: Home, mode: off, apps: []}\n";
+        assert!(from.seed_app_routing("Work", "Home", cleared)?.is_none());
+        for mode in ["direct", "off"] {
+            from.app_routing.as_mut().ok_or("missing policy")?["mode"] = Value::from(mode);
+            let edited = from.seed_app_routing("Work", "Home", "prepend: []")?.ok_or("missing")?;
+            let home: SeqMap = serde_yaml_ng::from_str(&edited)?;
+            assert_eq!(home.active_app_routing().is_some(), mode == "direct");
+            assert_eq!(home.app_routing.ok_or("missing policy")?["mode"], mode);
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn flow_rules_and_legacy_paused_settings_do_not_block_switches() -> Result<(), Box<dyn std::error::Error>> {
+        let source = extension()?;
+        for target in ["{}\n", "{prepend: [], append: [], delete: []}"] {
+            let seeded = source.seed_app_routing("Work", "Home", target)?.ok_or("missing")?;
+            let rules: SeqMap = serde_yaml_ng::from_str(&seeded)?;
+            assert!(rules.active_app_routing().is_some());
+        }
+        let legacy: SeqMap = serde_yaml_ng::from_str("app-routing: {mode: off}")?;
+        assert!(legacy.seed_app_routing("Work", "Home", "prepend: []")?.is_none());
+        assert!(
+            source
+                .seed_app_routing("Work", "Home", "delete: {bad: value}")?
+                .is_none()
+        );
+        Ok(())
+    }
 
     fn extension() -> Result<SeqMap, serde_yaml_ng::Error> {
         serde_yaml_ng::from_str(

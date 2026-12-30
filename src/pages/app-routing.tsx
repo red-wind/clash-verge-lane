@@ -15,7 +15,12 @@ import {
 } from '@mui/material'
 import { useLockFn } from 'ahooks'
 import { isEqual } from 'lodash-es'
-import { useEffect, useEffectEvent, useState } from 'react'
+import {
+  useEffect,
+  useEffectEvent,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router'
 
@@ -48,6 +53,7 @@ import {
 } from '@/services/cmds'
 import { mutate } from '@/services/mutate'
 import { showNotice } from '@/services/notice-service'
+import { getProfileSwitch, subscribeProfileSwitch } from '@/services/profiles'
 import { isRecord, stringEntries, stringValue } from '@/utils/values'
 import { nonemptyPolicyNames } from '@/utils/yaml'
 
@@ -93,6 +99,11 @@ async function loadRouting(uid: string, rules: string) {
 }
 
 type Snapshot = NonNullable<Awaited<ReturnType<typeof loadRouting>>>
+
+const pendingEdits = new Map<
+  string,
+  { rules: string; base: AppRouting; draft: AppRouting }
+>()
 
 function RoutingEditor({
   uid,
@@ -150,7 +161,12 @@ function RoutingEditor({
         setSnapshot((previous) =>
           previous && previous.source !== result.source ? previous : result,
         )
-        const policy = acceptProcess(result.policy)
+        const pending = pendingEdits.get(uid)
+        const restore =
+          pending?.rules === rules &&
+          (isEqual(pending.base, result.policy) ||
+            (pending.base.mode === 'off' && pending.base.apps.length === 0))
+        const policy = acceptProcess(restore ? pending.draft : result.policy)
         setDraft((previous) => previous ?? policy)
       })
       .catch((err: unknown) => {
@@ -161,7 +177,14 @@ function RoutingEditor({
     }
   }, [uid, rules, attempt, t, liveGroups, updated])
 
+  useEffect(() => {
+    if (!draft || !snapshot) return
+    if (isEqual(draft, snapshot.policy)) pendingEdits.delete(uid)
+    else pendingEdits.set(uid, { rules, base: snapshot.policy, draft })
+  }, [draft, snapshot, uid, rules])
+
   const reload = () => {
+    if (pendingEdits.get(uid)?.draft === draft) pendingEdits.delete(uid)
     setSnapshot(undefined)
     setDraft(undefined)
     setError('')
@@ -176,7 +199,7 @@ function RoutingEditor({
       const result = await mutate(
         async () => {
           const latest = await loadRouting(uid, rules)
-          if (!isEqual(latest, snapshot))
+          if (getProfileSwitch() || !isEqual(latest, snapshot))
             throw new Error(t('rules.appRouting.stale'))
           return saveProfileFile(rules, writeRouting(snapshot.source, draft), {
             profile: uid,
@@ -246,6 +269,9 @@ function RoutingEditor({
           </Typography>
           <Typography variant="body2" color="text.secondary">
             {t('rules.appRouting.groups', { count: groups.length })}
+          </Typography>
+          <Typography variant="caption" color="text.secondary">
+            {t('rules.appRouting.carryOver')}
           </Typography>
         </Box>
         <Button disabled={saving} onClick={reload}>
@@ -451,7 +477,18 @@ function RoutingEditor({
 
 export default function AppRoutingPage() {
   const { t } = useTranslation()
-  const { current, isLoading } = useProfiles()
+  const { current, isLoading, profiles } = useProfiles()
+  const switching = useSyncExternalStore(
+    subscribeProfileSwitch,
+    getProfileSwitch,
+  )
+  useEffect(() => {
+    if (!profiles?.items) return
+    for (const key of pendingEdits.keys()) {
+      if (!profiles.items.some((profile) => profile.uid === key))
+        pendingEdits.delete(key)
+    }
+  }, [profiles])
   const uid = current?.uid
   const rules = current?.option?.rules
   return (
@@ -461,7 +498,9 @@ export default function AppRoutingPage() {
     >
       <Stack spacing={2}>
         <NetworkCoverage />
-        {uid && rules ? (
+        {switching ? (
+          <BaseLoading />
+        ) : uid && rules ? (
           <RoutingEditor
             key={uid + ':' + rules}
             uid={uid}

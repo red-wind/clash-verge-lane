@@ -45,12 +45,14 @@ describe('app routing', () => {
     }
   })
 
-  it('restores the original rule extension and preserves manually added rules', () => {
+  it('records an explicit opt-out while preserving manually added rules', () => {
     const saved = writeRouting(source, policy)
     expect(readRouting(saved, 'A')).toEqual(policy)
-    expect(writeRouting(saved, { ...policy, mode: 'off', apps: [] })).toBe(
-      source,
-    )
+    const cleared: AppRouting = { ...policy, mode: 'off', apps: [] }
+    const result = writeRouting(saved, cleared)
+    expect(result.startsWith(source)).toBe(true)
+    expect(load(result)).toMatchObject({ 'app-routing': cleared })
+    expect(readRouting(result, 'A')).toEqual(cleared)
     const extension: unknown = load(saved)
     assert(isRecord(extension))
     const prepend = [
@@ -116,6 +118,9 @@ describe('app routing', () => {
   })
 
   it('accepts omitted rule lists but rejects invalid list types', () => {
+    const seeded = 'app-routing: ' + JSON.stringify(policy) + '\n'
+    const paused = { ...policy, mode: 'off' } as const
+    expect(readRouting(writeRouting(seeded, paused), 'A')).toEqual(paused)
     const partial = "prepend: ['MATCH,Default']\n"
     expect(readRouting(writeRouting(partial, policy), 'A')).toEqual(policy)
     expect(() => readRouting('prepend: invalid', 'A')).toThrow()

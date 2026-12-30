@@ -9,6 +9,7 @@ import type { ConnectionFrame } from 'tauri-plugin-mihomo-api'
 
 import { useProxiesData } from '@/providers/app-data-context'
 import { showNotice } from '@/services/notice-service'
+import { getProfileSwitch } from '@/services/profiles'
 import {
   clearTrafficHistory,
   pruneTrafficHistory,
@@ -93,7 +94,12 @@ export const useTrafficRecorder = () => {
   const receive = useEffectEvent((frame: ConnectionFrame | null) => {
     if (frame) {
       lastFrame = Date.now()
-      const { bucket, proxyBytes } = traffic.observe(frame, exits, lastFrame)
+      const { bucket, proxyBytes } = traffic.observe(
+        frame,
+        exits,
+        lastFrame,
+        getProfileSwitch() ? null : (current?.uid ?? undefined),
+      )
       if (days && bucket.first >= archiveSince) {
         if (pending && pending !== bucket) flush()
         pending = bucket
@@ -132,7 +138,7 @@ export const useTrafficRecorder = () => {
       lastFrame = 0
       notify()
     }
-  }, [recording, current?.uid])
+  }, [recording])
 }
 
 const useArchive = (since: number, before: number, generation: number) => {

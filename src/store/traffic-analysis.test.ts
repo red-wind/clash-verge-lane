@@ -165,6 +165,52 @@ it('accounts for observed deltas once and re-establishes a baseline after reconn
   })
 })
 
+it('keeps active connections on their original exit when another profile reuses its name', () => {
+  const traffic = new TrafficWindow()
+  const swapped = indexExits([{ name: 'Node', type: 'Direct' }])
+  const first = (bytes: number) => connection('first', bytes)
+  const second = (bytes: number) => ({
+    ...connection('second', bytes),
+    start: new Date(1500).toISOString(),
+  })
+  traffic.observe(frame(first(0)), exits, 0, 'A')
+  traffic.observe(frame(first(100)), exits, 1000, 'A')
+  traffic.observe(frame(first(120), second(5)), swapped, 2000, 'B')
+  traffic.observe(frame(first(130), second(10)), swapped, 3000, 'B')
+  expect(traffic.rates.read()).not.toContainEqual(
+    expect.objectContaining({ node: 'Node' }),
+  )
+  traffic.observe(frame(first(160), second(20)), exits, 4000, 'A')
+  expect(summarizeTraffic(traffic.sessionMinutes(), 0)).toMatchObject({
+    totals: { proxy: 160, direct: 20, unknown: 0 },
+    gaps: 0,
+  })
+})
+
+it('does not resolve a previously unknown exit from an unrelated subscription', () => {
+  const traffic = new TrafficWindow()
+  const unresolved = indexExits([])
+  traffic.observe(frame(connection('same', 0)), unresolved, 0, 'A')
+  traffic.observe(frame(connection('same', 10)), exits, 1000, 'B')
+  traffic.observe(frame(connection('same', 30)), exits, 2000, 'B')
+  expect(summarizeTraffic(traffic.sessionMinutes(), 0).totals).toMatchObject({
+    unknown: 30,
+    proxy: 0,
+  })
+})
+
+it('keeps connections first seen during a profile switch unassigned', () => {
+  const traffic = new TrafficWindow()
+  traffic.observe(frame(), exits, 0, 'A')
+  traffic.observe(frame(connection('pending', 10)), exits, 1000, null)
+  traffic.observe(frame(connection('pending', 20)), exits, 2000, 'B')
+  traffic.observe(frame(connection('pending', 30)), exits, 3000, 'B')
+  expect(summarizeTraffic(traffic.sessionMinutes(), 0).totals).toMatchObject({
+    unknown: 30,
+    proxy: 0,
+  })
+})
+
 it('uses the actual leaf, keeps unknowns separate, and counts inner proxy bytes only once', () => {
   const traffic = new TrafficWindow()
   traffic.observe(frame(), exits, 0)

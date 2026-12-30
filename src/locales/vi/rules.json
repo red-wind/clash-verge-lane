@@ -8,6 +8,7 @@
     "directHint": "Ứng dụng đã chọn kết nối trực tiếp (DIRECT). Lưu lượng khác vẫn theo quy tắc hiện có.",
     "stale": "Cấu hình đang dùng, phần mở rộng quy tắc hoặc nhóm proxy đã thay đổi. Hãy tải lại trước khi áp dụng. Không hỗ trợ dùng chung phần mở rộng quy tắc giữa nhiều cấu hình.",
     "groups": "Cấu hình này có {{count}} nhóm khả dụng",
+    "carryOver": "Khi bạn chuyển lần đầu sang một cấu hình chưa thiết lập định tuyến ứng dụng, danh sách ứng dụng và chế độ đã lưu ở cấu hình trước sẽ được áp dụng tự động. Quy tắc của cấu hình mới quyết định nhóm proxy.",
     "mode": "Chế độ định tuyến",
     "process": "Đường dẫn hoặc tên tiến trình",
     "processHint": "Chọn tiến trình đã kết nối gần đây hoặc nhập đường dẫn tuyệt đối đến tệp thực thi.",

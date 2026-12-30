@@ -48,7 +48,9 @@ const statusKeys = {
 
 export function SiteResponsePanel({ active }: { active: boolean }) {
   const route = useSiteRoute(active)
-  return active ? <SiteTests key={route.key} route={route} /> : null
+  if (!active) return null
+  if (route.pending) return <CircularProgress size={22} />
+  return <SiteTests key={route.key} route={route} />
 }
 
 function SiteTests({ route }: { route: SiteRoute }) {

@@ -4,7 +4,7 @@
     "enable": "Hiện độ trễ trang web bên phải độ trễ thông thường",
     "host": "Tên miền công khai hoặc URL gốc HTTPS",
     "invalid": "Nhập tên miền công khai không có thông tin đăng nhập, cổng, đường dẫn hoặc tham số.",
-    "hint": "Tên miền được lưu trên máy theo từng cấu hình. Nhấn vào số bên phải để kiểm tra một nút hoặc biểu tượng quả địa cầu để kiểm tra cả nhóm. Khi kiểm tra cả nhóm, các nút gặp lỗi hoặc hết thời gian chờ khi đo độ trễ thông thường sẽ được bỏ qua. Thao tác lưu không gửi yêu cầu.",
+    "hint": "Cài đặt được lưu trên thiết bị theo từng cấu hình. Cấu hình chưa có cài đặt riêng sẽ dùng các cài đặt đã lưu gần nhất. Nhấn vào số bên phải để kiểm tra một nút hoặc biểu tượng quả địa cầu để kiểm tra cả nhóm. Khi kiểm tra cả nhóm, các nút gặp lỗi hoặc hết thời gian chờ khi đo độ trễ thông thường sẽ được bỏ qua. Thao tác lưu không gửi yêu cầu.",
     "warning": "Kiểm tra thủ công gửi yêu cầu HEAD, dùng một ít dữ liệu và cập nhật lịch sử độ trễ cũng như trạng thái khả dụng của nút trong Mihomo. Việc này có thể ảnh hưởng đến định tuyến tự động. Có phản hồi chưa chắc đã truy cập được trang web.",
     "single": "Kiểm tra {{host}}",
     "group": "Kiểm tra cả nhóm với {{host}}",

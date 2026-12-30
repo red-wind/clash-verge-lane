@@ -4,7 +4,7 @@
     "enable": "Tampilkan latensi situs di sebelah kanan latensi biasa",
     "host": "Domain publik atau URL akar HTTPS",
     "invalid": "Masukkan domain publik tanpa kredensial, port, jalur, atau parameter.",
-    "hint": "Domain disimpan di perangkat ini untuk setiap profil. Klik angka di sebelah kanan untuk menguji satu simpul atau ikon bola dunia untuk menguji seluruh grup. Uji grup melewati simpul yang mengalami galat atau kehabisan waktu saat pengukuran latensi biasa. Menyimpan tidak mengirim permintaan.",
+    "hint": "Pengaturan disimpan di perangkat ini untuk setiap profil. Profil yang belum diatur menggunakan pengaturan yang terakhir disimpan. Klik angka di sebelah kanan untuk menguji satu simpul atau ikon bola dunia untuk menguji seluruh grup. Uji grup melewati simpul yang mengalami galat atau kehabisan waktu saat pengukuran latensi biasa. Menyimpan tidak mengirim permintaan.",
     "warning": "Uji manual mengirim permintaan HEAD yang memakai sedikit data dan memperbarui riwayat latensi serta ketersediaan di Mihomo. Hal ini dapat memengaruhi perutean otomatis. Respons tidak menjamin situs dapat diakses.",
     "single": "Uji {{host}}",
     "group": "Uji seluruh grup terhadap {{host}}",

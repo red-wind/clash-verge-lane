@@ -11,6 +11,7 @@ use crate::{
             save_committed_profiles, save_profiles,
         },
         read_profile_item_file,
+        routing_seed::RoutingSeed,
     },
     core::{CoreManager, handle, timer::Timer, tray::Tray, validate::ValidationOutcome},
     feat,
@@ -375,6 +376,45 @@ impl From<ProfilePatch> for PrfItem {
     }
 }
 
+async fn switch_with_routing(
+    profiles: &Draft<IProfiles>,
+    target: &String,
+    seed: RoutingSeed,
+) -> CmdResult<ValidationOutcome> {
+    let result = profiles
+        .with_data_modify::<_, _, _, anyhow::Error>(|mut candidate| async move {
+            let original = candidate.clone();
+            candidate.patch_current(Some(target));
+            match CoreManager::global()
+                .update_config_forced_with_profiles(&candidate, &original, &[])
+                .await?
+            {
+                Ok(guard) => Ok((candidate, Ok(guard))),
+                Err(outcome) => Ok((original, Err(outcome))),
+            }
+        })
+        .await;
+    if !matches!(result, Ok(Ok(_))) {
+        seed.rollback().await.with_error_code("PROFILE_SWITCH_FAILED")?;
+    }
+    match result.with_error_code("PROFILE_SWITCH_FAILED")? {
+        Ok(guard) => {
+            profiles::activate_selected_nodes();
+            drop(guard);
+            if WindowManager::get_main_window().is_some() {
+                handle::Handle::notify_profile_changed(target);
+            }
+            Ok(ValidationOutcome::Valid)
+        }
+        Err(outcome) => {
+            if !matches!(outcome, ValidationOutcome::Busy) {
+                handle_validation_notice(&outcome, ValidationNoticeTarget::Runtime, "运行时配置");
+            }
+            Ok(outcome)
+        }
+    }
+}
+
 #[tauri::command]
 #[tracing::instrument(skip_all, level = "info", fields(target = ?profiles.current))]
 #[specta::specta]
@@ -393,13 +433,20 @@ pub async fn patch_profiles_config(profiles: ProfileSelection) -> CmdResult<Vali
 
     let target_profile = profiles.current.as_ref();
 
-    let previous_profile = Config::profiles().await.data_arc().current.clone();
-
-    Config::profiles().await.edit_draft(|d| {
+    let profiles = Config::profiles().await;
+    let previous = profiles.data_arc();
+    if let Some(target) = target_profile
+        && let Some(seed) = RoutingSeed::stage(&previous, target, &dirs::app_profiles_dir().stringify_err()?)
+            .await
+            .with_error_code("PROFILE_SWITCH_FAILED")?
+    {
+        return switch_with_routing(&profiles, target, seed).await;
+    }
+    profiles.edit_draft(|d| {
         d.patch_current(target_profile);
     });
 
-    perform_config_update(target_profile, previous_profile.as_ref())
+    perform_config_update(target_profile, previous.current.as_ref())
         .await
         .map_err(|error| coded_error("PROFILE_SWITCH_FAILED", error))
 }

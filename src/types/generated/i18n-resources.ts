@@ -754,6 +754,7 @@ export interface TranslationResources {
         add: string
         bundleHint: string
         byName: string
+        carryOver: string
         choose: string
         conflict: string
         direct: string

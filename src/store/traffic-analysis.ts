@@ -55,7 +55,10 @@ export const indexExits = (nodes: Pick<ProxyNodeView, 'name' | 'type'>[]) => {
   return exits
 }
 
+const builtInExits = indexExits([])
+
 interface Sample {
+  profile?: string | null
   start: string
   upload: number
   download: number
@@ -143,7 +146,12 @@ export class TrafficWindow {
   readonly rates = new SiteRates()
   private earlier?: TrafficMinute
   private previous = new Map<string, Sample>()
-  private totals?: { time: number; upload: number; download: number }
+  private totals?: {
+    time: number
+    upload: number
+    download: number
+    profile?: string | null
+  }
 
   disconnect() {
     this.totals = undefined
@@ -166,6 +174,7 @@ export class TrafficWindow {
     frame: ConnectionFrame,
     exits: ReturnType<typeof indexExits>,
     now: number,
+    profile?: string | null,
   ) {
     const { uploadTotal, downloadTotal } = frame
     const last = this.totals
@@ -175,7 +184,8 @@ export class TrafficWindow {
       now - last.time > FRAME_TIMEOUT ||
       uploadTotal < last.upload ||
       downloadTotal < last.download
-    this.rates.advance(now, reset)
+    const switched = last?.profile !== profile
+    this.rates.advance(now, reset || switched)
     const minute = Math.floor(now / MINUTE) * MINUTE
     const bucket = this.minutes.get(minute) ?? newMinute(now)
     if (reset && this.minutes.size) bucket.gaps++
@@ -185,8 +195,14 @@ export class TrafficWindow {
     }
     bucket.last = now
     this.minutes.set(minute, bucket)
-    this.totals = { time: now, upload: uploadTotal, download: downloadTotal }
+    this.totals = {
+      time: now,
+      upload: uploadTotal,
+      download: downloadTotal,
+      profile,
+    }
     const samples = new Map<string, Sample>()
+    const activeExits = profile === null ? builtInExits : exits
     let partial = false
     let proxyBytes = 0
     for (const connection of frame.connections ?? []) {
@@ -195,10 +211,27 @@ export class TrafficWindow {
       if (samples.has(id)) continue
       const previous = this.previous.get(id)
       const old = reset ? undefined : previous
-      const observed = exits.get(chains[0]) ?? 'unknown'
+      const sameExit =
+        previous?.start === start && previous.chains[0] === chains[0]
+          ? previous
+          : undefined
+      const origin =
+        sameExit?.profile === undefined ? profile : sameExit.profile
+      const observed =
+        sameExit && origin !== profile
+          ? sameExit.exit
+          : (activeExits.get(chains[0]) ?? 'unknown')
       const evidence = reconcileExit(previous, start, chains[0], observed)
       const exit = evidence === 'conflict' ? 'unknown' : observed
-      samples.set(id, { start, upload, download, chains, exit, evidence })
+      samples.set(id, {
+        profile: origin,
+        start,
+        upload,
+        download,
+        chains,
+        exit,
+        evidence,
+      })
       if (reset) continue
       if (
         old &&
@@ -233,13 +266,13 @@ export class TrafficWindow {
         down,
         changed ? null : chains,
       )
-      if (usage.category !== 'inner') {
+      if (!switched && usage.category !== 'inner') {
         this.rates.record(
           {
             app: usage.app,
             host: connection.metadata.host,
             exit: usage.exit,
-            node: usage.exit === 'proxy' ? chains[0] : '',
+            node: usage.exit === 'proxy' && origin === profile ? chains[0] : '',
           },
           last.time,
           up,

@@ -77,7 +77,7 @@ export function canApplyRouting(policy: AppRouting, groups: string[]) {
 }
 
 function extension(source: string) {
-  const mapping: unknown = load(source)
+  const mapping: unknown = source.trim() ? load(source) : {}
   if (!isRecord(mapping)) throw new Error('Expected a rule extension.')
   for (const key of ['prepend', 'append', 'delete']) {
     if (!(key in mapping)) mapping[key] = []
@@ -124,7 +124,6 @@ export function writeRouting(source: string, policy: AppRouting) {
   if (!isEqual(extension(body), original)) {
     throw new Error('Cannot edit the policy without changing other rules.')
   }
-  if (policy.mode === 'off' && policy.apps.length === 0) return body
   const newline = source.includes('\r\n') ? '\r\n' : '\n'
   const result =
     body +

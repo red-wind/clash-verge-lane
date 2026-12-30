@@ -8,6 +8,7 @@
     "directHint": "Seçilen uygulamalar doğrudan bağlanır (DIRECT). Diğer trafik için mevcut kurallar geçerlidir.",
     "stale": "Etkin profil, kural uzantısı veya vekil grupları değişti. Uygulamadan önce yeniden yükleyin. Birden çok profilin aynı kural uzantısını paylaşması desteklenmiyor.",
     "groups": "Bu profilde {{count}} kullanılabilir grup var",
+    "carryOver": "Uygulama yönlendirmesi ayarlanmamış bir profile ilk kez geçtiğinizde önceki profilde kayıtlı uygulamalar ve mod otomatik olarak devralınır. Vekil gruplarını yeni profilin kuralları belirler.",
     "mode": "Yönlendirme modu",
     "process": "İşlem yolu veya adı",
     "processHint": "Son kullanılan işlemlerden birini seçin veya çalıştırılabilir dosyanın tam yolunu girin.",

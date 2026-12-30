@@ -13,10 +13,12 @@ import {
   groupNodes,
   normalizeSite,
   probeNodes,
+  readNodeDelays,
   readSiteDelays,
   regularView,
   rememberProbe,
   saveSiteDelay,
+  siteInstance,
   siteRevision,
 } from './site-probe'
 import { filterSort } from './use-filter-sort'
@@ -196,7 +198,7 @@ it('skips hidden, built-in, chain and ambiguous targets', () => {
   ])
 })
 
-it('invalidates a run for a changed node, provider or profile but ignores delay history', () => {
+it('invalidates readings for a changed source, provider or profile but ignores delay history', () => {
   const revision = siteRevision('A', 1, view)
   expect(
     siteRevision('A', 1, {
@@ -209,7 +211,7 @@ it('invalidates a run for a changed node, provider or profile but ignores delay 
   expect(
     siteRevision('A', 1, {
       ...view,
-      records: { ...view.records, a: { ...a, id: 'new' } },
+      records: { ...view.records, a: node('a', 'new') },
     }),
   ).not.toBe(revision)
   expect(
@@ -233,6 +235,27 @@ it('restores completed readings by target and subscription without reviving acti
   expect(readSiteDelays(siteRevision('restore', 2, view), 'x.com').size).toBe(0)
   expect(readSiteDelays(siteRevision('other', 1, view), 'x.com').size).toBe(0)
   expect(readSiteDelays(revision, 'x.com').get('a')).toBe(320)
+})
+
+it('recovers both pages after the core rebuilds the same subscription with new instance IDs', () => {
+  const loaded = (id: string) => ({
+    ...view,
+    records: { ...view.records, a: { ...a, id } },
+  })
+  const initial = siteRevision('first', 42, loaded('initial'))
+  const next = siteRevision('second', 42, loaded('other'))
+  const back = siteRevision('first', 42, loaded('reloaded'))
+  expect(siteInstance(loaded('initial'))).not.toBe(
+    siteInstance(loaded('reloaded')),
+  )
+  expect(siteRevision('first', null, loaded('initial'))).not.toBe(
+    siteRevision('first', null, loaded('reloaded')),
+  )
+  saveSiteDelay(initial, 'x.com', 'a', 178)
+  expect(readNodeDelays(next, 'a').size).toBe(0)
+  saveSiteDelay(next, 'x.com', 'a', 299)
+  expect(readNodeDelays(back, 'a').get('x.com')).toBe(178)
+  expect(readSiteDelays(back, 'x.com').get('a')).toBe(178)
 })
 
 it('resolves the actual provider through nested selections without guessing an exit', () => {

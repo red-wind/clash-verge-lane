@@ -8,6 +8,7 @@
     "directHint": "Ausgewählte Apps verbinden sich direkt (DIRECT). Für den übrigen Datenverkehr gelten die bisherigen Regeln.",
     "stale": "Das aktive Profil, die Regelerweiterung oder die Proxy-Gruppen haben sich geändert. Laden Sie die Daten vor dem Anwenden neu. Mehrere Profile können sich keine Regelerweiterung teilen.",
     "groups": "Verfügbare Gruppen in diesem Profil · {{count}}",
+    "carryOver": "Beim ersten Wechsel zu einem Profil ohne App-Routing werden die im vorherigen Profil gespeicherten Apps und der Modus übernommen. Die Regeln des neuen Profils bestimmen die Proxygruppen.",
     "mode": "Routing-Modus",
     "process": "Prozesspfad oder -name",
     "processHint": "Wählen Sie einen kürzlich verbundenen Prozess oder geben Sie den vollständigen Pfad zur ausführbaren Datei ein.",

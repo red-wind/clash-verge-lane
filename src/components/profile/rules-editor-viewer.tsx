@@ -406,12 +406,20 @@ const RulesEditor = (props: Omit<Props, 'open'>) => {
   }
 
   const handleSave = useLockFn(async () => {
+    if (prevData === undefined) return
     try {
       const nextData = getDraftText()
-      const result = await mutate(() => saveProfileFile(property, nextData), {
-        id: `save-profile-file:${property}`,
-        errorNotice: false,
-      })
+      const result = await mutate(
+        () =>
+          saveProfileFile(property, nextData, {
+            profile: profileUid,
+            source: prevData,
+          }),
+        {
+          id: `save-profile-file:${property}`,
+          errorNotice: false,
+        },
+      )
       if (!(result.ok && result.value === true)) {
         onClose()
         return

@@ -7,6 +7,7 @@ mod mixed_port;
 mod port;
 mod prfitem;
 pub mod profiles;
+pub(crate) mod routing_seed;
 pub mod runtime;
 pub(crate) mod snapshot;
 pub(crate) mod tailscale;

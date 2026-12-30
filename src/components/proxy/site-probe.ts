@@ -127,12 +127,16 @@ export function siteRevision(
         recordId,
         source,
         type,
-        id,
+        updated ? undefined : id,
         hidden,
         dialerProxy,
       ],
     ),
   ])
+}
+
+export function siteInstance(view: ProxyViewV1) {
+  return JSON.stringify(Object.values(view.records).map(({ id }) => id))
 }
 
 export function groupNodes(

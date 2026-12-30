@@ -8,6 +8,7 @@
     "directHint": "Selected apps go DIRECT. All other traffic keeps its existing rules.",
     "stale": "The active profile, rule extension or proxy groups changed. Reload before applying. Shared rule extensions are unsupported.",
     "groups": "{{count}} available groups in this profile",
+    "carryOver": "The first time you switch to a profile without app routing settings, it uses the apps and mode saved in the previous profile. The new profile’s rules determine the proxy groups.",
     "mode": "Routing mode",
     "process": "Process path or name",
     "processHint": "Choose a recent process or enter an absolute path.",

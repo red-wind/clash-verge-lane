@@ -1,5 +1,12 @@
 import { useMemoizedFn } from 'ahooks'
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react'
 import {
   getBaseConfig,
   getRuleProviders,
@@ -8,8 +15,10 @@ import {
 
 import { resolveClashMode } from '@/hooks/clash-mode'
 import { useClashInfo, useRuntimeConfig } from '@/hooks/use-clash'
+import { useProfiles } from '@/hooks/use-profiles'
 import { useVerge } from '@/hooks/use-verge'
 import { getProxyView, getSystemProxy } from '@/services/cmds'
+import { getProfileSwitch, subscribeProfileSwitch } from '@/services/profiles'
 import { useQuery } from '@/services/query-client'
 import { useRunState } from '@/store/app-store-context'
 import { resolveDisplayedMixedPort } from '@/utils/mixed-port'
@@ -46,6 +55,15 @@ export const AppDataProvider = ({
   const { verge } = useVerge()
   const { data: runtimeConfig } = useRuntimeConfig()
   const { clashInfo } = useClashInfo()
+  const { current, profiles, error: profilesError } = useProfiles()
+  const profilesReady = !!profiles || !!profilesError
+  const switching = useSyncExternalStore(
+    subscribeProfileSwitch,
+    getProfileSwitch,
+  )
+  const proxyScope = switching
+    ? null
+    : JSON.stringify([current?.uid, current?.updated])
   const [proxyViewConsumers, setProxyViewConsumers] = useState(0)
   const registerProxyViewConsumer = useCallback(() => {
     setProxyViewConsumers((count) => count + 1)
@@ -53,17 +71,25 @@ export const AppDataProvider = ({
   }, [])
 
   const {
-    data: proxyView,
+    data: proxySnapshot,
     error: proxyViewError,
-    isPending: isProxyViewPending,
+    isPending: loadingProxyView,
     refetch: _refetchProxyView,
   } = useQuery({
     queryKey: ['getProxyView'],
-    queryFn: getProxyView,
+    queryFn: async () => ({ scope: proxyScope, view: await getProxyView() }),
+    enabled: profilesReady,
     refetchInterval: proxyViewConsumers > 0 ? 15000 : false,
     refetchIntervalInBackground: false,
     ...TQ_MIHOMO,
   })
+  const stale = !!proxySnapshot && proxySnapshot.scope !== proxyScope
+  const proxyView = switching || stale ? undefined : proxySnapshot?.view
+  const isProxyViewPending =
+    !profilesReady ||
+    !!switching ||
+    loadingProxyView ||
+    (stale && !proxyViewError)
 
   const {
     data: clashConfig,
@@ -99,6 +125,9 @@ export const AppDataProvider = ({
   const runningMode = runState?.mode
 
   const refreshProxy = useMemoizedFn(_refetchProxyView)
+  useEffect(() => {
+    if (proxyScope !== null && stale) void refreshProxy()
+  }, [proxyScope, stale, refreshProxy])
   const refreshClashConfig = useMemoizedFn(_refetchClashConfig)
   const refreshRules = useMemoizedFn(_refetchRules)
   const refreshSysproxy = useMemoizedFn(_refetchSysproxy)

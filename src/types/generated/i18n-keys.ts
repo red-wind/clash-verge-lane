@@ -490,6 +490,7 @@ export const translationKeys = [
   'rules.appRouting.directHint',
   'rules.appRouting.stale',
   'rules.appRouting.groups',
+  'rules.appRouting.carryOver',
   'rules.appRouting.mode',
   'rules.appRouting.process',
   'rules.appRouting.processHint',

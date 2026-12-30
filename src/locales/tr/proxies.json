@@ -4,7 +4,7 @@
     "enable": "Site gecikmesini normal gecikmenin yanında göster",
     "host": "Herkese açık alan adı veya HTTPS kök adresi",
     "invalid": "Kimlik bilgisi, bağlantı noktası, yol veya sorgu içermeyen, herkese açık bir alan adı girin.",
-    "hint": "Alan adı her profil için cihazda saklanır. Tek düğümü test etmek için sağdaki değere, tüm grubu test etmek için küre simgesine tıklayın. Grup testinde, normal testte hata veren veya zaman aşımına uğrayan düğümler atlanır. Kaydederken istek gönderilmez.",
+    "hint": "Ayarlar her profil için cihazda saklanır. Henüz yapılandırılmamış profiller son kaydedilen ayarları kullanır. Tek düğümü test etmek için sağdaki değere, tüm grubu test etmek için küre simgesine tıklayın. Grup testinde, normal testte hata veren veya zaman aşımına uğrayan düğümler atlanır. Kaydederken istek gönderilmez.",
     "warning": "Elle gönderilen HEAD istekleri az miktarda veri kullanır ve Mihomo’nun gecikme ve kullanılabilirlik geçmişini günceller. Bu işlem otomatik rota seçimini etkileyebilir. Yanıt almak erişimi garanti etmez.",
     "single": "{{host}} adresini test et",
     "group": "Tüm grubu {{host}} ile test et",

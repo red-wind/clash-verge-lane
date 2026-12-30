@@ -4,7 +4,7 @@
     "enable": "Mostrar la latencia del sitio junto a la normal",
     "host": "Dominio público o URL raíz HTTPS",
     "invalid": "Introduce un dominio público sin credenciales, puerto, ruta ni parámetros.",
-    "hint": "El dominio se guarda localmente para cada perfil. Pulsa el valor de la derecha para probar un nodo o el globo terráqueo para probar todo el grupo. La prueba de grupo omite los nodos con errores o con el tiempo de espera agotado en la prueba normal. Al guardar no se envían solicitudes.",
+    "hint": "Los ajustes se guardan en el dispositivo para cada perfil. Los perfiles sin ajustes propios usan los últimos que guardaste. Pulsa el valor de la derecha para probar un nodo o el globo terráqueo para probar todo el grupo. La prueba de grupo omite los nodos con errores o con el tiempo de espera agotado en la prueba normal. Al guardar no se envían solicitudes.",
     "warning": "Las solicitudes HEAD manuales consumen algunos datos y actualizan la latencia y disponibilidad en Mihomo. Pueden afectar a la selección automática de rutas. Una respuesta no garantiza el acceso.",
     "single": "Probar {{host}}",
     "group": "Probar todo el grupo con {{host}}",
