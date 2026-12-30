@@ -1,6 +1,6 @@
 # Clash Verge Lane
 
-[**다운로드 Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip) · [0.1.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip.sha256)
+[**다운로드 Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip) · [0.1.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip.sha256) · [macOS 테스트 버전 설치 방법](macos.md#testing-clash-verge-lane-on-macos)
 
 Clash Verge Lane은 [Mihomo](https://github.com/MetaCubeX/mihomo) 코어를 사용하는 [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev)의 비공식 포크입니다.
 

@@ -1,6 +1,6 @@
 # Clash Verge Lane
 
-[**Йөкләү Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip) · [0.1.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip.sha256)
+[**Йөкләү Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip) · [0.1.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip.sha256) · [macOS өчен сынау версиясе](macos.md#testing-clash-verge-lane-on-macos)
 
 Clash Verge Lane — [Mihomo](https://github.com/MetaCubeX/mihomo) төшен кулланган [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) проектының рәсми булмаган тармагы.
 

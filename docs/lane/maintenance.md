@@ -1,6 +1,6 @@
 # 维护 Clash Verge Lane
 
-Lane 的集成分支是 `lane/main`，上游为 [Clash Verge Rev 的 dev 分支](https://github.com/clash-verge-rev/clash-verge-rev/tree/dev)。本次从 [117bfb56](https://github.com/clash-verge-rev/clash-verge-rev/commit/117bfb56d5e36635400dad21df295837b06a7c6e) 开始开发，已合并到 [44f9f846](https://github.com/clash-verge-rev/clash-verge-rev/commit/44f9f8465d7a5e41120d9ae6cbc19d121ef37f03)。这批变更只涉及四个依赖文件。后续更新仍需核对接口、配置渲染顺序和运行行为。
+Lane 的集成分支是 `lane/main`，上游为 [Clash Verge Rev 的 dev 分支](https://github.com/clash-verge-rev/clash-verge-rev/tree/dev)。最近一次同步到 [6f1977a5](https://github.com/clash-verge-rev/clash-verge-rev/commit/6f1977a59cc647db7887b8ad63b4859e6661c406)。这次合并时，规则编辑器需要保留应用分流配置，代理页需要保留按站点响应时间排序的选项。
 
 ## 合并 Clash Verge Rev 的更新
 
@@ -26,7 +26,7 @@ pnpm arch:check
 pnpm web:build
 cargo make rust-validate --base upstream/dev --head HEAD
 cargo make contract-check
-node --test scripts/build/lane-stage.test.mjs
+node --test scripts/build/lane-stage.test.mjs scripts/build/lane-package.test.mjs
 ```
 
 合并前按[开发说明](../../CONTRIBUTING.md)准备依赖。翻译冲突先核对 `src/locales` 中各语言的键和参数，再运行 `pnpm i18n:types` 生成类型。桌面接口有变化时按仓库的契约生成流程更新绑定。
@@ -54,23 +54,41 @@ node --test scripts/build/lane-stage.test.mjs
 - [#8175 在本地保存流量统计](https://github.com/clash-verge-rev/clash-verge-rev/issues/8175)
 - [#9021 保存节点测速结果](https://github.com/clash-verge-rev/clash-verge-rev/issues/9021)
 
-## 制作 Windows x64 压缩包
+## 构建 Lane
 
-请在干净的 Lane 检出目录中运行。下面的命令在临时副本中设置 `io.clashverge.lane`、启动任务及协议名，并移除原版应用更新入口。直接运行上游默认打包命令仍会使用原版配置。
+[Lane desktop builds](../../.github/workflows/lane-build.yml) 从 Git 索引导出干净副本，只在副本里替换应用标识、协议、版本和更新设置。直接在源码目录运行 `pnpm run build` 仍会读取 Clash Verge Rev 的配置。
 
-```powershell
-$stage = Join-Path $env:TEMP ("verge-lane-" + [guid]::NewGuid())
-node scripts/build/lane-stage.mjs $stage
-if ($LASTEXITCODE) { throw 'Staging failed' }
-Set-Location -LiteralPath $stage
+提交到 `ci/multi-platform` 或 `lane/main` 后，GitHub Actions 分别构建 Windows x64、Apple 芯片和 Intel Mac 版本。也可以在 Actions 页面手动运行。构建产物和校验文件保留 14 天。测试 Mac 版本前请读[安装和分流说明](macos.md)。
+
+### 在本机复现
+
+先按[开发说明](../../CONTRIBUTING.md)安装工具，提交或收起工作区改动。下面的命令在 Git Bash 或 macOS 终端运行，`version` 与工作流的 `LANE_VERSION` 保持一致。Mac 需要在对应架构的机器上构建。
+
+```bash
+set -e
+version=0.2.0
+target=$(rustc -vV | awk '/^host: / {print $2}')
+case "$target" in
+  x86_64-pc-windows-msvc) args=(--no-bundle) ;;
+  aarch64-apple-darwin|x86_64-apple-darwin) args=(--bundles app,dmg) ;;
+  *) echo "Unsupported target $target" >&2; exit 1 ;;
+esac
+stage="$(mktemp -d)/lane"
+node scripts/build/lane-stage.mjs "$stage" "$target" "$version"
+cd "$stage"
 pnpm install --frozen-lockfile
-if ($LASTEXITCODE) { throw 'Install failed' }
-pnpm run prebuild
-if ($LASTEXITCODE) { throw 'Resource preparation failed' }
-pnpm web:build
-if ($LASTEXITCODE) { throw 'Web build failed' }
-cargo build --locked --release -p clash-verge --bin clash-verge
-if ($LASTEXITCODE) { throw 'Desktop build failed' }
+pnpm run prebuild "$target"
+node scripts/build/lane-package.mjs prepare "$target"
+pnpm run build --target "$target" "${args[@]}"
+node scripts/build/lane-package.mjs package "$target"
+ls -l "$PWD/lane-dist"
 ```
 
-核对 `target/release` 中的主程序、`verge-mihomo.exe` 和 `resources`。随包附上 `LANE_REVISION`、许可证、[组件来源](components.md)和使用说明。应用本体手动升级，订阅和内核保留各自的更新方式。预构建脚本会获取当前资源，重新构建时版本可能不同。发行包和校验文件只上传到 Releases。更新各语言首页的下载链接时，核对标签、文件名和 SHA-256。发行标签使用 `lane-` 前缀，避免触发上游的 `v*.*.*` 发布流程。
+每个包都带有源码提交号 `LANE_REVISION`、许可证和组件来源。预构建会下载内核、服务程序和规则数据，重新构建时资源版本可能不同。0.1.0 用到的版本和校验值见[组件清单](components.md)。
+
+### 发布前检查
+
+- Windows 解压到新目录，从包里启动客户端，核对配置目录、内核和手动更新。
+- Mac 分别核对 Apple 芯片和 Intel 包。检查签名和镜像，再从“应用程序”启动，导入测试订阅，核对菜单栏、服务授权、系统代理和 TUN。退出后检查系统代理和 DNS 是否恢复。
+- 检查应用本体和联网辅助进程，核对直连、拒绝和代理规则，确认流量统计与连接链路相符。换节点后复测站点响应。
+- 将工作流里的版本改为待发布版本，推送同名的 `lane-<版本号>` 标签。三个平台构建和检查全部通过后，工作流只创建 GitHub Release 草稿。复核产物、签名状态、校验文件和各语言下载链接，再手动发布。安装包不提交到 Git。

@@ -1,6 +1,6 @@
 # Clash Verge Lane
 
-[**Download Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip) · [0.1.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip.sha256)
+[**Download Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip) · [0.1.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip.sha256) · [Testversion für macOS](macos.md#testing-clash-verge-lane-on-macos)
 
 Clash Verge Lane ist ein inoffizieller Fork von [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) mit [Mihomo](https://github.com/MetaCubeX/mihomo) als Kern.
 

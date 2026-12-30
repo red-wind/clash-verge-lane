@@ -1,6 +1,6 @@
 # Clash Verge Lane
 
-[**下载 Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip) · [0.1.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip.sha256) · [English](../docs/lane/README_en.md) · [繁體中文](../docs/lane/README_zhtw.md)
+[**下载 Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip) · [0.1.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip.sha256) · [English](../docs/lane/README_en.md) · [繁體中文](../docs/lane/README_zhtw.md) · [macOS 测试版安装说明](../docs/lane/macos.md)
 
 Clash Verge Lane 是 [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) 的非官方分支，使用 [Mihomo](https://github.com/MetaCubeX/mihomo) 内核。开着 TUN 时，可以只让几个程序用代理，也能查到每个程序用了多少代理流量。
 
