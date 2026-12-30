@@ -2,8 +2,6 @@ import { createContext, use } from 'react'
 
 import type { ProxyNodeView, ProxyViewV1 } from '@/types/proxy-view'
 
-import type { HeadState } from './use-head-state'
-
 type SiteTests = {
   view: ProxyViewV1
   target?: string
@@ -11,7 +9,7 @@ type SiteTests = {
   delays: ReadonlyMap<string, number>
   busy: boolean
   single: (node: ProxyNodeView) => void
-  batch: (name: string, state: HeadState) => void
+  batch: (name: string, timeout?: number) => void
   stop: () => void
 }
 

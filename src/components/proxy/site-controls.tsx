@@ -6,9 +6,8 @@ import { useTranslation } from 'react-i18next'
 import delayManager from '@/services/delay'
 import type { ResolvedProxyMember } from '@/types/proxy-view'
 
-import { SITE_TIMEOUT } from './site-probe'
+import { SITE_FAILED, SITE_SKIPPED, SITE_TIMEOUT } from './site-probe'
 import { useSiteTests } from './site-test-context'
-import type { HeadState } from './use-head-state'
 
 export function SiteDelay({ member }: { member: ResolvedProxyMember }) {
   const site = useSiteTests()
@@ -21,6 +20,13 @@ export function SiteDelay({ member }: { member: ResolvedProxyMember }) {
     return null
   const delay = site.delays.get(member.node.recordId)
   const title = t('proxies.site.single', { host: site.target })
+  const reading = () => {
+    if (delay === SITE_SKIPPED) return t('proxies.site.skipped')
+    if (delay === SITE_FAILED) return t('proxies.site.failed')
+    if (delay === -2) return '…'
+    if (delay === 0) return t('shared.labels.timeout')
+    return (delay ?? '—') + ' ms'
+  }
   return (
     <Box
       sx={{
@@ -51,17 +57,15 @@ export function SiteDelay({ member }: { member: ResolvedProxyMember }) {
           borderRadius: 1,
           cursor: site.busy ? 'wait' : 'pointer',
           color:
-            delay === undefined
+            delay === undefined || delay === SITE_SKIPPED
               ? 'text.secondary'
-              : delayManager.formatDelayColor(delay, SITE_TIMEOUT),
+              : delay === SITE_FAILED
+                ? 'error.main'
+                : delayManager.formatDelayColor(delay, SITE_TIMEOUT),
           '&:hover': { bgcolor: 'action.hover' },
         }}
       >
-        {delay === -2
-          ? '…'
-          : delay === 0
-            ? t('proxies.site.failed')
-            : (delay ?? '—') + ' ms'}
+        {reading()}
       </ButtonBase>
     </Box>
   )
@@ -69,11 +73,11 @@ export function SiteDelay({ member }: { member: ResolvedProxyMember }) {
 
 export function SiteGroupButton({
   groupName,
-  headState,
+  timeout,
   onExpand,
 }: {
   groupName: string
-  headState: HeadState
+  timeout?: number | null
   onExpand?: () => void
 }) {
   const site = useSiteTests()
@@ -92,8 +96,8 @@ export function SiteGroupButton({
         event.stopPropagation()
         if (site.busy) site.stop()
         else {
-          if (!headState.open) onExpand?.()
-          site.batch(groupName, headState)
+          onExpand?.()
+          site.batch(groupName, timeout || undefined)
         }
       }}
     >

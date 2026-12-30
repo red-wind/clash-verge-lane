@@ -719,14 +719,15 @@ export interface TranslationResources {
         }
       }
       site: {
+        empty: string
         enable: string
         failed: string
         group: string
         hint: string
         host: string
         invalid: string
-        limit: string
         single: string
+        skipped: string
         sort: string
         stop: string
         title: string

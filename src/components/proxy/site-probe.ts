@@ -11,10 +11,8 @@ import {
 } from '@/types/proxy-view'
 import { classifyDelay } from '@/utils/delay'
 
-import { filterSort } from './use-filter-sort'
-import type { HeadState } from './use-head-state'
-
-export const SITE_BATCH_LIMIT = 20
+export const SITE_SKIPPED = -3
+export const SITE_FAILED = -1
 export const SITE_TIMEOUT = 5000
 
 export function normalizeSite(input: string) {
@@ -78,39 +76,45 @@ export function siteRevision(
   ])
 }
 
-export function visibleNodes(
+export function groupNodes(
   view: ProxyViewV1,
   name: string,
-  state: Pick<
-    HeadState,
-    | 'filterText'
-    | 'filterMatchCase'
-    | 'filterMatchWholeWord'
-    | 'filterUseRegularExpression'
-  >,
   eligible: Set<string>,
+  timeout?: number,
+  activeSince = 0,
 ) {
   const group =
     view.global?.name === name
       ? view.global
       : view.groups.find((group) => group.name === name)
-  if (!group) return []
   const resolve = createMemberResolver(view)
-  const items = group.members.map((ref, memberIndex) => ({
-    memberIndex,
-    member: resolve(ref),
-  }))
-  const matches = filterSort(items, name, state.filterText, 0, undefined, {
-    matchCase: state.filterMatchCase,
-    matchWholeWord: state.filterMatchWholeWord,
-    useRegularExpression: state.filterUseRegularExpression,
-  })
-  const nodes = new Set<ProxyNodeView>()
-  for (const { member } of matches) {
-    if (member.kind === 'node' && eligible.has(member.node.recordId))
-      nodes.add(member.node)
+  const names = new Set<string>()
+  const shared = new Set<string>()
+  for (const ref of group?.members ?? []) {
+    if (names.has(ref.name)) shared.add(ref.name)
+    names.add(ref.name)
   }
-  return [...nodes]
+  const seen = new Set<string>()
+  const nodes: ProxyNodeView[] = []
+  const skipped: string[] = []
+  for (const ref of group?.members ?? []) {
+    const member = resolve(ref)
+    if (member.kind !== 'node') continue
+    const { recordId } = member.node
+    if (!eligible.has(recordId) || seen.has(recordId)) continue
+    seen.add(recordId)
+    const cached = shared.has(ref.name)
+      ? undefined
+      : delayManager.getDelayUpdate(ref.name, name)
+    const delay =
+      cached && cached.updatedAt >= activeSince
+        ? cached.delay
+        : (member.node.history.at(-1)?.delay ?? -1)
+    const state = classifyDelay(delay, timeout)
+    if (state === 'timeout' || state === 'error') skipped.push(recordId)
+    else nodes.push(member.node)
+  }
+  return { nodes, skipped }
 }
 
 type ProbeHistory = {
@@ -130,6 +134,7 @@ export function rememberProbe(
   profile: string,
   node: ProxyNodeView,
   delay: number,
+  nodeCount = 0,
 ) {
   const held = snapshots.get(profile) ?? new Map<string, ProbeHistory[]>()
   const recent = held.get(node.recordId) ?? []
@@ -147,7 +152,8 @@ export function rememberProbe(
     })
     held.delete(node.recordId)
     held.set(node.recordId, recent.slice(0, 10))
-    if (held.size > 1024) held.delete(held.keys().next().value!)
+    if (held.size > Math.max(1024, nodeCount))
+      held.delete(held.keys().next().value!)
     return
   }
   const entry = recent[0]
@@ -168,8 +174,10 @@ export function regularView(view: ProxyViewV1, profile: string) {
     const entry = recent.find(
       (sample) =>
         timestamp >= sample.started &&
-        timestamp <= sample.finished &&
-        (sample.delay < 0 || sample.delay === latest.delay) &&
+        timestamp <= sample.finished + (latest.delay === 0 ? 1000 : 0) &&
+        (sample.delay === -2 ||
+          sample.delay === latest.delay ||
+          (sample.delay === SITE_FAILED && latest.delay === 0)) &&
         sample.identity === nodeIdentity(node),
     )
     if (!entry) continue
@@ -204,9 +212,12 @@ export async function probe(
       ),
       timeout,
     ])
-    return classifyDelay(delay, SITE_TIMEOUT) === 'measured' ? delay : 0
-  } catch {
-    return 0
+    const state = classifyDelay(delay, SITE_TIMEOUT)
+    if (state === 'timeout') return 0
+    return state === 'measured' ? delay : null
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    return /\b(timeout|timed out|deadline exceeded)\b/i.test(message) ? 0 : null
   } finally {
     clearTimeout(timer)
     signal.removeEventListener('abort', cancel)
@@ -220,7 +231,7 @@ export async function probeNodes(
   report: (recordId: string, delay: number) => void,
 ) {
   const target = normalizeSite(host)
-  if (!target || nodes.length > SITE_BATCH_LIMIT) return
+  if (!target) return
   let next = 0
   async function worker() {
     while (!signal.aborted && next < nodes.length) {
@@ -231,7 +242,7 @@ export async function probeNodes(
         'https://' + target + '/',
         signal,
       )
-      if (!signal.aborted) report(node.recordId, delay)
+      if (!signal.aborted) report(node.recordId, delay ?? SITE_FAILED)
     }
   }
   await Promise.all([worker(), worker()])
