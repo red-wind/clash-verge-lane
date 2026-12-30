@@ -31,6 +31,11 @@
     }
   },
   "response": {
+    "route": "Testverbindung",
+    "http": "Aktuelle Regeln · HTTP (evtl. direkt)",
+    "nodeHint": "Misst über den aktiven Knoten der Gruppe. Die Werte erscheinen auch unter Proxys. Tests verbrauchen Daten und können die automatische Auswahl beeinflussen. Eine Antwort bestätigt keinen Zugriff.",
+    "noNode": "Kein aktiver Proxy. Im Regel- oder globalen Modus einen Knoten oder eine andere Gruppe wählen.",
+    "received": "Antwort",
     "target": "Testziel für Proxys",
     "setTarget": "Ziel setzen",
     "currentTarget": "Aktuelles Ziel",

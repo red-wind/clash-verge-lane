@@ -14,8 +14,10 @@ import {
   eligibleNodes,
   groupNodes,
   probeNodes,
+  readSiteDelays,
   regularView,
   rememberProbe,
+  saveSiteDelay,
   siteRevision,
   SITE_SKIPPED,
 } from './site-probe'
@@ -60,7 +62,7 @@ export function SiteTestProvider({
     setSession({
       revision,
       target,
-      delays: new Map(),
+      delays: target ? readSiteDelays(revision, target) : new Map(),
     })
   }
   const { run, delays } = session
@@ -84,12 +86,15 @@ export function SiteTestProvider({
         return
       }
       const controller = new AbortController()
+      for (const id of skipped)
+        saveSiteDelay(revision, target, id, SITE_SKIPPED)
       setSession((previous) => {
         const delays = new Map(previous.delays)
         for (const id of skipped) delays.set(id, SITE_SKIPPED)
         return { ...previous, run: controller, delays }
       })
       await probeNodes(list, target, controller.signal, (id, delay) => {
+        saveSiteDelay(revision, target, id, delay)
         rememberProbe(profile, records[id], delay, nodes.size)
         setSession((previous) => {
           if (previous.run !== controller) return previous
@@ -104,12 +109,11 @@ export function SiteTestProvider({
     }
     const stop = () => {
       run?.abort()
+      const completed = target ? readSiteDelays(revision, target) : new Map()
       setSession((previous) => ({
         ...previous,
         run: undefined,
-        delays: new Map(
-          [...previous.delays].filter(([, delay]) => delay !== -2),
-        ),
+        delays: completed,
       }))
     }
 
@@ -132,6 +136,6 @@ export function SiteTestProvider({
         void start(group.nodes, group.skipped)
       },
     }
-  }, [view, target, profile, proxyView, nodes, delays, run])
+  }, [view, target, profile, proxyView, nodes, delays, run, revision])
   return <SiteContext value={value}>{children}</SiteContext>
 }

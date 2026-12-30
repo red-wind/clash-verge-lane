@@ -1829,7 +1829,12 @@ export interface TranslationResources {
         chooseTarget: string
         currentTarget: string
         description: string
+        http: string
+        nodeHint: string
+        noNode: string
         queued: string
+        received: string
+        route: string
         setTarget: string
         stop: string
         stopHint: string

@@ -31,6 +31,11 @@
     }
   },
   "response": {
+    "route": "Rota do teste",
+    "http": "Regras atuais · HTTP (pode usar conexão direta)",
+    "nodeHint": "Usa o nó ativo do grupo e compartilha os tempos com Proxies. Os testes usam dados e podem afetar a seleção automática. Uma resposta não garante acesso.",
+    "noNode": "Sem nó ativo. Escolha um nó no modo Regra ou Global ou outro grupo.",
+    "received": "Resposta",
     "target": "Destino do teste de proxy",
     "setTarget": "Definir destino",
     "currentTarget": "Destino atual",

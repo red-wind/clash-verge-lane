@@ -8,13 +8,16 @@ import {
 } from '@/types/proxy-view'
 
 import {
+  activeSiteNode,
   eligibleNodes,
+  groupNodes,
   normalizeSite,
   probeNodes,
+  readSiteDelays,
   regularView,
   rememberProbe,
+  saveSiteDelay,
   siteRevision,
-  groupNodes,
 } from './site-probe'
 import { filterSort } from './use-filter-sort'
 
@@ -217,6 +220,44 @@ it('invalidates a run for a changed node, provider or profile but ignores delay 
   ).not.toBe(revision)
 })
 
+it('restores completed readings by target and subscription without reviving active probes', () => {
+  const revision = siteRevision('restore', 1, view)
+  saveSiteDelay(revision, 'x.com', 'a', 320)
+  saveSiteDelay(revision, 'x.com', 'b', 0)
+  saveSiteDelay(revision, 'x.com', 'c', -1)
+  saveSiteDelay(revision, 'x.com', 'a', -2)
+  const visible = readSiteDelays(revision, 'x.com')
+  expect(Object.fromEntries(visible)).toEqual({ a: 320, b: 0, c: -1 })
+  visible.clear()
+  expect(readSiteDelays(revision, 'chatgpt.com').size).toBe(0)
+  expect(readSiteDelays(siteRevision('restore', 2, view), 'x.com').size).toBe(0)
+  expect(readSiteDelays(siteRevision('other', 1, view), 'x.com').size).toBe(0)
+  expect(readSiteDelays(revision, 'x.com').get('a')).toBe(320)
+})
+
+it('resolves the actual provider through nested selections without guessing an exit', () => {
+  const group = { ...view.groups[0], now: 'Tokyo', members: [refs[1]] }
+  const nested = {
+    ...group,
+    name: 'outer',
+    now: group.name,
+    members: [{ kind: 'group' as const, name: group.name }],
+  }
+  const current = { ...view, groups: [nested, group] }
+  expect(activeSiteNode(current, nested)).toBe(b)
+  expect(
+    activeSiteNode(view, { ...view.groups[0], now: 'Tokyo' }),
+  ).toBeUndefined()
+  expect(
+    activeSiteNode(view, { ...view.groups[0], now: 'DIRECT' }),
+  ).toBeUndefined()
+  expect(
+    activeSiteNode(view, { ...group, type: 'LoadBalance' }),
+  ).toBeUndefined()
+  const cycle = { ...nested, name: group.name }
+  expect(activeSiteNode({ ...view, groups: [cycle] }, cycle)).toBeUndefined()
+})
+
 it('preserves each prior regular history without masking a new regular test', () => {
   vi.useFakeTimers()
   const after = {
@@ -295,6 +336,28 @@ it('keeps a completed sample separate during a retry and after a cancelled probe
   vi.advanceTimersByTime(5000)
   const check = sample(201)
   expect(regularView(check, revision)).toBe(check)
+})
+
+it('keeps a fresh ping when concurrent site checks on one node finish out of order', () => {
+  vi.useFakeTimers()
+  const profile = 'concurrent'
+  const first = Symbol()
+  const second = Symbol()
+  rememberProbe(profile, a, -2, 1, first)
+  rememberProbe(profile, a, -2, 1, second)
+  vi.advanceTimersByTime(180)
+  rememberProbe(profile, a, 180, 1, second)
+  vi.advanceTimersByTime(60)
+  rememberProbe(profile, a, 240, 1, first)
+  vi.advanceTimersByTime(100)
+  const fresh = {
+    ...view,
+    records: {
+      ...view.records,
+      a: { ...a, history: [{ delay: 81, time: new Date().toISOString() }] },
+    },
+  }
+  expect(regularView(fresh, profile)).toBe(fresh)
 })
 
 it('keeps late timeout history out of regular latency for large groups', () => {

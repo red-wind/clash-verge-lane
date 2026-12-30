@@ -31,6 +31,11 @@
     }
   },
   "response": {
+    "route": "Rute uji",
+    "http": "Aturan saat ini · HTTP (bisa langsung)",
+    "nodeHint": "Menggunakan simpul aktif grup dan berbagi waktu respons dengan halaman Proksi. Uji memakai data dan dapat memengaruhi pemilihan otomatis. Respons tidak menjamin akses.",
+    "noNode": "Tidak ada simpul aktif. Pilih simpul dalam mode Aturan atau Global, atau pilih grup lain.",
+    "received": "Merespons",
     "target": "Target uji proksi",
     "setTarget": "Pilih target",
     "currentTarget": "Target aktif",

@@ -31,6 +31,11 @@
     }
   },
   "response": {
+    "route": "Tuyến thử",
+    "http": "Quy tắc hiện tại · HTTP (có thể trực tiếp)",
+    "nodeHint": "Dùng nút hiện tại của nhóm và chia sẻ thời gian với trang Proxy. Phép thử dùng dữ liệu và có thể ảnh hưởng đến lựa chọn tự động. Phản hồi không đảm bảo truy cập.",
+    "noNode": "Không có nút đang hoạt động. Chọn nút trong chế độ Quy tắc hoặc Toàn cục, hoặc chuyển nhóm.",
+    "received": "Đã phản hồi",
     "target": "Đích kiểm tra proxy",
     "setTarget": "Chọn đích",
     "currentTarget": "Đích hiện tại",

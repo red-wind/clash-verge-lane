@@ -1,6 +1,24 @@
 import { expect, it } from 'vitest'
 
-import { groupTargets, runSiteChecks, type SiteResult } from './site-response'
+import {
+  groupTargets,
+  readResponses,
+  runSiteChecks,
+  saveResponse,
+  type SiteResult,
+} from './site-response'
+
+it('restores completed responses after leaving the page without carrying over a pending retry', () => {
+  saveResponse('profile-a', 'x.com', { status: 302, elapsedMs: 142 })
+  saveResponse('profile-a', 'example.org', 'failed')
+  saveResponse('profile-a', 'x.com', 'testing')
+  expect(readResponses('profile-b').size).toBe(0)
+  const restored = readResponses('profile-a')
+  expect(restored.get('x.com')).toEqual({ status: 302, elapsedMs: 142 })
+  expect(restored.get('example.org')).toBe('failed')
+  restored.clear()
+  expect(readResponses('profile-a').size).toBe(2)
+})
 
 it('keeps the first target order and all names sharing a host', () => {
   expect(
