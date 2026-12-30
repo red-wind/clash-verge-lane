@@ -30,6 +30,7 @@
     "running": "Đang chạy",
     "byName": "Tên tiến trình",
     "unavailableProcesses": "Không thể đọc danh sách tiến trình đang chạy. Hãy làm mới hoặc chọn tệp.",
+    "bundleHint": "Mở ứng dụng rồi làm mới danh sách. Chọn các tệp thực thi cần thiết, kể cả các tiến trình phụ có kết nối mạng.",
     "noMatches": "Không tìm thấy đường dẫn hoặc tên phù hợp. Hãy thử từ khóa khác hoặc chọn khớp theo tên tiến trình.",
     "noTun": "TUN đang tắt. Chỉ các kết nối đi qua Clash mới được xử lý. Với ứng dụng khác, hãy bật TUN trong Trang chủ → Cài đặt mạng hoặc đặt ứng dụng dùng cổng proxy cục bộ.",
     "noCore": "Lõi đã dừng. Hãy khởi động lại lõi trong Cài đặt để tiếp tục định tuyến và thống kê theo thời gian thực.",

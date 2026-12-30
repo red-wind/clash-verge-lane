@@ -30,6 +30,7 @@
     "running": "Wird ausgeführt",
     "byName": "Prozessname",
     "unavailableProcesses": "Laufende Prozesse konnten nicht abgerufen werden. Aktualisieren Sie die Liste oder wählen Sie eine Datei.",
+    "bundleHint": "Starte die App und aktualisiere die Liste. Wähle die benötigten Programme aus, einschließlich der Hilfsprozesse mit Netzwerkzugriff.",
     "noMatches": "Kein passender Pfad oder Name. Ändern Sie die Suche oder wählen Sie den Abgleich nach Prozessnamen.",
     "noTun": "TUN ist deaktiviert. Nur Verbindungen über Clash werden erfasst. Aktivieren Sie für andere Apps TUN unter „Startseite → Netzwerkeinstellungen“ oder geben Sie in der App den lokalen Proxy-Port an.",
     "noCore": "Der Kern läuft nicht. Starten Sie ihn unter „Einstellungen“ neu, um das App-Routing und die Live-Statistik fortzusetzen.",

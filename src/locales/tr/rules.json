@@ -30,6 +30,7 @@
     "running": "Çalışıyor",
     "byName": "İşlem adı",
     "unavailableProcesses": "Çalışan işlemler okunamadı. Listeyi yenileyin veya bir dosya seçin.",
+    "bundleHint": "Uygulamayı başlatıp listeyi yenileyin. Ağa bağlanan yardımcı işlemler dâhil, gereken yürütülebilir dosyaları seçin.",
     "noMatches": "Eşleşen yol veya ad yok. Farklı bir arama yapın veya işlem adına göre eşleştirin.",
     "noTun": "TUN kapalı. Yalnızca Clash’e ulaşan bağlantılar kapsanır. Diğer uygulamalar için Ana Sayfa → Ağ Ayarları bölümünden TUN’u açın veya uygulamayı yerel vekil bağlantı noktasına yönlendirin.",
     "noCore": "Çekirdek çalışmıyor. Yönlendirmeyi ve anlık istatistikleri sürdürmek için Ayarlar bölümünden çekirdeği yeniden başlatın.",

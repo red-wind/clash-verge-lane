@@ -752,6 +752,7 @@ export interface TranslationResources {
     rules: {
       appRouting: {
         add: string
+        bundleHint: string
         byName: string
         choose: string
         conflict: string

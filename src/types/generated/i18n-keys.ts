@@ -512,6 +512,7 @@ export const translationKeys = [
   'rules.appRouting.running',
   'rules.appRouting.byName',
   'rules.appRouting.unavailableProcesses',
+  'rules.appRouting.bundleHint',
   'rules.appRouting.noMatches',
   'rules.appRouting.noTun',
   'rules.appRouting.noCore',
