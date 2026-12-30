@@ -1,0 +1,153 @@
+name: Lane desktop builds
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [lane/main, ci/multi-platform]
+    tags: ['lane-*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lane-build-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' }}
+
+env:
+  LANE_VERSION: '0.2.0'
+  NODE_OPTIONS: --max-old-space-size=4096
+  CARGO_INCREMENTAL: '0'
+  CARGO_PROFILE_RELEASE_DEBUG: '0'
+  CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16'
+  CARGO_PROFILE_RELEASE_LTO: 'false'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26.15.1'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node --test scripts/build/lane-*.test.mjs
+      - run: pnpm run test
+      - run: pnpm run i18n:check
+
+  build:
+    name: Build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+          - os: macos-15
+            target: aarch64-apple-darwin
+            arch: arm64
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+            arch: x86_64
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26.15.1'
+          cache: pnpm
+      - name: Stage Lane
+        shell: bash
+        run: node scripts/build/lane-stage.mjs lane-build "$TARGET" "$LANE_VERSION"
+      - name: Install Rust target
+        run: rustup target add ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: lane-build -> target
+          shared-key: lane-${{ matrix.target }}
+      - name: Prepare desktop dependencies
+        working-directory: lane-build
+        shell: bash
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run prebuild "$TARGET"
+          node scripts/build/lane-package.mjs prepare "$TARGET"
+      - name: Build Windows binaries
+        if: runner.os == 'Windows'
+        working-directory: lane-build
+        run: pnpm run build --target ${{ matrix.target }} --no-bundle
+      - name: Build Mac application and disk image
+        if: runner.os == 'macOS'
+        working-directory: lane-build
+        run: pnpm run build --target "$TARGET" --bundles app,dmg
+      - name: Verify Mac bundle
+        if: runner.os == 'macOS'
+        working-directory: lane-build
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          bundle="target/$TARGET/release/bundle"
+          app="$bundle/macos/Clash Verge Lane.app"
+          info="$app/Contents/Info.plist"
+          bin="$app/Contents/MacOS"
+          resources="$app/Contents/Resources/resources"
+          test "$(plutil -extract CFBundleIdentifier raw "$info")" = io.clashverge.lane
+          test "$(plutil -extract CFBundleShortVersionString raw "$info")" = "$LANE_VERSION"
+          for file in "$bin/$(plutil -extract CFBundleExecutable raw "$info")" "$bin/verge-mihomo" "$resources"/clash-verge-service{,-install,-uninstall}; do
+            test -x "$file"
+            lipo "$file" -verify_arch "$ARCH"
+          done
+          cmp LANE_REVISION "$resources/LANE_REVISION"
+          cmp LICENSE "$resources/LICENSE"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          hdiutil verify "$bundle"/dmg/*.dmg
+      - name: Package and checksum
+        working-directory: lane-build
+        run: node scripts/build/lane-package.mjs package ${{ matrix.target }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: lane-${{ matrix.target }}
+          path: lane-build/lane-dist/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  draft:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [check, build]
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: lane-*
+          merge-multiple: true
+          path: packages
+      - name: Prepare a draft for review
+        working-directory: packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$GITHUB_REF_NAME" = "lane-$LANE_VERSION"
+          files=()
+          for platform in windows-x64.zip macos-arm64.dmg macos-x64.dmg; do
+            file="Clash-Verge-Lane-$LANE_VERSION-$platform"
+            test -s "$file"
+            sha256sum --check "$file.sha256"
+            files+=("$file" "$file.sha256")
+          done
+          gh release create "$GITHUB_REF_NAME" "${files[@]}" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --draft --title "Clash Verge Lane $LANE_VERSION" \
+            --notes "Test builds. The macOS apps are ad hoc signed and have not been notarized. The Windows executable is unsigned."
