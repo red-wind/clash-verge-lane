@@ -97,7 +97,13 @@ jobs:
           ARCH: ${{ matrix.arch }}
         run: |
           bundle="target/$TARGET/release/bundle"
-          app="$bundle/macos/Clash Verge Lane.app"
+          images=("$bundle"/dmg/*.dmg)
+          test "${#images[@]}" -eq 1
+          hdiutil verify "${images[0]}"
+          mount="$(mktemp -d)"
+          hdiutil attach -readonly -nobrowse -mountpoint "$mount" "${images[0]}"
+          trap 'hdiutil detach "$mount"' EXIT
+          app="$mount/Clash Verge Lane.app"
           info="$app/Contents/Info.plist"
           bin="$app/Contents/MacOS"
           resources="$app/Contents/Resources/resources"
@@ -110,7 +116,11 @@ jobs:
           cmp LANE_REVISION "$resources/LANE_REVISION"
           cmp LICENSE "$resources/LICENSE"
           codesign --verify --deep --strict --verbose=2 "$app"
-          hdiutil verify "$bundle"/dmg/*.dmg
+          for file in ASN.mmdb Country.mmdb geoip.dat geosite.dat set_dns.sh unset_dns.sh README.txt; do
+            test -s "$resources/$file"
+            cmp "src-tauri/resources/$file" "$resources/$file"
+          done
+          "$bin/verge-mihomo" -v
       - name: Package and checksum
         working-directory: lane-build
         run: node scripts/build/lane-package.mjs package ${{ matrix.target }}
