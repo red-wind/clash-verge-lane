@@ -1,0 +1,29 @@
+# Clash Verge Lane
+
+[简体中文](../../.github/README.md) · [English](./README_en.md) · [繁體中文](./README_zhtw.md) · [日本語](./README_ja.md) · [한국어](./README_ko.md) · [Deutsch](./README_de.md) · [Español](./README_es.md) · **Português** · [Русский](./README_ru.md) · [Türkçe](./README_tr.md) · [Bahasa Indonesia](./README_id.md) · [Tiếng Việt](./README_vi.md) · [Татарча](./README_tt.md) · [العربية](./README_ar.md) · [فارسی](./README_fa.md)
+
+Clash Verge Lane é uma versão comunitária não oficial do [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) para Windows x64 com [Mihomo](https://github.com/MetaCubeX/mihomo).
+
+## Baixar e iniciar
+
+Em [GitHub Releases](https://github.com/red-wind/clash-verge-lane/releases), baixe o arquivo cujo nome termina em `windows-x64.zip` e descompacte-o. Feche os outros clientes de proxy antes de executar `clash-verge.exe`. Esta prévia não tem assinatura digital e exige atualização manual.
+
+O Lane salva as configurações separadamente em `%APPDATA%\io.clashverge.lane`. As portas, o serviço e o TUN são compartilhados com outros clientes.
+
+## Aplicativos e intranet
+
+Em **Início → Modo de proxy**, selecione **Regra**. Abra **Rotas por aplicativo**, marque **Usar proxy só nos aplicativos selecionados** e adicione os processos.
+
+Por padrão, os aplicativos selecionados seguem as regras da assinatura, inclusive as de acesso direto à intranet e de rejeição. Só é possível trocar o grupo em regras exclusivas de proxy. Grupos mistos e regras de processo permanecem inalterados. Os demais processos, inclusive os desconhecidos, usam conexão direta. Aplique as mudanças e reconecte os aplicativos. O TUN é opcional.
+
+## Acompanhar o consumo
+
+**Tráfego** mostra o consumo por aplicativo e saída real enquanto a janela principal estiver aberta. Conexões breves podem ficar de fora. O **Histórico local** é opcional.
+
+## Testar um site
+
+Em **Teste → Resposta do site**, clique em **Definir destino** no cartão de `x.com`. Em **Proxies**, veja `latência normal | resposta via nó`. Clique no valor à direita para testar. O teste manual consome dados, não mede a largura de banda nem garante acesso. Os resultados permanecem ao trocar de página.
+
+---
+
+[Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) · [#8582](https://github.com/clash-verge-rev/clash-verge-rev/issues/8582) · [#8108](https://github.com/clash-verge-rev/clash-verge-rev/issues/8108) · [#8175](https://github.com/clash-verge-rev/clash-verge-rev/issues/8175) · [#9021](https://github.com/clash-verge-rev/clash-verge-rev/issues/9021) · [GPL-3.0](../../LICENSE)
