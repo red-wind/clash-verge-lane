@@ -7,8 +7,8 @@
         "profiles": "Perfis",
         "connections": "Conexões",
         "rules": "Regras",
-        "appRouting": "App Routing",
-        "traffic": "Traffic",
+        "appRouting": "Rotas por aplicativo",
+        "traffic": "Tráfego",
         "logs": "Logs",
         "unlock": "Teste",
         "settings": "Ajustes"

@@ -4,7 +4,7 @@
     "enable": "Mostrar a latência do site ao lado da latência normal",
     "host": "Domínio público ou URL raiz HTTPS",
     "invalid": "Digite um domínio público sem credenciais, porta, caminho ou parâmetros.",
-    "hint": "O domínio é salvo localmente por perfil. Clique no valor à direita para testar um nó ou no globo para testar o grupo inteiro. Nós com erro ou tempo esgotado no teste normal são ignorados. Salvar não envia solicitações.",
+    "hint": "O domínio é salvo localmente por perfil. Clique no valor à direita para testar um nó ou no globo para testar o grupo inteiro. O teste em grupo ignora nós com erro ou tempo esgotado no teste normal. Salvar não envia solicitações.",
     "warning": "Solicitações HEAD manuais consomem alguns dados e atualizam a latência e a disponibilidade no Mihomo. Isso pode afetar a seleção automática de rotas. Uma resposta não garante acesso.",
     "single": "Testar {{host}}",
     "group": "Testar o grupo inteiro com {{host}}",
@@ -15,19 +15,19 @@
     "failed": "Falha"
   },
   "siteComparison": {
-    "title": "Compare site latency",
-    "host": "Public domain or HTTPS root URL",
-    "invalid": "Enter a public domain without credentials, port, path or query.",
-    "selection": "Select 2–{{max}} nodes",
-    "missing": "At least two available proxy nodes are required. Check your active profile.",
-    "warning": "Probes use a small amount of traffic and update the core’s delay and availability records, which may affect automatic routing. Even an error page counts as a response.",
-    "detail": "Each node gets {{samples}} HTTPS probes to the site root. Page load time and download speed are outside this test.",
-    "node": "Node",
-    "responses": "Responses",
-    "median": "Median latency",
-    "failures": "Failures",
-    "start": "Start comparison",
-    "stop": "Stop further probes"
+    "title": "Comparar latência do site",
+    "host": "Domínio público ou URL raiz HTTPS",
+    "invalid": "Digite um domínio público sem credenciais, porta, caminho ou parâmetros.",
+    "selection": "Selecione de 2 a {{max}} nós",
+    "missing": "São necessários pelo menos dois nós de proxy disponíveis. Verifique o perfil ativo.",
+    "warning": "Os testes consomem um pouco de dados e atualizam os registros de latência e disponibilidade do núcleo. Isso pode afetar a seleção automática de rotas. Até uma página de erro conta como resposta.",
+    "detail": "Cada nó envia {{samples}} solicitações HTTPS à raiz do site. O teste não mede o tempo de carregamento da página nem a velocidade de download.",
+    "node": "Nó",
+    "responses": "Respostas",
+    "median": "Mediana da latência",
+    "failures": "Falhas",
+    "start": "Iniciar comparação",
+    "stop": "Parar os próximos testes"
   },
   "page": {
     "modes": {

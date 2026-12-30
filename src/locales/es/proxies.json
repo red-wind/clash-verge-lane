@@ -4,7 +4,7 @@
     "enable": "Mostrar la latencia del sitio junto a la normal",
     "host": "Dominio público o URL raíz HTTPS",
     "invalid": "Introduce un dominio público sin credenciales, puerto, ruta ni parámetros.",
-    "hint": "El dominio se guarda localmente por perfil. Pulsa la cifra derecha para probar un nodo o el globo para probar todo el grupo. Se omiten los nodos con error o tiempo agotado en la prueba normal. Guardar no envía solicitudes.",
+    "hint": "El dominio se guarda localmente para cada perfil. Pulsa el valor de la derecha para probar un nodo o el globo terráqueo para probar todo el grupo. La prueba de grupo omite los nodos con errores o con el tiempo de espera agotado en la prueba normal. Al guardar no se envían solicitudes.",
     "warning": "Las solicitudes HEAD manuales consumen algunos datos y actualizan la latencia y disponibilidad en Mihomo. Pueden afectar a la selección automática de rutas. Una respuesta no garantiza el acceso.",
     "single": "Probar {{host}}",
     "group": "Probar todo el grupo con {{host}}",
@@ -15,19 +15,19 @@
     "failed": "Fallo"
   },
   "siteComparison": {
-    "title": "Compare site latency",
-    "host": "Public domain or HTTPS root URL",
-    "invalid": "Enter a public domain without credentials, port, path or query.",
-    "selection": "Select 2–{{max}} nodes",
-    "missing": "At least two available proxy nodes are required. Check your active profile.",
-    "warning": "Probes use a small amount of traffic and update the core’s delay and availability records, which may affect automatic routing. Even an error page counts as a response.",
-    "detail": "Each node gets {{samples}} HTTPS probes to the site root. Page load time and download speed are outside this test.",
-    "node": "Node",
-    "responses": "Responses",
-    "median": "Median latency",
-    "failures": "Failures",
-    "start": "Start comparison",
-    "stop": "Stop further probes"
+    "title": "Comparar latencia del sitio",
+    "host": "Dominio público o URL raíz HTTPS",
+    "invalid": "Introduce un dominio público sin credenciales, puerto, ruta ni parámetros.",
+    "selection": "Selecciona de 2 a {{max}} nodos",
+    "missing": "Se necesitan al menos dos nodos de proxy disponibles. Comprueba el perfil activo.",
+    "warning": "Las pruebas consumen algunos datos y actualizan los registros de latencia y disponibilidad del núcleo. Esto puede afectar a la selección automática de rutas. Incluso una página de error cuenta como respuesta.",
+    "detail": "Se envían {{samples}} solicitudes HTTPS a la raíz del sitio por cada nodo. No se miden el tiempo de carga de la página ni la velocidad de descarga.",
+    "node": "Nodo",
+    "responses": "Respuestas",
+    "median": "Mediana de latencia",
+    "failures": "Fallos",
+    "start": "Iniciar comparación",
+    "stop": "Detener las siguientes pruebas"
   },
   "page": {
     "modes": {

@@ -7,8 +7,8 @@
         "profiles": "Профильләр",
         "connections": "Тоташулар",
         "rules": "Кагыйдәләр",
-        "appRouting": "App Routing",
-        "traffic": "Traffic",
+        "appRouting": "Кушымталарны юнәлтү",
+        "traffic": "Трафик",
         "logs": "Логлар",
         "unlock": "Test",
         "settings": "Көйләүләр"
