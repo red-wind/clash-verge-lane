@@ -24,7 +24,7 @@ import { BaseSearchBox, type SearchState } from '../base'
 
 import { SiteGroupButton } from './site-controls'
 import { useSiteTests } from './site-test-context'
-import type { HeadState } from './use-head-state'
+import { type HeadState, nextSortType } from './use-head-state'
 
 interface Props {
   side?: 'left' | 'right'
@@ -70,7 +70,7 @@ export const ProxyGroupTools = memo(function ProxyGroupTools(props: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    delayManager.setUrl(groupName, testUrl?.trim() || url || defaultLatencyUrl)
+    delayManager.setUrl(groupName, testUrl.trim() || url || defaultLatencyUrl)
   }, [groupName, testUrl, defaultLatencyUrl, url])
 
   const { run: applyFilter, flush: flushFilter } = useDebounceFn(
@@ -169,10 +169,10 @@ export const ProxyGroupTools = memo(function ProxyGroupTools(props: Props) {
           if (!headState.open)
             // eslint-disable-next-line @eslint-react/dom-no-flush-sync
             flushSync(() => onHeadState(groupName, { open: true }))
-          if (testUrl?.trim() && textState !== 'filter') {
+          if (testUrl.trim() && textState !== 'filter') {
             onHeadState(groupName, { textState: 'url' })
           }
-          if (testUrl?.trim() && !isValidUrl(testUrl)) {
+          if (testUrl.trim() && !isValidUrl(testUrl)) {
             showNotice.warning('proxies.feedback.warnings.invalidTestUrl')
             return
           }
@@ -209,8 +209,7 @@ export const ProxyGroupTools = memo(function ProxyGroupTools(props: Props) {
             // eslint-disable-next-line @eslint-react/dom-no-flush-sync
             flushSync(() => onHeadState(groupName, { open: true }))
           onHeadState(groupName, {
-            sortType: ((sortType + 1) %
-              (site?.target ? 4 : 3)) as HeadState['sortType'],
+            sortType: nextSortType(sortType, Boolean(site?.target)),
           })
         }}
       >

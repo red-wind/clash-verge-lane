@@ -111,9 +111,9 @@ const record = (
   exit: Exit,
   upload: number,
   download: number,
-  changed: boolean,
+  route: string[] | null,
 ) => {
-  const { metadata, chains, rule, rulePayload } = connection
+  const { metadata, rule, rulePayload } = connection
   const inner = metadata.type.toLowerCase() === 'inner'
   const category = inner ? 'inner' : exit
   const app = inner
@@ -130,7 +130,7 @@ const record = (
   row.download += download
   if (row.routes.size < 12) {
     const match = rulePayload ? rule + '(' + rulePayload + ')' : rule
-    const chain = changed ? '?' : [...(chains ?? [])].reverse().join(' → ')
+    const chain = route && [...route].reverse().join(' → ')
     row.routes.add(
       [metadata.type, match, chain || '?'].filter(Boolean).join(' → '),
     )
@@ -191,7 +191,7 @@ export class TrafficWindow {
     let proxyBytes = 0
     for (const connection of frame.connections ?? []) {
       const { id, start, upload, download } = connection
-      const chains = connection.chains ?? []
+      const chains = Array.isArray(connection.chains) ? connection.chains : []
       if (samples.has(id)) continue
       const previous = this.previous.get(id)
       const old = reset ? undefined : previous
@@ -231,7 +231,7 @@ export class TrafficWindow {
         changed || exit === 'reject' ? 'unknown' : exit,
         up,
         down,
-        changed,
+        changed ? null : chains,
       )
       if (usage.category !== 'inner') {
         this.rates.record(

@@ -5,6 +5,7 @@ import delayManager from '@/services/delay'
 import {
   createMemberResolver,
   findCurrentGroupMember,
+  getRecord,
   isChainNodeName,
   providerNameOf,
   type ProxyGroupView,
@@ -228,8 +229,9 @@ export function regularView(view: ProxyViewV1, profile: string) {
   if (!held) return view
   let records = view.records
   for (const [id, recent] of held) {
-    const node = records[id]
-    const latest = node?.history.at(-1)
+    const node = getRecord(view, id)
+    if (!node) continue
+    const latest = node.history.at(-1)
     if (!latest) continue
     const timestamp = Date.parse(latest.time)
     const entry = recent.find(
@@ -293,9 +295,10 @@ export async function probeNodes(
 ) {
   const target = normalizeSite(host)
   if (!target) return
+  const aborted = () => signal.aborted
   let next = 0
   async function worker() {
-    while (!signal.aborted && next < nodes.length) {
+    while (!aborted() && next < nodes.length) {
       const node = nodes[next++]
       report(node.recordId, -2)
       const delay = await probe(
@@ -303,7 +306,7 @@ export async function probeNodes(
         'https://' + target + '/',
         signal,
       )
-      if (!signal.aborted) report(node.recordId, delay ?? SITE_FAILED)
+      if (!aborted()) report(node.recordId, delay ?? SITE_FAILED)
     }
   }
   await Promise.all([worker(), worker()])

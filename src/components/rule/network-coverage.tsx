@@ -18,8 +18,8 @@ export function NetworkCoverage({ traffic = false }: { traffic?: boolean }) {
     )
   }
   const lookupOff =
-    traffic && clashConfig.findProcessMode?.toLowerCase() === 'off'
-  const noTun = clashConfig.tun?.enable === false
+    traffic && clashConfig.findProcessMode.toLowerCase() === 'off'
+  const noTun = clashConfig.tun.enable === false
   if (!noTun && !lookupOff) return null
   return (
     <Alert severity={lookupOff ? 'warning' : 'info'}>

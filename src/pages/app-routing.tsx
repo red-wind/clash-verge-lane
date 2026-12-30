@@ -48,6 +48,8 @@ import {
 } from '@/services/cmds'
 import { mutate } from '@/services/mutate'
 import { showNotice } from '@/services/notice-service'
+import { isRecord, stringEntries, stringValue } from '@/utils/values'
+import { nonemptyPolicyNames } from '@/utils/yaml'
 
 async function loadRouting(uid: string, rules: string) {
   const [source, runtime, live] = await Promise.all([
@@ -66,19 +68,14 @@ async function loadRouting(uid: string, rules: string) {
     return
   }
   const groups = availableGroups(
-    runtime['proxy-groups']?.map((group) => group.name) ?? [],
+    nonemptyPolicyNames(runtime['proxy-groups']),
     live.groups.map((group) => group.name),
   )
   const conflicts =
-    'rules' in runtime && Array.isArray(runtime.rules)
-      ? runtime.rules.filter(
-          (rule): rule is string =>
-            typeof rule === 'string' && rule.includes('PROCESS-'),
-        )
-      : []
+    stringEntries(runtime.rules)?.filter((rule) => rule.includes('PROCESS-')) ??
+    []
   const lookupOff =
-    'find-process-mode' in runtime &&
-    String(runtime['find-process-mode']).toLowerCase() === 'off'
+    stringValue(runtime['find-process-mode'])?.toLowerCase() === 'off'
   return {
     source,
     groups,
@@ -124,11 +121,9 @@ function RoutingEditor({
   )
 
   const acceptProcess = useEffectEvent((policy: AppRouting) => {
-    const request = location.state as {
-      routingProcess?: unknown
-      routingProfile?: unknown
-    } | null
-    if (typeof request?.routingProcess !== 'string') return policy
+    const request: unknown = location.state
+    if (!isRecord(request) || typeof request.routingProcess !== 'string')
+      return policy
     void navigate(location.pathname, { replace: true, state: null })
     const process = processTarget(request.routingProcess)
     if (request.routingProfile !== uid || process?.type !== 'PROCESS-NAME') {
@@ -223,7 +218,7 @@ function RoutingEditor({
   const { groups, conflicts } = snapshot
   const active = mode !== 'off'
   const lookupOff =
-    snapshot.lookupOff || clashConfig?.findProcessMode?.toLowerCase() === 'off'
+    snapshot.lookupOff || clashConfig?.findProcessMode.toLowerCase() === 'off'
   const incompatible = lookupOff || verge?.tailscale?.enabled
   const conflict = active && incompatible
   const unavailable = unavailableRoutes(snapshot.policy, groups)

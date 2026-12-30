@@ -4,11 +4,14 @@ import { expect, it, vi } from 'vitest'
 
 import { TestCard } from './test-card'
 
-const state = vi.hoisted(() => ({
-  verge: { test_list: null } as IVergeConfig,
-  patchVerge: vi.fn().mockResolvedValue(undefined),
-  viewer: vi.fn((_props: { testList: IVergeTestItem[] }) => null),
-}))
+const state = vi.hoisted(() => {
+  const verge: IVergeConfig = { test_list: null }
+  return {
+    verge,
+    patchVerge: vi.fn().mockResolvedValue(undefined),
+    viewer: vi.fn((_props: { testList: IVergeTestItem[] }) => null),
+  }
+})
 
 vi.mock('react', async (original) => ({
   ...(await original<typeof import('react')>()),

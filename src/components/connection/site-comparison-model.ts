@@ -67,11 +67,12 @@ export async function runComparison(
   const url = getSiteURL(input)
   if (!url || nodes.length < 2 || nodes.length > MAX_NODES) return
   const results = nodes.map((): Sample[] => [])
+  const aborted = () => signal.aborted
   for (let round = 0; round < SAMPLE_COUNT; round++) {
     for (const [index, node] of nodes.entries()) {
-      if (signal.aborted) return
+      if (aborted()) return
       const delay = await probe(node, url, signal)
-      if (signal.aborted) return
+      if (aborted()) return
       results[index] = [...results[index], delay || null]
       report([...results])
     }

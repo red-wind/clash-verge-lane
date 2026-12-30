@@ -24,7 +24,7 @@ import { isValidUrl } from '@/utils/network'
 
 import { SiteGroupButton } from './site-controls'
 import { useSiteTests } from './site-test-context'
-import type { HeadState } from './use-head-state'
+import { type HeadState, nextSortType } from './use-head-state'
 
 interface Props {
   sx?: SxProps
@@ -74,7 +74,7 @@ export const ProxyHead = ({
     'http://cp.cloudflare.com/generate_204'
 
   useEffect(() => {
-    delayManager.setUrl(groupName, testUrl?.trim() || url || defaultLatencyUrl)
+    delayManager.setUrl(groupName, testUrl.trim() || url || defaultLatencyUrl)
   }, [groupName, testUrl, defaultLatencyUrl, url])
 
   return (
@@ -99,11 +99,11 @@ export const ProxyHead = ({
         title={t('proxies.page.tooltips.delayCheck')}
         onClick={() => {
           debugLog(`[ProxyHead] 点击延迟测试按钮，组: ${groupName}`)
-          if (testUrl?.trim() && textState !== 'filter') {
+          if (testUrl.trim() && textState !== 'filter') {
             debugLog(`[ProxyHead] 使用自定义测试URL: ${testUrl}`)
             onHeadState(groupName, { textState: 'url' })
           }
-          if (testUrl?.trim() && !isValidUrl(testUrl)) {
+          if (testUrl.trim() && !isValidUrl(testUrl)) {
             showNotice.warning('proxies.feedback.warnings.invalidTestUrl')
             return
           }
@@ -130,8 +130,7 @@ export const ProxyHead = ({
         }
         onClick={() =>
           onHeadState(groupName, {
-            sortType: ((sortType + 1) %
-              (site?.target ? 4 : 3)) as HeadState['sortType'],
+            sortType: nextSortType(sortType, Boolean(site?.target)),
           })
         }
       >

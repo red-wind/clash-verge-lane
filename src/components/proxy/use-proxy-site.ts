@@ -6,8 +6,9 @@ import { normalizeSite } from './site-probe'
 const defaults = { enabled: false, host: 'x.com' }
 
 function parseSite(raw: string) {
-  const stored = JSON.parse(raw)
-  const host = typeof stored?.host === 'string' && normalizeSite(stored.host)
+  const stored: { host?: unknown; enabled?: unknown } | null = JSON.parse(raw)
+  if (typeof stored?.host !== 'string') return defaults
+  const host = normalizeSite(stored.host)
   return host ? { enabled: stored.enabled === true, host } : defaults
 }
 

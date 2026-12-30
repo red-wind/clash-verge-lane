@@ -52,7 +52,10 @@ export class SiteRates {
   }
 
   record(site: Site, start: number, upload: number, download: number) {
-    const domain = site.host?.trim().toLowerCase().replace(/\.$/u, '')
+    const domain =
+      typeof site.host === 'string'
+        ? site.host.trim().toLowerCase().replace(/\.$/u, '')
+        : ''
     const host = domain && isFQDN(domain) ? domain : ''
     const key = JSON.stringify([site.app, host, site.exit, site.node])
     const row = this.series.get(key) ?? { ...site, host, points: [] }

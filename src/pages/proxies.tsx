@@ -15,7 +15,11 @@ import { ProxyGroups } from '@/components/proxy/proxy-groups'
 import { ProxySiteSettings } from '@/components/proxy/proxy-site-settings'
 import { CLASH_MODES } from '@/hooks/clash-mode'
 import { useClashModeController } from '@/hooks/use-clash-mode-controller'
-import { useLocalStorage } from '@/hooks/use-local-storage'
+import {
+  useLocalStorage,
+  readStorageItem,
+  writeStorageItem,
+} from '@/hooks/use-local-storage'
 import { useProfiles } from '@/hooks/use-profiles'
 
 const readGroup = (value: string): string =>
@@ -26,7 +30,7 @@ const ProxyPage = () => {
 
   const [isChainMode, setIsChainMode] = useState(() => {
     try {
-      const saved = localStorage.getItem('proxy-chain-mode-enabled')
+      const saved = readStorageItem('proxy-chain-mode-enabled')
       return saved === 'true'
     } catch {
       return false
@@ -54,7 +58,7 @@ const ProxyPage = () => {
   const applyChainMode = (enabled: boolean) => {
     if (!enabled) setTarget(undefined)
     setIsChainMode(enabled)
-    localStorage.setItem('proxy-chain-mode-enabled', enabled.toString())
+    writeStorageItem('proxy-chain-mode-enabled', enabled.toString())
   }
 
   const openGroup = (group: string) => {

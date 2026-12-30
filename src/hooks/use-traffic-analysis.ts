@@ -72,8 +72,8 @@ const setRecording = (value: boolean) => {
   notify()
 }
 const useRecording = () => useSyncExternalStore(subscribe, getRecording)
-const useRetention = () => useLocalStorage('traffic-retention-days', 0)
-const useThreshold = () => useLocalStorage('traffic-warning-mib', 0)
+const useRetention = () => useLocalStorage<number>('traffic-retention-days', 0)
+const useThreshold = () => useLocalStorage<number>('traffic-warning-mib', 0)
 
 export const useTrafficRecorder = () => {
   const recording = useRecording()

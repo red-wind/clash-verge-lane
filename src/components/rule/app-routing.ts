@@ -1,6 +1,8 @@
 import { load } from 'js-yaml'
 import { isEqual } from 'lodash-es'
 
+import { isRecord, isStringList } from '@/utils/values'
+
 export interface AppRoute {
   type: 'PROCESS-NAME' | 'PROCESS-PATH'
   value: string
@@ -75,35 +77,37 @@ export function canApplyRouting(policy: AppRouting, groups: string[]) {
 }
 
 function extension(source: string) {
-  const data = load(source)
-  if (!data || typeof data !== 'object' || Array.isArray(data)) {
-    throw new Error('Expected a rule extension.')
-  }
-  const mapping = data as Record<string, unknown>
+  const mapping: unknown = load(source)
+  if (!isRecord(mapping)) throw new Error('Expected a rule extension.')
   for (const key of ['prepend', 'append', 'delete']) {
     if (!(key in mapping)) mapping[key] = []
-    const list = mapping[key]
-    if (!Array.isArray(list) || list.some((item) => typeof item !== 'string')) {
+    if (!isStringList(mapping[key])) {
       throw new Error('Invalid rule extension list.')
     }
   }
   return mapping
 }
 
-export function readRouting(source: string, profile: string): AppRouting {
-  const data = extension(source)['app-routing'] as AppRouting | undefined
-  if (data === undefined) return { profile, mode: 'off', apps: [] }
-  if (
-    data?.profile !== profile ||
-    (data.mode !== 'only' && data.mode !== 'direct' && data.mode !== 'off') ||
-    !Array.isArray(data.apps) ||
-    data.apps.some(
-      (app) =>
-        typeof app?.value !== 'string' ||
-        !['PROCESS-PATH', 'PROCESS-NAME'].includes(app.type) ||
-        (app.group !== null && typeof app.group !== 'string'),
+function isRouting(data: unknown): data is AppRouting {
+  return (
+    isRecord(data) &&
+    typeof data.profile === 'string' &&
+    (data.mode === 'only' || data.mode === 'direct' || data.mode === 'off') &&
+    Array.isArray(data.apps) &&
+    data.apps.every(
+      (app: unknown) =>
+        isRecord(app) &&
+        typeof app.value === 'string' &&
+        (app.type === 'PROCESS-PATH' || app.type === 'PROCESS-NAME') &&
+        (app.group === null || typeof app.group === 'string'),
     )
-  ) {
+  )
+}
+
+export function readRouting(source: string, profile: string): AppRouting {
+  const data = extension(source)['app-routing']
+  if (data === undefined) return { profile, mode: 'off', apps: [] }
+  if (!isRouting(data) || data.profile !== profile) {
     throw new Error('Invalid or mismatched app routing policy.')
   }
   return data

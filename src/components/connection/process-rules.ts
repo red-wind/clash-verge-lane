@@ -45,29 +45,35 @@ export function planProcessRules(
   const changes: { condition: string; previous?: string }[] = []
   const seen = new Set<string>()
   let ambiguous = false
-  for (const key of ['prepend', 'append']) {
-    const rules = config[key] as string[] | undefined
+  for (const key of ['prepend', 'append'] as const) {
+    const rules = config[key]
     if (!rules) continue
-    config[key] = rules.map((rule) => {
+    const next: string[] = []
+    for (const rule of rules) {
       const [type, value, previous, ...rest] = rule
         .split(',')
         .map((part) => part.trim())
       const condition = type + ',' + value
       if (seen.has(condition)) ambiguous = true
-      if (!pending.delete(condition)) return rule
-      seen.add(condition)
-      if (!previous || rest.length) ambiguous = true
-      if (previous === policy) return rule
-      changes.push({ condition, previous })
-      return condition + ',' + policy
-    })
+      if (pending.delete(condition)) {
+        seen.add(condition)
+        if (!previous || rest.length) ambiguous = true
+        if (previous !== policy) {
+          changes.push({ condition, previous })
+          next.push(condition + ',' + policy)
+          continue
+        }
+      }
+      next.push(rule)
+    }
+    config[key] = next
   }
   if (pending.size) {
     const added = [...pending].map((condition) => {
       changes.push({ condition })
       return condition + ',' + policy
     })
-    config.prepend = [...added, ...((config.prepend ?? []) as string[])]
+    config.prepend = [...added, ...(config.prepend ?? [])]
   }
   const header = source.match(/^(?:[ \t]*(?:#[^\r\n]*)?\r?\n)*/u)?.[0] ?? ''
   return {

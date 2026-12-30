@@ -1,5 +1,7 @@
 import { dump, load } from 'js-yaml'
-import { describe, expect, it } from 'vitest'
+import { assert, describe, expect, it } from 'vitest'
+
+import { isRecord } from '@/utils/values'
 
 import {
   type AppRouting,
@@ -49,7 +51,8 @@ describe('app routing', () => {
     expect(writeRouting(saved, { ...policy, mode: 'off', apps: [] })).toBe(
       source,
     )
-    const extension = load(saved) as Record<string, unknown>
+    const extension: unknown = load(saved)
+    assert(isRecord(extension))
     const prepend = [
       'PROCESS-NAME,git.exe,DIRECT',
       'PROCESS-NAME,zoom.exe,DIRECT',
@@ -116,5 +119,8 @@ describe('app routing', () => {
     const partial = "prepend: ['MATCH,Default']\n"
     expect(readRouting(writeRouting(partial, policy), 'A')).toEqual(policy)
     expect(() => readRouting('prepend: invalid', 'A')).toThrow()
+    expect(() =>
+      readRouting('app-routing: {profile: A, mode: only, apps: [null]}', 'A'),
+    ).toThrow('Invalid or mismatched app routing policy.')
   })
 })

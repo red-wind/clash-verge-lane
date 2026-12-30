@@ -40,13 +40,14 @@ export async function runSiteChecks(
   report: (host: string, result: SiteResult) => void,
 ) {
   const queue = hosts.values()
+  const aborted = () => signal.aborted
   const worker = async () => {
-    while (!signal.aborted) {
+    while (!aborted()) {
       const { value: host, done } = queue.next()
       if (done) return
       report(host, 'testing')
       const response = await request(host).catch(() => 'failed' as const)
-      if (!signal.aborted) report(host, response)
+      if (!aborted()) report(host, response)
     }
   }
   await Promise.all(Array.from({ length: Math.min(3, hosts.length) }, worker))
