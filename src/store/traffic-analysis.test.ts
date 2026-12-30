@@ -263,6 +263,32 @@ it('does not guess across route changes, resets or reused IDs, and expires old m
   expect(summarizeTraffic(traffic.minutes.values(), 0).first).toBeUndefined()
 })
 
+it('keeps session totals when minute details expire and clears both together', () => {
+  const traffic = new TrafficWindow()
+  const sample = (bytes: number, time: number) =>
+    traffic.observe(frame(connection('id', bytes)), exits, time)
+  sample(10, 0)
+  sample(110, 1000)
+  sample(150, 60 * MINUTE)
+  sample(175, 60 * MINUTE + 1000)
+  expect(summarizeTraffic(traffic.minutes.values(), 0).proxyBytes).toBe(25)
+  expect(summarizeTraffic(traffic.sessionMinutes(), 0)).toMatchObject({
+    first: 0,
+    proxyBytes: 125,
+    gaps: 1,
+    rows: [{ app: 'example.exe', download: 125 }],
+  })
+  traffic.disconnect()
+  sample(300, 125 * MINUTE)
+  sample(315, 125 * MINUTE + 1000)
+  expect(summarizeTraffic(traffic.sessionMinutes(), 0).proxyBytes).toBe(140)
+  traffic.clear()
+  expect(summarizeTraffic(traffic.sessionMinutes(), 0).first).toBeUndefined()
+  sample(400, 126 * MINUTE)
+  sample(406, 126 * MINUTE + 1000)
+  expect(summarizeTraffic(traffic.sessionMinutes(), 0).proxyBytes).toBe(6)
+})
+
 it('keeps routes in memory and restores only application totals from history', () => {
   const traffic = new TrafficWindow()
   traffic.observe(frame(), exits, 0)

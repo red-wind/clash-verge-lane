@@ -32,7 +32,10 @@ import {
 import { processTarget } from '@/components/rule/app-routing'
 import { NetworkCoverage } from '@/components/rule/network-coverage'
 import { useProfiles } from '@/hooks/use-profiles'
-import { useTrafficAnalysis } from '@/hooks/use-traffic-analysis'
+import {
+  type TrafficDuration,
+  useTrafficAnalysis,
+} from '@/hooks/use-traffic-analysis'
 import { categories, type Category } from '@/store/traffic-analysis'
 import parseTraffic from '@/utils/parse-traffic'
 
@@ -52,7 +55,7 @@ const TrafficPage = () => {
   const { current, error } = useProfiles()
   const profile = !error && current?.option?.rules ? current.uid : undefined
   const [showRates, setShowRates] = useState(false)
-  const [duration, setDuration] = useState(60)
+  const [duration, setDuration] = useState<TrafficDuration>('session')
   const [category, setCategory] = useState<Category>('proxy')
   const [order, setOrder] = useState<TrafficOrder>({
     column: 'total',
@@ -65,6 +68,7 @@ const TrafficPage = () => {
     recording,
     setRecording,
     interrupted,
+    canClear,
     clearTraffic,
     days,
     changeRetention,
@@ -110,7 +114,7 @@ const TrafficPage = () => {
     }
     const total = Object.values(stats.totals).reduce((a, b) => a + b, 0)
     const time = (value: number) =>
-      duration && duration <= 60
+      duration !== 'session' && duration && duration <= 60
         ? new Date(value).toLocaleTimeString()
         : new Date(value).toLocaleString()
 
@@ -138,11 +142,16 @@ const TrafficPage = () => {
           <Select
             size="small"
             value={duration}
-            onChange={(event) => setDuration(Number(event.target.value))}
+            onChange={({ target: { value } }) =>
+              setDuration(value === 'session' ? value : Number(value))
+            }
             inputProps={{
               'aria-label': t('connections.components.fields.time'),
             }}
           >
+            <MenuItem value="session">
+              {t('connections.traffic.session')}
+            </MenuItem>
             <MenuItem value={5}>{t('connections.traffic.five')}</MenuItem>
             <MenuItem value={15}>{t('connections.traffic.quarter')}</MenuItem>
             <MenuItem value={60}>{t('connections.traffic.hour')}</MenuItem>
@@ -399,7 +408,12 @@ const TrafficPage = () => {
             sx={{ flex: '1 1 180px' }}
             onChange={(event) => {
               const next = Number(event.target.value)
-              if (!next || duration > next * 1440) setDuration(60)
+              if (
+                duration !== 'session' &&
+                ((!next && duration === 0) ||
+                  (duration > 60 && duration > next * 1440))
+              )
+                setDuration('session')
               changeRetention(next)
             }}
           >
@@ -440,7 +454,7 @@ const TrafficPage = () => {
         <Stack direction="row" spacing={1}>
           <Button
             size="small"
-            disabled={!sampled && !days && !historyError}
+            disabled={!canClear}
             onClick={() => setConfirmClear(true)}
           >
             {t('shared.actions.clear')}

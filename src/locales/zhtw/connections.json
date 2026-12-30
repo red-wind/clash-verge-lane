@@ -1,5 +1,6 @@
 {
   "traffic": {
+    "session": "本次執行累計",
     "today": "Today",
     "week": "Last 7 days",
     "month": "Last 30 days",
@@ -13,7 +14,7 @@
     "privacy": "History stores usage per app name and exit category locally from the next full minute. Paths, addresses and rules are excluded. Turning history off deletes saved records.",
     "start": "Start recording",
     "pause": "Pause recording",
-    "coverage": "Only connection snapshots received while the window is running are counted. Lightweight mode, sleep and short connections may leave gaps. Usage may differ from provider billing.",
+    "coverage": "主視窗啟動後自動統計，重新啟動或進入輕量模式會重設本次累計與暫停狀態。休眠、短連線可能導致遺漏，用量與訂閱計費可能不同。",
     "hour": "Last hour",
     "quarter": "Last 15 minutes",
     "five": "Last 5 minutes",
