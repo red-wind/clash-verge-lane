@@ -3,9 +3,6 @@
   "entry": [
     "src/polyfills/*.js!",
     "scripts/build/lane-package.mjs",
-    "scripts/build/lane-package.test.mjs",
-    "scripts/build/lane-stage.mjs",
-    "scripts/build/lane-stage.test.mjs",
     "scripts/ci/renovate-assist.mjs",
     "scripts/contract/generate.mjs",
     "scripts/perf/entry.tsx",
