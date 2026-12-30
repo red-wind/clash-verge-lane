@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 
-import { resolveMenuOrder } from './use-nav-menu-order'
+import { resolveMenuOrder } from './menu-order'
 
 it('places new sidebar entries after their default neighbor without reordering saved items', () => {
   const paths = ['/', '/rules', '/a', '/b', '/logs', '/settings']

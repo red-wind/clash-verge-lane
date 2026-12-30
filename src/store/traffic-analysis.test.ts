@@ -1,9 +1,8 @@
 import type { ConnectionFrame } from 'tauri-plugin-mihomo-api'
 import { expect, it } from 'vitest'
 
-import { archiveMinute } from '@/services/traffic-history'
-
 import {
+  archiveMinute,
   indexExits,
   MINUTE,
   ProxyTrafficAlert,

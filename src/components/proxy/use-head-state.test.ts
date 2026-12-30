@@ -1,8 +1,6 @@
-import { expect, test, vi } from 'vitest'
+import { expect, test } from 'vitest'
 
-import { DEFAULT_STATE, nextSortType, parseHeadState } from './use-head-state'
-
-vi.mock('@/hooks/use-profiles', () => ({}))
+import { DEFAULT_STATE, nextSortType, parseHeadState } from './head-state'
 
 test('site sorting follows name sorting only with a target', () => {
   expect(nextSortType(0, true)).toBe(1)

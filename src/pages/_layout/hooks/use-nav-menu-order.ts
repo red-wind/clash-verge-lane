@@ -3,6 +3,8 @@ import type { DragEndEvent } from '@dnd-kit/react'
 import { isSortable } from '@dnd-kit/react/sortable'
 import { useCallback, useMemo, useReducer, useState } from 'react'
 
+import { resolveMenuOrder } from './menu-order'
+
 type MenuOrderAction = { type: 'sync'; payload: string[] }
 
 const areOrdersEqual = (a: string[], b: string[]) =>
@@ -20,34 +22,6 @@ const createNavLookup = <T extends { path: string }>(items: readonly T[]) => {
   const map = new Map(items.map((item) => [item.path, item] as const))
   const defaultOrder = items.map((item) => item.path)
   return { map, defaultOrder }
-}
-
-export const resolveMenuOrder = <T extends { path: string }>(
-  order: string[] | null | undefined,
-  defaultOrder: string[],
-  map: Map<string, T>,
-) => {
-  const seen = new Set<string>()
-  const resolved: string[] = []
-
-  if (Array.isArray(order)) {
-    for (const path of order) {
-      if (map.has(path) && !seen.has(path)) {
-        resolved.push(path)
-        seen.add(path)
-      }
-    }
-  }
-
-  for (const [index, path] of defaultOrder.entries()) {
-    if (!seen.has(path)) {
-      const after = index ? resolved.indexOf(defaultOrder[index - 1]) + 1 : 0
-      resolved.splice(after, 0, path)
-      seen.add(path)
-    }
-  }
-
-  return resolved
 }
 
 interface UseNavMenuOrderOptions<T extends { path: string }> {

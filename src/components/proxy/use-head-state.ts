@@ -4,28 +4,9 @@ import { useLocalStorage } from '@/hooks/use-local-storage'
 import { useProfiles } from '@/hooks/use-profiles'
 import { isRecord } from '@/utils/values'
 
-import { ProxySortType } from './use-filter-sort'
+import { DEFAULT_STATE, type HeadState, parseHeadState } from './head-state'
 
-export interface HeadState {
-  open?: boolean
-  showType: boolean
-  sortType: ProxySortType | 3
-  filterText: string
-  filterMatchCase?: boolean
-  filterMatchWholeWord?: boolean
-  filterUseRegularExpression?: boolean
-  textState: 'url' | 'filter' | null
-  testUrl: string
-}
-
-export function nextSortType(
-  current: HeadState['sortType'],
-  hasTarget: boolean,
-): HeadState['sortType'] {
-  if (current === 0) return 1
-  if (current === 1) return 2
-  return current === 2 && hasTarget ? 3 : 0
-}
+export { DEFAULT_STATE, type HeadState, nextSortType } from './head-state'
 
 type ProfileHeadState = Partial<Record<string, HeadState>>
 type HeadStateStorage = Record<string, unknown>
@@ -34,68 +15,11 @@ const HEAD_STATE_KEY = 'proxy-head-state'
 const EMPTY_STORAGE: HeadStateStorage = {}
 const EMPTY_PROFILE: Record<string, unknown> = {}
 
-export const DEFAULT_STATE: HeadState = {
-  open: false,
-  showType: true,
-  sortType: 0,
-  filterText: '',
-  filterMatchCase: false,
-  filterMatchWholeWord: false,
-  filterUseRegularExpression: false,
-  textState: null,
-  testUrl: '',
-}
-
 const parseStorage = (raw: string): HeadStateStorage => {
   const value: unknown = JSON.parse(raw)
   return isRecord(value) ? value : EMPTY_STORAGE
 }
 
-function isCompleteHeadState(
-  value: Record<string, unknown>,
-): value is Record<string, unknown> & HeadState {
-  return (
-    typeof value.showType === 'boolean' &&
-    typeof value.testUrl === 'string' &&
-    typeof value.filterText === 'string' &&
-    (value.sortType === 0 ||
-      value.sortType === 1 ||
-      value.sortType === 2 ||
-      value.sortType === 3) &&
-    (value.textState === null ||
-      value.textState === 'url' ||
-      value.textState === 'filter') &&
-    [
-      'open',
-      'filterMatchCase',
-      'filterMatchWholeWord',
-      'filterUseRegularExpression',
-    ].every(
-      (key) => value[key] === undefined || typeof value[key] === 'boolean',
-    )
-  )
-}
-export function parseHeadState(value: unknown): HeadState | undefined {
-  if (!isRecord(value)) return undefined
-  const sortType = value.sortType
-  const textState = value.textState
-  if (isCompleteHeadState(value)) return value
-  return {
-    ...value,
-    open: typeof value.open === 'boolean' ? value.open : DEFAULT_STATE.open,
-    showType:
-      typeof value.showType === 'boolean'
-        ? value.showType
-        : DEFAULT_STATE.showType,
-    sortType: sortType === 1 || sortType === 2 || sortType === 3 ? sortType : 0,
-    filterText: typeof value.filterText === 'string' ? value.filterText : '',
-    filterMatchCase: value.filterMatchCase === true,
-    filterMatchWholeWord: value.filterMatchWholeWord === true,
-    filterUseRegularExpression: value.filterUseRegularExpression === true,
-    textState: textState === 'url' || textState === 'filter' ? textState : null,
-    testUrl: typeof value.testUrl === 'string' ? value.testUrl : '',
-  }
-}
 export function useHeadStateNew() {
   const { profiles } = useProfiles()
   const current = profiles?.current || ''

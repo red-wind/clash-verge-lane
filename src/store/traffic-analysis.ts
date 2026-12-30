@@ -259,6 +259,27 @@ export class TrafficWindow {
   }
 }
 
+export const archiveMinute = ({
+  first,
+  last,
+  coreBytes,
+  gaps,
+  rejected,
+  rows,
+}: TrafficMinute): TrafficMinute => ({
+  first,
+  last,
+  coreBytes,
+  gaps,
+  rejected,
+  rows: new Map(
+    [...rows].map(([key, { app, category, exit, upload, download }]) => [
+      key,
+      { app, category, exit, upload, download, routes: new Set<string>() },
+    ]),
+  ),
+})
+
 export const mergeMinute = (
   target: TrafficMinute,
   minute: TrafficMinute,

@@ -1,4 +1,5 @@
 import {
+  archiveMinute,
   mergeMinute,
   MINUTE,
   type TrafficMinute,
@@ -41,27 +42,6 @@ const transaction = async (
     run(tx.objectStore(storeName))
   })
 }
-
-export const archiveMinute = ({
-  first,
-  last,
-  coreBytes,
-  gaps,
-  rejected,
-  rows,
-}: TrafficMinute): TrafficMinute => ({
-  first,
-  last,
-  coreBytes,
-  gaps,
-  rejected,
-  rows: new Map(
-    [...rows].map(([key, { app, category, exit, upload, download }]) => [
-      key,
-      { app, category, exit, upload, download, routes: new Set<string>() },
-    ]),
-  ),
-})
 
 export const clearTrafficHistory = () =>
   transaction('readwrite', (store) => store.clear())
