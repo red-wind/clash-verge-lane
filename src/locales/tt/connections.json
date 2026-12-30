@@ -1,5 +1,6 @@
 {
   "traffic": {
+    "session": "Бу сеанс өчен",
     "today": "Today",
     "week": "Last 7 days",
     "month": "Last 30 days",
@@ -13,7 +14,7 @@
     "privacy": "History stores usage per app name and exit category locally from the next full minute. Paths, addresses and rules are excluded. Turning history off deletes saved records.",
     "start": "Start recording",
     "pause": "Pause recording",
-    "coverage": "Only connection snapshots received while the window is running are counted. Lightweight mode, sleep and short connections may leave gaps. Usage may differ from provider billing.",
+    "coverage": "Recording starts when the main window loads. Restarting or entering lightweight mode resets session totals and clears the pause. Sleep and short connections may cause gaps. Totals can differ from your bill.",
     "hour": "Last hour",
     "quarter": "Last 15 minutes",
     "five": "Last 5 minutes",

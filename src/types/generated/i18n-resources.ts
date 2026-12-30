@@ -123,6 +123,7 @@ export interface TranslationResources {
         rejected: string
         retention: string
         routes: string
+        session: string
         site: string
         start: string
         threshold: string

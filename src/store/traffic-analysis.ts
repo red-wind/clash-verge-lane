@@ -141,6 +141,7 @@ const record = (
 export class TrafficWindow {
   readonly minutes = new Map<number, TrafficMinute>()
   readonly rates = new SiteRates()
+  private earlier?: TrafficMinute
   private previous = new Map<string, Sample>()
   private totals?: { time: number; upload: number; download: number }
 
@@ -153,6 +154,12 @@ export class TrafficWindow {
     this.disconnect()
     this.previous.clear()
     this.minutes.clear()
+    this.earlier = undefined
+  }
+
+  *sessionMinutes() {
+    if (this.earlier) yield this.earlier
+    yield* this.minutes.values()
   }
 
   observe(
@@ -242,14 +249,21 @@ export class TrafficWindow {
     }
     if (partial) bucket.gaps++
     this.previous = samples
-    for (const key of this.minutes.keys()) {
-      if (key <= minute - 60 * MINUTE || key > minute) this.minutes.delete(key)
+    for (const [key, expired] of this.minutes) {
+      if (key > minute - 60 * MINUTE && key <= minute) continue
+      this.earlier ??= newMinute(expired.first)
+      mergeMinute(this.earlier, expired, false)
+      this.minutes.delete(key)
     }
     return { bucket, proxyBytes }
   }
 }
 
-export const mergeMinute = (target: TrafficMinute, minute: TrafficMinute) => {
+export const mergeMinute = (
+  target: TrafficMinute,
+  minute: TrafficMinute,
+  includeRoutes = true,
+) => {
   if (minute.first - target.last > FRAME_TIMEOUT && !minute.gaps) target.gaps++
   target.last = minute.last
   target.gaps += minute.gaps
@@ -258,11 +272,15 @@ export const mergeMinute = (target: TrafficMinute, minute: TrafficMinute) => {
   for (const [key, usage] of minute.rows) {
     const previous = target.rows.get(key)
     if (!previous) {
-      target.rows.set(key, { ...usage, routes: new Set(usage.routes) })
+      target.rows.set(key, {
+        ...usage,
+        routes: new Set(includeRoutes ? usage.routes : undefined),
+      })
       continue
     }
     previous.upload += usage.upload
     previous.download += usage.download
+    if (!includeRoutes) continue
     for (const route of usage.routes) {
       if (previous.routes.size >= 12) break
       previous.routes.add(route)

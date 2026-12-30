@@ -65,12 +65,18 @@ const flush = () => {
   pending = undefined
 }
 
-const useRecording = () => useLocalStorage('traffic-recording', false)
+let recording = true
+const getRecording = () => recording
+const setRecording = (value: boolean) => {
+  recording = value
+  notify()
+}
+const useRecording = () => useSyncExternalStore(subscribe, getRecording)
 const useRetention = () => useLocalStorage('traffic-retention-days', 0)
 const useThreshold = () => useLocalStorage('traffic-warning-mib', 0)
 
 export const useTrafficRecorder = () => {
-  const [recording] = useRecording()
+  const recording = useRecording()
   const { current } = useProfiles()
   const [days] = useRetention()
   const [threshold] = useThreshold()
@@ -158,8 +164,13 @@ const useArchive = (since: number, before: number, generation: number) => {
   }
 }
 
-export const useTrafficAnalysis = (duration: number, showRates: boolean) => {
-  const [recording, setRecording] = useRecording()
+export type TrafficDuration = number | 'session'
+
+export const useTrafficAnalysis = (
+  duration: TrafficDuration,
+  showRates: boolean,
+) => {
+  const recording = useRecording()
   const [days, setDays] = useRetention()
   const [threshold, setThreshold] = useThreshold()
   const data = useSyncExternalStore(subscribe, getSnapshot)
@@ -169,23 +180,24 @@ export const useTrafficAnalysis = (duration: number, showRates: boolean) => {
     return () => window.clearInterval(tick)
   }, [])
   const now = Math.max(clock, data.lastFrame)
-  const today = new Date(now)
-  const since =
-    duration === 0
-      ? today.setHours(0, 0, 0, 0)
+  const session = duration === 'session'
+  const since = session
+    ? 0
+    : duration === 0
+      ? new Date(now).setHours(0, 0, 0, 0)
       : (Math.floor(now / MINUTE) - duration + 1) * MINUTE
-  const before = days
-    ? (data.minutes.values().next().value?.first ?? Number.MAX_SAFE_INTEGER)
-    : 0
+  const before =
+    days && !session
+      ? (data.minutes.values().next().value?.first ?? Number.MAX_SAFE_INTEGER)
+      : 0
   const { archive, loading } = useArchive(since, before, data.revision)
-  const stats = useMemo(
-    () =>
-      summarizeTraffic(
-        archive ? [archive, ...data.minutes.values()] : data.minutes.values(),
-        since,
-      ),
-    [since, data, archive],
-  )
+  const stats = useMemo(() => {
+    if (session) return summarizeTraffic(traffic.sessionMinutes(), 0)
+    return summarizeTraffic(
+      archive ? [archive, ...data.minutes.values()] : data.minutes.values(),
+      since,
+    )
+  }, [session, since, data, archive])
   const interrupted =
     recording && (!data.lastFrame || clock - data.lastFrame > FRAME_TIMEOUT)
   const clearTraffic = () => {
@@ -220,6 +232,7 @@ export const useTrafficAnalysis = (duration: number, showRates: boolean) => {
     recording,
     setRecording,
     interrupted,
+    canClear: data.minutes.size > 0 || !!days || data.historyError,
     clearTraffic,
     days,
     changeRetention,
