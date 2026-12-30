@@ -2,8 +2,17 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve, sep } from 'node:path'
 
-const destination = process.argv[2]
+const windows = 'x86_64-pc-windows-msvc'
+const [destination, target = windows, version] = process.argv.slice(2)
 if (!destination) throw new Error('Specify a new staging directory')
+const mac = ['aarch64-apple-darwin', 'x86_64-apple-darwin'].includes(target)
+if (!mac && target !== windows) throw new Error('Unsupported target: ' + target)
+if (
+  version !== undefined &&
+  !/^(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}$/.test(version)
+) {
+  throw new Error('Specify a numeric major.minor.patch version')
+}
 const root = resolve(destination)
 const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 git('diff', '--quiet', 'HEAD', '--')
@@ -26,21 +35,92 @@ const edit = (file, ...edits) => {
 
 const id = 'io.clashverge.lane'
 const scheme = 'clash-verge-lane'
+const product = 'Clash Verge Lane'
+if (version) {
+  const manifest = JSON.parse(read('package.json'))
+  manifest.version = version
+  write('package.json', JSON.stringify(manifest, null, 2) + '\n')
+  for (const file of ['src-tauri/Cargo.toml', 'Cargo.lock']) {
+    edit(file, [
+      /name = "clash-verge"\nversion = "[^"]+"/,
+      'name = "clash-verge"\nversion = "' + version + '"',
+    ])
+  }
+}
 for (const file of [
   'src-tauri/tauri.conf.json',
-  'src-tauri/tauri.windows.conf.json',
+  mac ? 'src-tauri/tauri.macos.conf.json' : 'src-tauri/tauri.windows.conf.json',
 ]) {
   const config = JSON.parse(read(file))
   config.identifier = id
-  config.productName = 'Clash Verge Lane'
-  config.bundle.active = false
+  config.productName = product
+  if (version) config.version = version
+  config.bundle.active = mac
   config.bundle.createUpdaterArtifacts = false
-  config.bundle.publisher = 'Clash Verge Lane'
+  config.bundle.publisher = product
+  config.bundle.shortDescription = product
+  config.bundle.longDescription = product
+  if (config.bundle.macOS) {
+    config.bundle.targets = ['app', 'dmg']
+    config.bundle.macOS.signingIdentity = '-'
+    delete config.bundle.macOS.entitlements
+    delete config.bundle.macOS.infoPlist
+  }
   if (config.plugins) {
     delete config.plugins.updater
     config.plugins['deep-link'].desktop.schemes = [scheme]
   }
   write(file, JSON.stringify(config, null, 2) + '\n')
+}
+
+if (mac) {
+  edit(
+    'src-tauri/src/utils/dirs.rs',
+    [
+      /let filename = "verge-mihomo\.sock"/,
+      'let filename = "lane-mihomo.sock"',
+    ],
+    [
+      /let filename = "verge-mihomo-dev\.sock"/,
+      'let filename = "lane-mihomo-dev.sock"',
+    ],
+    [/OsStr::new\("verge-mihomo\.sock"\)/, 'OsStr::new("lane-mihomo.sock")'],
+    [
+      /OsStr::new\("verge-mihomo-dev\.sock"\)/,
+      'OsStr::new("lane-mihomo-dev.sock")',
+    ],
+  )
+  edit(
+    'src-tauri/src/utils/macos_launch_guard.rs',
+    [
+      / {4}let Some\(bundle_name\) = bundle\.file_name\(\) else \{[\s\S]*? {4}let destination = destination_root\.join\(bundle_name\);/,
+      '    let destination = destination_root.join("Clash Verge Lane.app");',
+    ],
+    [/\.unwrap_or\("Clash Verge\.app"\)/, '.unwrap_or("Clash Verge Lane.app")'],
+  )
+  edit('src-tauri/src/utils/server.rs', [
+    /pub async fn check_singleton\(\) -> Result<SingletonDisposition> \{/,
+    `$&
+    use std::os::unix::fs::OpenOptionsExt as _;
+    let upstream = ::dirs::data_dir()
+        .context("failed to resolve the application support directory")?
+        .join("io.github.clash-verge-rev.clash-verge-rev")
+        .join(INSTANCE_LOCK_FILE);
+    match std::fs::OpenOptions::new()
+        .read(true)
+        .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
+        .open(upstream)
+    {
+        Ok(file) => {
+            if !file.metadata()?.is_file() || !try_lock_instance(&file)? {
+                bail!("Quit Clash Verge Rev before starting Clash Verge Lane. Both apps use the same system service.");
+            }
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+        Err(error) => return Err(error).context("failed to check the Clash Verge Rev instance lock"),
+    }
+`,
+  ])
 }
 
 const acl = 'src-tauri/capabilities/desktop.json'
@@ -99,9 +179,25 @@ edit(
   [/verge-mihomo-sidecar-release-/, 'verge-mihomo-lane-release-'],
   [/verge-mihomo-sidecar-dev-/, 'verge-mihomo-lane-dev-'],
 )
-edit('src-tauri/src/lib.rs', [
-  / *\.plugin\(\n +tauri_plugin_updater::Builder::new\(\)[\s\S]*?\.build\(\),\n +\)\n/,
+edit('src/index.html', [
+  /<title>Clash Verge<\/title>/,
+  '<title>' + product + '</title>',
 ])
+edit('src-tauri/src/utils/resolve/window.rs', [
+  /\.title\("Clash Verge"\)/,
+  '.title("' + product + '")',
+])
+edit('src-tauri/src/core/tray/mod.rs', [
+  /"Clash Verge \{\}/,
+  '"' + product + ' {}',
+])
+edit(
+  'src-tauri/src/lib.rs',
+  [/\.set_title\("Clash Verge"\)/, '.set_title("' + product + '")'],
+  [
+    / *\.plugin\(\n +tauri_plugin_updater::Builder::new\(\)[\s\S]*?\.build\(\),\n +\)\n/,
+  ],
+)
 edit(
   'src-tauri/src/utils/resolve/mod.rs',
   [/ {4}init_silent_updater\(\);\n/],
@@ -168,4 +264,4 @@ edit(
   ],
 )
 write('LANE_REVISION', git('rev-parse', 'HEAD') + '\n')
-console.log('Staged a Windows build with manual app updates in ' + root)
+console.log('Staged ' + target + ' with manual app updates in ' + root)
