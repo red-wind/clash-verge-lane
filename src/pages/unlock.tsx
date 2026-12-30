@@ -92,10 +92,13 @@ const dedupeUnlockItems = (items: UnlockItem[]) => {
   return Array.from(map.values())
 }
 
+type TestView = 'unlock' | 'response'
+let lastView: TestView = 'unlock'
+
 const UnlockPage = () => {
   const { t } = useTranslation()
   const theme = useTheme()
-  const [view, setView] = useState<'unlock' | 'response'>('unlock')
+  const [view, setView] = useState<TestView>(lastView)
 
   const [unlockItems, setUnlockItems] = useState<UnlockItem[]>([])
   const unlockItemsRef = useRef<UnlockItem[]>([])
@@ -248,7 +251,10 @@ const UnlockPage = () => {
             value={view}
             aria-label={t('tests.page.title')}
             onChange={(_, next: typeof view | null) => {
-              if (next) setView(next)
+              if (next) {
+                lastView = next
+                setView(next)
+              }
             }}
           >
             <ToggleButton value="unlock">

@@ -18,7 +18,13 @@ import { useProfiles } from '@/hooks/use-profiles'
 import { checkSiteResponse, getSiteResponseTargets } from '@/services/cmds'
 import { useQuery } from '@/services/query-client'
 
-import { groupTargets, runSiteChecks, type SiteResult } from './site-response'
+import {
+  groupTargets,
+  readResponses,
+  runSiteChecks,
+  saveResponse,
+  type SiteResult,
+} from './site-response'
 
 type Result = SiteResult | 'queued' | 'stopped'
 
@@ -32,10 +38,11 @@ const statusKeys = {
 
 export function SiteResponsePanel({ active }: { active: boolean }) {
   const { current } = useProfiles()
-  return <SiteTests key={current?.uid} active={active} />
+  const scope = JSON.stringify([current?.uid, current?.updated])
+  return <SiteTests key={scope} active={active} scope={scope} />
 }
 
-function SiteTests({ active }: { active: boolean }) {
+function SiteTests({ active, scope }: { active: boolean; scope: string }) {
   const { t } = useTranslation()
   const { data, error, isPending, refetch } = useQuery({
     queryKey: ['siteResponseTargets'],
@@ -44,7 +51,9 @@ function SiteTests({ active }: { active: boolean }) {
     retry: false,
     refetchOnWindowFocus: false,
   })
-  const [results, setResults] = useState(() => new Map<string, Result>())
+  const [results, setResults] = useState<Map<string, Result>>(() =>
+    readResponses(scope),
+  )
   const [phase, setPhase] = useState<'idle' | 'running' | 'stopping'>('idle')
   const batchRef = useRef<AbortController | null>(null)
 
@@ -68,11 +77,12 @@ function SiteTests({ active }: { active: boolean }) {
     controller.signal.onabort = () => {
       if (batchRef.current !== controller) return
       setPhase('stopping')
+      const completed = readResponses(scope)
       setResults((previous) => {
         const next = new Map(previous)
         for (const [host, result] of next) {
           if (result === 'testing' || result === 'queued')
-            next.set(host, 'stopped')
+            next.set(host, completed.get(host) ?? 'stopped')
         }
         return next
       })
@@ -89,6 +99,7 @@ function SiteTests({ active }: { active: boolean }) {
         controller.signal,
         checkSiteResponse,
         (host, result) => {
+          saveResponse(scope, host, result)
           setResults((previous) => new Map(previous).set(host, result))
         },
       )
