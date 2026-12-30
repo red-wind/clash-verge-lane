@@ -21,9 +21,9 @@ const validField = (value: string) =>
 
 export function processTarget(value: string): AppRoute | undefined {
   if (!validField(value)) return
-  if (!/[/\\]/u.test(value)) return { type: 'PROCESS-NAME', value, group: '' }
+  if (!/[/\\]/u.test(value)) return { type: 'PROCESS-NAME', value, group: null }
   if (/^(?:\/|[A-Za-z]:[/\\]|\\\\)/u.test(value)) {
-    return { type: 'PROCESS-PATH', value, group: '' }
+    return { type: 'PROCESS-PATH', value, group: null }
   }
 }
 
@@ -39,9 +39,14 @@ export function availableGroups(runtime: string[], live: string[]) {
   )
 }
 
+function processKey(value: string) {
+  const key = value.toLowerCase()
+  return /^(?:[a-z]:[/\\]|\\\\)/u.test(key) ? key.replaceAll('/', '\\') : key
+}
+
 export function processOverlaps(app: AppRoute, other: AppRoute) {
-  const left = app.value.toLowerCase()
-  const right = other.value.toLowerCase()
+  const left = processKey(app.value)
+  const right = processKey(other.value)
   if (app.type === other.type) return left === right
   return left.split(/[/\\]/u).at(-1) === right.split(/[/\\]/u).at(-1)
 }
@@ -59,16 +64,13 @@ export function canApplyRouting(policy: AppRouting, groups: string[]) {
   return (
     policy.apps.length > 0 &&
     !unavailableRoutes(policy, groups).length &&
-    policy.apps.every((app, index) => {
-      const { value, type, group } = app
-      if (
-        processTarget(value)?.type !== type ||
-        policy.apps.some((other, i) => i < index && processOverlaps(app, other))
-      )
-        return false
-      if (policy.mode === 'direct') return true
-      return group !== null || !/[()]/u.test(value)
-    })
+    policy.apps.every(
+      (app, index) =>
+        processTarget(app.value)?.type === app.type &&
+        !policy.apps.some(
+          (other, i) => i < index && processOverlaps(app, other),
+        ),
+    )
   )
 }
 

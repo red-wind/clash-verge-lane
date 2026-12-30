@@ -4,7 +4,7 @@
     "only": "Proxy only selected apps",
     "direct": "Connect selected apps directly",
     "offHint": "使用原有規則，保留已新增的行程與策略群組。",
-    "onlyHint": "Other apps and unrecognized processes go DIRECT, including traffic from local proxy ports. Internal connections keep their original rules.",
+    "onlyHint": "已選應用程式先依原規則判斷直連、拒絕或代理。其他應用程式及未識別的程序均直連，包括經本機代理連接埠接入的流量。核心自身連線沿用原規則。",
     "directHint": "Selected apps go DIRECT. All other traffic keeps its existing rules.",
     "stale": "The active profile, rule extension or proxy groups changed. Reload before applying. Shared rule extensions are unsupported.",
     "groups": "{{count}} available groups in this profile",
@@ -18,7 +18,8 @@
     "choose": "Choose a group",
     "selected": "Current selection: {{name}}",
     "discard": "Discard edits and reload",
-    "priority": "應用程式分流優先於手動和腳本規則。策略群組的實際出口仍可能為直連。",
+    "priority": "只有一般規則明確指向純代理出口時，才會嘗試使用指定群組。混合群組、動態群組和複雜規則沿用原策略。",
+    "noOverride": "沒有額外指向此群組的應用程式規則，目前沿用原規則。",
     "existing": "View current process rules ({{count}})",
     "unavailable": "These saved groups are unavailable. In Rule mode, new connections from the listed processes are rejected. Select replacement groups or turn off app routing.",
     "conflict": "App routing is suspended. Existing rules apply. Enable process lookup and disable Tailscale, or turn off app routing.",
@@ -35,7 +36,7 @@
     "unknownCore": "無法讀取核心狀態，請到「設定」檢查核心是否正常執行。",
     "noLookup": "行程查找已關閉。請將生效設定的 find-process-mode 改為 strict 或 always。",
     "needRule": "目前模式下應用程式分流不生效。請到「首頁 → 代理模式」選擇「規則」，再讓應用程式重新連線。",
-    "noGroups": "目前訂閱沒有可用策略群組，請更新或切換訂閱。",
+    "noGroups": "找不到可指定的策略群組。已選應用程式仍可沿用原規則。",
     "pausedStats": "點選右上角「開始統計」即可記錄新流量。統計期間請保留視窗，避免進入輕量模式。"
   },
   "page": {

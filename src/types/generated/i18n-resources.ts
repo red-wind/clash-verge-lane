@@ -729,6 +729,7 @@ export interface TranslationResources {
         noGroups: string
         noLookup: string
         noMatches: string
+        noOverride: string
         noTun: string
         off: string
         offHint: string

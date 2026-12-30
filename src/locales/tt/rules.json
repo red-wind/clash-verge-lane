@@ -4,7 +4,7 @@
     "only": "Proxy only selected apps",
     "direct": "Connect selected apps directly",
     "offHint": "Use the original rules. Your saved processes and groups stay available.",
-    "onlyHint": "Other apps and unrecognized processes go DIRECT, including traffic from local proxy ports. Internal connections keep their original rules.",
+    "onlyHint": "Selected apps follow the original rules for direct, rejected and proxied connections. Other apps and unknown processes go direct, even via local proxy ports. Core traffic follows the original rules.",
     "directHint": "Selected apps go DIRECT. All other traffic keeps its existing rules.",
     "stale": "The active profile, rule extension or proxy groups changed. Reload before applying. Shared rule extensions are unsupported.",
     "groups": "{{count}} available groups in this profile",
@@ -18,7 +18,8 @@
     "choose": "Choose a group",
     "selected": "Current selection: {{name}}",
     "discard": "Discard edits and reload",
-    "priority": "App routing takes priority over custom rules and scripts. A selected group may still use DIRECT.",
+    "priority": "The selected group is tried only for standard rules with a known proxy-only destination. Mixed groups, dynamic groups and complex rules keep their original policy.",
+    "noOverride": "No app rules point to this group. The original rules apply.",
     "existing": "View current process rules ({{count}})",
     "unavailable": "These saved groups are unavailable. In Rule mode, new connections from the listed processes are rejected. Select replacement groups or turn off app routing.",
     "conflict": "App routing is suspended. Existing rules apply. Enable process lookup and disable Tailscale, or turn off app routing.",
@@ -35,7 +36,7 @@
     "unknownCore": "Cannot read the current core settings. Check the core status in Settings.",
     "noLookup": "Process lookup is off. Change find-process-mode to strict or always in the active configuration to identify applications.",
     "needRule": "App routing is inactive. Select Rule under Home → Proxy mode, then reconnect the application.",
-    "noGroups": "No usable groups in the current profile. Update the subscription or choose a profile with proxy groups.",
+    "noGroups": "No groups are available to override. Selected apps can still follow the original rules.",
     "pausedStats": "Select Start to record new traffic. Keep the window active and avoid lightweight mode during measurement."
   },
   "page": {
