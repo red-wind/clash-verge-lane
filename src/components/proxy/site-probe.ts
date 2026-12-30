@@ -15,6 +15,30 @@ export const SITE_SKIPPED = -3
 export const SITE_FAILED = -1
 export const SITE_TIMEOUT = 5000
 
+const readings = new Map<string, Map<string, Map<string, number>>>()
+
+export function readSiteDelays(revision: string, host: string) {
+  return new Map(readings.get(revision)?.get(host))
+}
+
+export function saveSiteDelay(
+  revision: string,
+  host: string,
+  recordId: string,
+  delay: number,
+) {
+  if (!revision || delay === -2) return
+  const sites = readings.get(revision) ?? new Map<string, Map<string, number>>()
+  const delays = sites.get(host) ?? new Map<string, number>()
+  delays.set(recordId, delay)
+  sites.delete(host)
+  sites.set(host, delays)
+  if (sites.size > 32) sites.delete(sites.keys().next().value!)
+  readings.delete(revision)
+  readings.set(revision, sites)
+  if (readings.size > 4) readings.delete(readings.keys().next().value!)
+}
+
 export function normalizeSite(input: string) {
   const match = /^(?:https:\/\/)?([^/:?#@\\%\s]+)\/?$/i.exec(input.trim())
   if (!match) return

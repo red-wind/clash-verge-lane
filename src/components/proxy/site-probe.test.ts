@@ -9,12 +9,14 @@ import {
 
 import {
   eligibleNodes,
+  groupNodes,
   normalizeSite,
   probeNodes,
+  readSiteDelays,
   regularView,
   rememberProbe,
+  saveSiteDelay,
   siteRevision,
-  groupNodes,
 } from './site-probe'
 import { filterSort } from './use-filter-sort'
 
@@ -215,6 +217,21 @@ it('invalidates a run for a changed node, provider or profile but ignores delay 
       providers: [{ ...view.providers[0], updatedAt: 'after' }],
     }),
   ).not.toBe(revision)
+})
+
+it('restores completed readings by target and subscription without reviving active probes', () => {
+  const revision = siteRevision('restore', 1, view)
+  saveSiteDelay(revision, 'x.com', 'a', 320)
+  saveSiteDelay(revision, 'x.com', 'b', 0)
+  saveSiteDelay(revision, 'x.com', 'c', -1)
+  saveSiteDelay(revision, 'x.com', 'a', -2)
+  const visible = readSiteDelays(revision, 'x.com')
+  expect(Object.fromEntries(visible)).toEqual({ a: 320, b: 0, c: -1 })
+  visible.clear()
+  expect(readSiteDelays(revision, 'chatgpt.com').size).toBe(0)
+  expect(readSiteDelays(siteRevision('restore', 2, view), 'x.com').size).toBe(0)
+  expect(readSiteDelays(siteRevision('other', 1, view), 'x.com').size).toBe(0)
+  expect(readSiteDelays(revision, 'x.com').get('a')).toBe(320)
 })
 
 it('preserves each prior regular history without masking a new regular test', () => {
