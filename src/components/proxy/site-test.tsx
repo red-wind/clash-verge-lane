@@ -1,4 +1,10 @@
-import { useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
+import {
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 
 import { useProxiesData } from '@/providers/app-data-context'
 import { showNotice } from '@/services/notice-service'
@@ -6,15 +12,14 @@ import type { ProxyNodeView } from '@/types/proxy-view'
 
 import {
   eligibleNodes,
+  groupNodes,
   probeNodes,
   regularView,
   rememberProbe,
   siteRevision,
-  SITE_BATCH_LIMIT,
-  visibleNodes,
+  SITE_SKIPPED,
 } from './site-probe'
 import { SiteContext } from './site-test-context'
-import type { HeadState } from './use-head-state'
 import { useProxySite } from './use-proxy-site'
 
 type Session = {
@@ -35,6 +40,10 @@ export function SiteTestProvider({
   const { proxyView, isProxyViewError } = useProxiesData(false)
   const target = enabled && !chain && !isProxyViewError ? host : undefined
   const profile = current?.uid ?? ''
+  const activeSinceRef = useRef(0)
+  useLayoutEffect(() => {
+    activeSinceRef.current = Date.now()
+  }, [profile, current?.updated])
   const [session, setSession] = useState<Session>(() => ({
     revision: '',
     delays: new Map(),
@@ -68,16 +77,20 @@ export function SiteTestProvider({
   const value = useMemo(() => {
     if (!view || (!target && view === proxyView)) return null
     const { records } = view
-    async function start(list: ProxyNodeView[]) {
+    async function start(list: ProxyNodeView[], skipped: string[] = []) {
       if (run || !target) return
-      if (!list.length || list.length > SITE_BATCH_LIMIT) {
-        showNotice.warning('proxies.site.limit', { max: SITE_BATCH_LIMIT })
+      if (!list.length && !skipped.length) {
+        showNotice.warning('proxies.site.empty')
         return
       }
       const controller = new AbortController()
-      setSession((previous) => ({ ...previous, run: controller }))
+      setSession((previous) => {
+        const delays = new Map(previous.delays)
+        for (const id of skipped) delays.set(id, SITE_SKIPPED)
+        return { ...previous, run: controller, delays }
+      })
       await probeNodes(list, target, controller.signal, (id, delay) => {
-        rememberProbe(profile, records[id], delay)
+        rememberProbe(profile, records[id], delay, nodes.size)
         setSession((previous) => {
           if (previous.run !== controller) return previous
           return {
@@ -108,8 +121,16 @@ export function SiteTestProvider({
       busy: !!run,
       stop,
       single: (node: ProxyNodeView) => void start([node]),
-      batch: (name: string, state: HeadState) =>
-        void start(visibleNodes(view, name, state, nodes)),
+      batch: (name: string, timeout?: number) => {
+        const group = groupNodes(
+          view,
+          name,
+          nodes,
+          timeout,
+          activeSinceRef.current,
+        )
+        void start(group.nodes, group.skipped)
+      },
     }
   }, [view, target, profile, proxyView, nodes, delays, run])
   return <SiteContext value={value}>{children}</SiteContext>

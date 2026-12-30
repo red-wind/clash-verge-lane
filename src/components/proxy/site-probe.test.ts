@@ -14,7 +14,7 @@ import {
   regularView,
   rememberProbe,
   siteRevision,
-  visibleNodes,
+  groupNodes,
 } from './site-probe'
 import { filterSort } from './use-filter-sort'
 
@@ -115,32 +115,64 @@ it('accepts only public hostnames and bare HTTPS roots', () => {
     expect(normalizeSite(input), input).toBeUndefined()
 })
 
-it('deduplicates the filtered group without combining separately addressable providers', () => {
-  const eligible = eligibleNodes(view)
+it('probes the full group once per eligible endpoint, including distinct providers', () => {
+  expect(groupNodes(view, 'group', eligibleNodes(view), 10000)).toEqual({
+    nodes: [a, b, c],
+    skipped: [],
+  })
+})
+
+it('skips failed regular delays but still tests nodes with no history', () => {
+  const fresh = { ...c, history: [] }
+  const current = {
+    ...view,
+    records: {
+      ...view.records,
+      a: { ...a, history: [{ delay: 0, time: 'before' }] },
+      b: { ...b, history: [{ delay: 3500, time: 'before' }] },
+      c: fresh,
+    },
+  }
+  expect(groupNodes(current, 'group', eligibleNodes(current), 3000)).toEqual({
+    nodes: [fresh],
+    skipped: ['a', 'b'],
+  })
   expect(
-    visibleNodes(view, 'group', { filterText: 'tokyo' }, eligible),
-  ).toEqual([a, b])
+    groupNodes(current, 'group', eligibleNodes(current), 5000).skipped,
+  ).toEqual(['a'])
+})
+
+it('ignores a shared delay cache for names used by multiple providers', () => {
+  const selected = {
+    ...view,
+    groups: [{ ...view.groups[0], name: 'duplicate' }],
+    records: {
+      ...view.records,
+      a: {
+        ...node('a', 'Tokyo', 'A'),
+        history: [{ delay: 0, time: 'before' }],
+      },
+    },
+  }
+  delayManager.setDelay('Tokyo', 'duplicate', 0)
   expect(
-    visibleNodes(
-      view,
-      'group',
-      { filterText: 'Tokyo', filterMatchCase: true },
-      eligible,
-    ),
-  ).toEqual([a, b])
+    groupNodes(selected, 'duplicate', eligibleNodes(selected), 5000),
+  ).toEqual({
+    nodes: [b, c],
+    skipped: ['a'],
+  })
+})
+
+it('does not skip a node using a cached failure from another profile', () => {
+  const selected = { ...view, groups: [{ ...view.groups[0], name: 'old' }] }
+  const { updatedAt } = delayManager.setDelay('Paris', 'old', 0)
+  const eligible = eligibleNodes(selected)
   expect(
-    visibleNodes(
-      view,
-      'group',
-      { filterText: 'tokyo', filterMatchCase: true },
-      eligible,
-    ),
+    groupNodes(selected, 'old', eligible, 5000, updatedAt).skipped,
+  ).toEqual(['c'])
+  expect(
+    groupNodes(selected, 'old', eligible, 5000, updatedAt + 5).skipped,
   ).toEqual([])
-  expect(visibleNodes(view, 'group', { filterText: '' }, eligible)).toEqual([
-    a,
-    b,
-    c,
-  ])
 })
 
 it('skips hidden, built-in, chain and ambiguous targets', () => {
@@ -265,6 +297,27 @@ it('keeps a completed sample separate during a retry and after a cancelled probe
   expect(regularView(check, revision)).toBe(check)
 })
 
+it('keeps late timeout history out of regular latency for large groups', () => {
+  vi.useFakeTimers()
+  const profile = 'large'
+  rememberProbe(profile, a, -2)
+  vi.advanceTimersByTime(5000)
+  rememberProbe(profile, a, 0)
+  vi.advanceTimersByTime(20)
+  const raw = {
+    ...view,
+    records: {
+      ...view.records,
+      a: { ...a, history: [{ delay: 0, time: new Date().toISOString() }] },
+    },
+  }
+  expect(regularView(raw, profile).records.a.history).toEqual(a.history)
+  for (let i = 0; i < 1024; i++) {
+    rememberProbe(profile, node(String(i), 'n' + i), -2, 1025)
+  }
+  expect(regularView(raw, profile).records.a.history).toEqual(a.history)
+})
+
 it('orders site responses before failed and untested nodes without changing normal sorts', () => {
   const list = refs.map((ref, memberIndex) => ({
     memberIndex,
@@ -308,7 +361,7 @@ it('probes each endpoint once without writing the regular cache, even on rejecti
   ])
   expect(write).not.toHaveBeenCalled()
   expect(report).toHaveBeenCalledWith('a', 320)
-  expect(report).toHaveBeenCalledWith('b', 0)
+  expect(report).toHaveBeenCalledWith('b', -1)
   expect(report).toHaveBeenCalledWith('c', 0)
   expect(vi.getTimerCount()).toBe(0)
 })
@@ -330,17 +383,45 @@ it('bounds concurrency and discards in-flight replies on stop', async () => {
   expect(check).toHaveBeenCalledTimes(2)
 })
 
-it('rejects an oversized batch and invalid input before any network request', async () => {
-  const check = vi
-    .spyOn(delayManager, 'unifiedDelayCheck')
-    .mockResolvedValue({ delay: 20 })
-  const { signal } = new AbortController()
+it('finishes a hundred nodes with at most two probes in flight', async () => {
+  let active = 0
+  let peak = 0
+  vi.spyOn(delayManager, 'unifiedDelayCheck').mockImplementation(async () => {
+    peak = Math.max(peak, ++active)
+    await Promise.resolve()
+    active--
+    return { delay: 20 }
+  })
+  const completed = new Set<string>()
   await probeNodes(
-    Array.from({ length: 21 }, (_, i) => node(String(i), 'n' + i)),
+    Array.from({ length: 100 }, (_, i) => node(String(i), 'n' + i)),
     'x.com',
-    signal,
-    vi.fn(),
+    new AbortController().signal,
+    (id, delay) => {
+      if (delay === 20) completed.add(id)
+    },
   )
-  await probeNodes([a], 'x.com?token', signal, vi.fn())
+  expect(completed.size).toBe(100)
+  expect(peak).toBe(2)
+})
+
+it('reports explicit timeouts separately from connection errors', async () => {
+  vi.spyOn(delayManager, 'unifiedDelayCheck')
+    .mockResolvedValueOnce({ delay: 0 })
+    .mockRejectedValueOnce('context deadline exceeded')
+    .mockRejectedValueOnce(new Error('connection refused'))
+  const results = new Map<string, number>()
+  await probeNodes(
+    [a, b, c],
+    'x.com',
+    new AbortController().signal,
+    (id, delay) => results.set(id, delay),
+  )
+  expect(Object.fromEntries(results)).toEqual({ a: 0, b: 0, c: -1 })
+})
+
+it('rejects invalid input before any network request', async () => {
+  const check = vi.spyOn(delayManager, 'unifiedDelayCheck')
+  await probeNodes([a], 'x.com?token', new AbortController().signal, vi.fn())
   expect(check).not.toHaveBeenCalled()
 })

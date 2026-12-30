@@ -184,8 +184,12 @@ export const ProxyGroupTools = memo(function ProxyGroupTools(props: Props) {
 
       <SiteGroupButton
         groupName={groupName}
-        headState={headState}
-        onExpand={() => onHeadState(groupName, { open: true })}
+        timeout={verge?.default_latency_timeout}
+        onExpand={
+          headState.open
+            ? undefined
+            : () => onHeadState(groupName, { open: true })
+        }
       />
       <IconButton
         size="small"

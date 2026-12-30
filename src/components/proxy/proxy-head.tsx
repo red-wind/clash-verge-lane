@@ -113,7 +113,10 @@ export const ProxyHead = ({
         <NetworkCheckRounded />
       </IconButton>
 
-      <SiteGroupButton groupName={groupName} headState={headState} />
+      <SiteGroupButton
+        groupName={groupName}
+        timeout={verge?.default_latency_timeout}
+      />
       <IconButton
         size="small"
         color="inherit"
