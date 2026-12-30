@@ -58,7 +58,9 @@ node --test scripts/build/lane-stage.test.mjs scripts/build/lane-package.test.mj
 
 [Lane desktop builds](../../.github/workflows/lane-build.yml) 从 Git 索引导出干净副本，只在副本里替换应用标识、协议、版本和更新设置。直接在源码目录运行 `pnpm run build` 仍会读取 Clash Verge Rev 的配置。
 
-提交到 `ci/multi-platform` 或 `lane/main` 后，GitHub Actions 分别构建 Windows x64、Apple 芯片和 Intel Mac 版本。也可以在 Actions 页面手动运行。构建产物和校验文件保留 14 天。测试 Mac 版本前请读[安装和分流说明](macos.md)。
+提交到 `ci/multi-platform` 或 `lane/main` 后，GitHub Actions 分别构建 Windows x64、Apple 芯片和 Intel Mac 版本。构建产物和校验文件保留 14 天。测试 Mac 版本前请读[安装和分流说明](macos.md)。
+
+如果 Apple 芯片任务一直排队，打开 Actions 中的 Lane desktop builds，点击 Run workflow，切换到另一款 Mac 构建机。默认使用 macos-26，也可选 macos-15。两者都无法调度时，可用 macos-15-intel 交叉编译 ARM 包。交叉编译只能验证文件和架构，发布前仍需在 Apple 芯片上运行。
 
 ### 在本机复现
 

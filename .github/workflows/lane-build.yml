@@ -2,6 +2,12 @@ name: Lane desktop builds
 
 on:
   workflow_dispatch:
+    inputs:
+      apple_runner:
+        description: Runner for the Apple silicon build
+        type: choice
+        default: macos-26
+        options: [macos-26, macos-15, macos-15-intel]
   push:
     branches: [lane/main, ci/multi-platform]
     tags: ['lane-*']
@@ -49,7 +55,7 @@ jobs:
         include:
           - os: windows-latest
             target: x86_64-pc-windows-msvc
-          - os: macos-15
+          - os: ${{ inputs.apple_runner || 'macos-26' }}
             target: aarch64-apple-darwin
             arch: arm64
           - os: macos-15-intel
@@ -120,7 +126,11 @@ jobs:
             test -s "$resources/$file"
             cmp "src-tauri/resources/$file" "$resources/$file"
           done
-          "$bin/verge-mihomo" -v
+          if [[ "$(uname -m)" == "$ARCH" ]]; then
+            "$bin/verge-mihomo" -v
+          else
+            echo "::notice::Cross-compiled $ARCH package. Run the core on a native Mac before publishing."
+          fi
       - name: Package and checksum
         working-directory: lane-build
         run: node scripts/build/lane-package.mjs package ${{ matrix.target }}
