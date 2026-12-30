@@ -64,6 +64,8 @@ jobs:
       - run: pnpm run format:check
       - run: pnpm run lint
       - run: pnpm run typecheck
+      - run: pnpm run knip:check
+      - run: pnpm run knip:production
       - run: pnpm run test
       - run: pnpm run i18n:check
       - name: Check generated translations
