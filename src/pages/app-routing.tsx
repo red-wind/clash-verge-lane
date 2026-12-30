@@ -77,11 +77,18 @@ async function loadRouting(uid: string, rules: string) {
         )
       : []
   const lookupOff =
-    'find-process-mode' in runtime && runtime['find-process-mode'] === 'off'
+    'find-process-mode' in runtime &&
+    String(runtime['find-process-mode']).toLowerCase() === 'off'
   return {
     source,
     groups,
-    conflicts,
+    conflicts: {
+      count: conflicts.length,
+      text: conflicts.join('\n'),
+      targets: new Set(
+        conflicts.map((rule) => rule.slice(rule.lastIndexOf(',') + 1).trim()),
+      ),
+    },
     lookupOff,
     updated: owners[0].updated,
     policy: readRouting(source, uid),
@@ -274,6 +281,11 @@ function RoutingEditor({
         <Typography variant="body2" color="text.secondary">
           {description}
         </Typography>
+        {mode === 'only' && apps.some((app) => app.group) && (
+          <Typography variant="body2" color="text.secondary">
+            {t('rules.appRouting.priority')}
+          </Typography>
+        )}
       </Stack>
       {clashConfig?.mode && clashConfig.mode.toLowerCase() !== 'rule' && (
         <Alert severity="warning">{t('rules.appRouting.needRule')}</Alert>
@@ -315,8 +327,12 @@ function RoutingEditor({
               app.group !== null &&
               app.group !== '' &&
               !groups.includes(app.group)
-            const invalidException =
-              app.group === null && /[()]/u.test(app.value)
+            const followsRules =
+              mode === 'only' &&
+              !dirty &&
+              !conflict &&
+              app.group &&
+              !conflicts.targets.has(app.group)
             return (
               <Stack
                 key={app.value}
@@ -343,12 +359,12 @@ function RoutingEditor({
                     value={
                       app.group === null ? 'inherit' : 'group:' + app.group
                     }
-                    error={active && (missing || invalidException)}
+                    error={active && missing}
                     helperText={
                       missing
                         ? t('connections.ruleDialog.policyUnavailable')
-                        : invalidException
-                          ? t('connections.ruleDialog.unsupportedValue')
+                        : followsRules
+                          ? t('rules.appRouting.noOverride')
                           : selected
                             ? t('rules.appRouting.selected', { name: selected })
                             : undefined
@@ -400,22 +416,21 @@ function RoutingEditor({
         </>
       )}
       {error && <Alert severity="error">{error}</Alert>}
-      {active && conflicts.length > 0 && (
+      {active && conflicts.count > 0 && (
         <Box
           component="details"
           sx={{ typography: 'body2', overflowWrap: 'anywhere' }}
         >
           <summary>
-            {t('rules.appRouting.existing', { count: conflicts.length })}
+            {t('rules.appRouting.existing', { count: conflicts.count })}
           </summary>
-          <Typography variant="caption">
-            {t('rules.appRouting.priority')}
+          <Typography
+            component="div"
+            variant="caption"
+            sx={{ whiteSpace: 'pre-wrap', maxHeight: 240, overflow: 'auto' }}
+          >
+            {conflicts.text}
           </Typography>
-          {Array.from(new Set(conflicts)).map((rule) => (
-            <Typography variant="caption" component="div" key={rule}>
-              {rule}
-            </Typography>
-          ))}
         </Box>
       )}
       <Stack

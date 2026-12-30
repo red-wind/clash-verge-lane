@@ -31,7 +31,7 @@ describe('process picker', () => {
     expect(rows[0].target).toEqual({
       type: 'PROCESS-NAME',
       value: 'ChatGPT.exe',
-      group: '',
+      group: null,
     })
     expect(rows[0].recent).toBe(true)
   })

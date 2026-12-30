@@ -595,10 +595,10 @@ pub fn sanitize_tunnels_proxy(config: &mut Mapping) {
     }
 }
 
-fn cleanup_proxy_groups(mut config: Mapping) -> Mapping {
-    // built-in proxies docs: https://wiki.metacubex.one/config/proxies/built-in
-    const BUILTIN_POLICIES: &[&str] = &["DIRECT", "REJECT", "REJECT-DROP", "PASS", "PASS-RULE"];
+// built-in proxies docs: https://wiki.metacubex.one/config/proxies/built-in
+const BUILTIN_POLICIES: &[&str] = &["DIRECT", "REJECT", "REJECT-DROP", "PASS", "PASS-RULE", "COMPATIBLE"];
 
+fn cleanup_proxy_groups(mut config: Mapping) -> Mapping {
     let proxy_names = config
         .get("proxies")
         .and_then(|v| v.as_sequence())
@@ -1701,6 +1701,7 @@ proxy-groups:
       - "alive-node"
       - "missing-node"
       - "DIRECT"
+      - "COMPATIBLE"
   - name: "nested"
     type: select
     proxies:
@@ -1729,9 +1730,10 @@ proxy-groups:
             .and_then(|v| v.as_sequence())
             .expect("manual proxies should be a sequence");
 
-        assert_eq!(manual_proxies.len(), 2);
+        assert_eq!(manual_proxies.len(), 3);
         assert!(manual_proxies.iter().any(|p| p.as_str() == Some("alive-node")));
         assert!(manual_proxies.iter().any(|p| p.as_str() == Some("DIRECT")));
+        assert!(manual_proxies.iter().any(|p| p.as_str() == Some("COMPATIBLE")));
 
         let nested_group = groups
             .iter()

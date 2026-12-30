@@ -23,6 +23,18 @@ const policy: AppRouting = {
 }
 
 describe('app routing', () => {
+  it('starts new apps on the original rules, including Windows paths with parentheses', () => {
+    const path = 'C:\\Program Files (x86)\\Browser\\chrome.exe'
+    const process = processTarget(path)!
+    expect(process.group).toBeNull()
+    expect(processTarget('codex.exe')?.group).toBeNull()
+    expect(canApplyRouting({ ...policy, apps: [process] }, [])).toBe(true)
+    const other = processTarget('c:/Program Files (x86)/Browser/Chrome.exe')!
+    expect(canApplyRouting({ ...policy, apps: [process, other] }, [])).toBe(
+      false,
+    )
+  })
+
   it('keeps applications and their groups when pausing and switching modes', () => {
     let saved = writeRouting(source, policy)
     for (const mode of ['direct', 'off', 'only'] as const) {
