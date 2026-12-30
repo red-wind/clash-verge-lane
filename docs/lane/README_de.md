@@ -1,6 +1,8 @@
 # Clash Verge Lane
 
-[**Download Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip) · [0.1.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip.sha256) · [Testversion für macOS](macos.md#testing-clash-verge-lane-on-macos)
+[**Download Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-windows-x64.zip) · [0.2.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.2.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-windows-x64.zip.sha256)
+
+[**Testversion für Intel-Macs herunterladen (DMG)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-macos-x64-preview.71e09f9d.dmg) · [Installation](macos.md#testing-clash-verge-lane-on-macos)
 
 Clash Verge Lane ist ein inoffizieller Fork von [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) mit [Mihomo](https://github.com/MetaCubeX/mihomo) als Kern.
 
@@ -22,7 +24,7 @@ Für ausgewählte Apps gelten standardmäßig die Regeln Ihres Abonnements, auch
 
 Klicken Sie unter **Testen → Website-Antwortzeit** bei `x.com` auf **Ziel setzen**. Unter **Proxy** sehen Sie `normale Latenz | Antwortzeit über den Knoten`. Klicken Sie zum Testen auf den rechten Wert. Der manuelle Test verbraucht Daten. Er misst keine Bandbreite und garantiert keinen Zugriff auf den Dienst. Die Ergebnisse bleiben beim Seitenwechsel erhalten.
 
-[Quellcode](https://github.com/red-wind/clash-verge-lane/tree/lane-0.1.0) · [GPL-3.0-only](../../LICENSE)
+[Quellcode](https://github.com/red-wind/clash-verge-lane/tree/lane-0.2.0) · [GPL-3.0-only](../../LICENSE)
 
 ---
 

@@ -1,6 +1,8 @@
 # Clash Verge Lane
 
-[**ダウンロード Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip) · [0.1.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip.sha256) · [macOS テスト版の使い方](macos.md#testing-clash-verge-lane-on-macos)
+[**ダウンロード Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-windows-x64.zip) · [0.2.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.2.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-windows-x64.zip.sha256)
+
+[**Intel Mac 向けテスト版をダウンロード (DMG)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-macos-x64-preview.71e09f9d.dmg) · [インストール手順](macos.md#testing-clash-verge-lane-on-macos)
 
 Clash Verge Lane は、[Mihomo](https://github.com/MetaCubeX/mihomo) を採用した [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) の非公式フォークです。
 
@@ -26,7 +28,7 @@ ZIP ファイルをすべて展開し、タスクトレイから Clash Verge を
 
 手動テストでは少量の通信が発生します。測定対象は応答時間で、帯域幅は測定しません。応答があってもサービスを利用できるとは限りません。
 
-[ソースコード](https://github.com/red-wind/clash-verge-lane/tree/lane-0.1.0) · [GPL-3.0-only](../../LICENSE)
+[ソースコード](https://github.com/red-wind/clash-verge-lane/tree/lane-0.2.0) · [GPL-3.0-only](../../LICENSE)
 
 ---
 

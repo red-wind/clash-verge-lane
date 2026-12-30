@@ -86,7 +86,7 @@ node scripts/build/lane-package.mjs package "$target"
 ls -l "$PWD/lane-dist"
 ```
 
-每个包都带有源码提交号 `LANE_REVISION`、许可证和组件来源。预构建会下载内核、服务程序和规则数据，重新构建时资源版本可能不同。0.1.0 用到的版本和校验值见[组件清单](components.md)。
+每个包都带有源码提交号 `LANE_REVISION`、许可证和组件来源。预构建会下载内核、服务程序和规则数据，重新构建时资源版本可能不同。0.2.0 的 Windows 正式版和 Intel Mac 预览版所用的版本及校验值见[组件清单](components.md)。
 
 ### 发布前检查
 

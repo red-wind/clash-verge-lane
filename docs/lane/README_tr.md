@@ -1,6 +1,8 @@
 # Clash Verge Lane
 
-[**İndir Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip) · [0.1.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip.sha256) · [macOS test sürümü](macos.md#testing-clash-verge-lane-on-macos)
+[**İndir Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-windows-x64.zip) · [0.2.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.2.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-windows-x64.zip.sha256)
+
+[**Intel işlemcili Mac için test sürümünü indir (DMG)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-macos-x64-preview.71e09f9d.dmg) · [Kurulum kılavuzu](macos.md#testing-clash-verge-lane-on-macos)
 
 Clash Verge Lane, [Mihomo](https://github.com/MetaCubeX/mihomo) çekirdeğini kullanan, [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) tabanlı resmî olmayan bir sürümdür.
 
@@ -24,7 +26,7 @@ Kaydettikten sonra uygulamayı yeniden bağlayın. Trafik Clash’e ulaşmıyors
 
 **Site yanıt testi** bölümünde `x.com` adresini hedef olarak ayarlayın. Vekiller sayfasındaki değerler **normal gecikme | düğüm üzerinden site yanıt süresi** sırasıyla gösterilir. Sayfa değiştirince sonuçlar korunur. Elle başlattığınız testler veri kullanır. Yanıt süresi bant genişliğini ölçmez ve hizmete erişimi doğrulamaz.
 
-[Kaynak kod](https://github.com/red-wind/clash-verge-lane/tree/lane-0.1.0) · [GPL-3.0-only](../../LICENSE)
+[Kaynak kod](https://github.com/red-wind/clash-verge-lane/tree/lane-0.2.0) · [GPL-3.0-only](../../LICENSE)
 
 ---
 

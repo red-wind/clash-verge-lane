@@ -1,6 +1,8 @@
 # Clash Verge Lane
 
-[**Tải xuống Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip) · [0.1.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip.sha256) · [Bản thử nghiệm cho macOS](macos.md#testing-clash-verge-lane-on-macos)
+[**Tải xuống Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-windows-x64.zip) · [0.2.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.2.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-windows-x64.zip.sha256)
+
+[**Tải bản thử nghiệm cho máy Mac dùng chip Intel (DMG)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-macos-x64-preview.71e09f9d.dmg) · [Hướng dẫn cài đặt](macos.md#testing-clash-verge-lane-on-macos)
 
 Clash Verge Lane là một nhánh không chính thức của [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev), sử dụng lõi [Mihomo](https://github.com/MetaCubeX/mihomo).
 
@@ -26,7 +28,7 @@ Bật **Proxy → Kiểm tra trang web**, lưu `x.com`. Màn hình hiển thị 
 
 Đo thủ công tốn dữ liệu, không đo băng thông. Có phản hồi chưa chắc truy cập được dịch vụ.
 
-[Mã nguồn](https://github.com/red-wind/clash-verge-lane/tree/lane-0.1.0) · [GPL-3.0-only](../../LICENSE)
+[Mã nguồn](https://github.com/red-wind/clash-verge-lane/tree/lane-0.2.0) · [GPL-3.0-only](../../LICENSE)
 
 ---
 

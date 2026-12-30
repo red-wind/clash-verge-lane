@@ -2,20 +2,19 @@
 
 [English](#testing-clash-verge-lane-on-macos)
 
-0.1.0 只发布了 Windows 版。Mac 测试包使用临时签名（ad hoc），没有 Developer ID 签名，也未经过 Apple 公证。macOS 可能阻止打开应用。如果系统拦截，请保留安全设置，记录提示和系统版本。
+[**下载 Intel Mac 测试版 (DMG)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-macos-x64-preview.71e09f9d.dmg) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-macos-x64-preview.71e09f9d.dmg.sha256)
 
-## 选哪个文件
+在苹果菜单里打开“关于本机”。如果处理器是 Intel，可以试用这个版本。Apple M 系列芯片目前没有原生 ARM64 安装包。
 
-登录 GitHub，打开 [Lane desktop builds](https://github.com/red-wind/clash-verge-lane/actions/workflows/lane-build.yml)，选择一次成功的构建，在页面底部的 **Artifacts** 里下载。测试包保留 14 天。
+Intel 测试版基于 [71e09f9d](https://github.com/red-wind/clash-verge-lane/tree/71e09f9d220a73cf1850f3579ef3c6b9c76a6b77)，Windows 0.2.0 正式版基于 [18cf7e76](https://github.com/red-wind/clash-verge-lane/tree/18cf7e767a195d91766d0b5e2cd38aba5f981cfa)。Mac 版只做了临时签名，未使用 Developer ID 签名，也未经 Apple 公证。尚未在 Mac 上验证启动和联网，系统可能会阻止打开。遇到拦截时请保留安全设置，记录提示和系统版本。
 
-| “关于本机”显示的芯片或处理器 | 下载项 | 解压后的磁盘映像 |
-| --- | --- | --- |
-| Apple M 系列 | `lane-aarch64-apple-darwin` | `*-macos-arm64.dmg` |
-| Intel | `lane-x86_64-apple-darwin` | `*-macos-x64.dmg` |
+## 安装
 
-在解压后的目录运行 `shasum -a 256 -c *.dmg.sha256`。核对通过后，退出 Clash Verge Rev，打开 DMG，把 `Clash Verge Lane.app` 拖到系统的“应用程序”文件夹，从那里启动。请保留原文件名。
+把 DMG 和校验文件下载到同一目录，在该目录运行 `shasum -a 256 -c *.dmg.sha256`。校验通过后，退出 Clash Verge Rev，打开 DMG，把 `Clash Verge Lane.app` 拖到系统的“应用程序”文件夹，从那里启动。请保留原文件名。
 
 Lane 的配置在 `~/Library/Application Support/io.clashverge.lane`。首次运行需要导入订阅。两个客户端共用系统服务、代理端口和 TUN，请勿同时运行。更新 Lane 时先退出，再替换应用。
+
+后续测试包可在 [Lane desktop builds](https://github.com/red-wind/clash-verge-lane/actions/workflows/lane-build.yml) 查看。登录 GitHub，在构建页面的 **Artifacts** 下查找 `lane-x86_64-apple-darwin`（Intel）或 `lane-aarch64-apple-darwin`（Apple 芯片）。只有成功打包后才会出现相应的下载项。下载后先解压，构建产物保留 14 天。
 
 ## 给一个应用设置分流
 
@@ -28,13 +27,17 @@ Lane 的配置在 `~/Library/Application Support/io.clashverge.lane`。首次运
 
 # Testing Clash Verge Lane on macOS
 
-The 0.1.0 release is Windows only. Mac test builds use ad hoc signatures. They have no Developer ID signature or Apple notarization. If macOS blocks the app, keep your security settings in place and note the message and macOS version.
+[**Download the Intel Mac preview (DMG)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-macos-x64-preview.71e09f9d.dmg) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-macos-x64-preview.71e09f9d.dmg.sha256)
 
-Sign in to GitHub and open a successful [Lane desktop builds run](https://github.com/red-wind/clash-verge-lane/actions/workflows/lane-build.yml). Under **Artifacts**, choose `lane-aarch64-apple-darwin` for Apple silicon or `lane-x86_64-apple-darwin` for Intel. Downloads expire after 14 days.
+Check **Apple menu → About This Mac**. This preview is for Macs with an Intel processor. No native ARM64 download is available for Apple silicon yet.
 
-1. Extract the archive. Run `shasum -a 256 -c *.dmg.sha256` in the extracted directory.
+The Intel Mac preview was built from [71e09f9d](https://github.com/red-wind/clash-verge-lane/tree/71e09f9d220a73cf1850f3579ef3c6b9c76a6b77). The Windows 0.2.0 release was built from [18cf7e76](https://github.com/red-wind/clash-verge-lane/tree/18cf7e767a195d91766d0b5e2cd38aba5f981cfa). The Mac app has an ad hoc signature. It has no Developer ID signature or Apple notarization. Startup and networking still need testing on a Mac. If macOS blocks the app, keep your security settings in place and note the message and macOS version.
+
+1. Download the DMG and its checksum to the same directory. Run `shasum -a 256 -c *.dmg.sha256` there.
 2. Quit Clash Verge Rev. Open the verified disk image and drag `Clash Verge Lane.app` to `/Applications`. Keep its name and launch it from there.
 3. Import your profile. Lane stores settings in `~/Library/Application Support/io.clashverge.lane`. The clients share a system service, proxy ports and TUN. Run one at a time. Quit Lane before replacing the app.
+
+For later test builds, sign in to GitHub and open a [Lane desktop builds run](https://github.com/red-wind/clash-verge-lane/actions/workflows/lane-build.yml). Under **Artifacts**, look for `lane-x86_64-apple-darwin` for Intel or `lane-aarch64-apple-darwin` for Apple silicon. Each download appears only after packaging succeeds and expires after 14 days. Extract the archive before verifying the DMG.
 
 Open the app you want to route and load a page. Set Lane to **Rule** mode. In **App Routing**, choose the `.app` or search the process list. Select the executables that make connections, including any network helpers. If the list is empty, start the app and refresh. Keep **Follow existing rules**, save and reconnect. Check the process, rule and outbound chain in **Connections**.
 

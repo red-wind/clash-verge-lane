@@ -1,6 +1,8 @@
 # Clash Verge Lane
 
-[**Download Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip) · [0.1.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip.sha256) · [简体中文](../../.github/README.md) · [Testing on macOS](macos.md#testing-clash-verge-lane-on-macos)
+[**Download Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-windows-x64.zip) · [0.2.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.2.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-windows-x64.zip.sha256) · [简体中文](../../.github/README.md)
+
+[**Download the Intel Mac preview (DMG)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-macos-x64-preview.71e09f9d.dmg) · [Installation guide](macos.md#testing-clash-verge-lane-on-macos)
 
 Clash Verge Lane is an unofficial fork of [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev). It uses [Mihomo](https://github.com/MetaCubeX/mihomo) to route traffic by app, track proxy usage and time requests to a site you choose.
 
@@ -32,7 +34,7 @@ In `74 | 228 ms`, 74 ms is the usual latency and 228 ms is the time the node too
 
 Quit Lane and extract the new release into a fresh folder, including `resources`. Lane reads your existing settings from `%APPDATA%\io.clashverge.lane`. Lane and Clash Verge Rev have separate settings but share the system service, ports and TUN. Run one client at a time.
 
-[App routing](./routing.png) · [Traffic](./traffic.png) · [Site tests](./sites.png) · [Source](https://github.com/red-wind/clash-verge-lane/tree/lane-0.1.0) · [GPL-3.0-only](../../LICENSE)
+[App routing](./routing.png) · [Traffic](./traffic.png) · [Site tests](./sites.png) · [Source](https://github.com/red-wind/clash-verge-lane/tree/lane-0.2.0) · [GPL-3.0-only](../../LICENSE)
 
 ---
 

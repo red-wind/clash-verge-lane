@@ -1,6 +1,8 @@
 # Clash Verge Lane
 
-[**다운로드 Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip) · [0.1.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0/Clash-Verge-Lane-0.1.0-windows-x64.zip.sha256) · [macOS 테스트 버전 설치 방법](macos.md#testing-clash-verge-lane-on-macos)
+[**다운로드 Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-windows-x64.zip) · [0.2.0](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.2.0) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-windows-x64.zip.sha256)
+
+[**Intel Mac 테스트 버전 다운로드 (DMG)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.2.0/Clash-Verge-Lane-0.2.0-macos-x64-preview.71e09f9d.dmg) · [설치 안내](macos.md#testing-clash-verge-lane-on-macos)
 
 Clash Verge Lane은 [Mihomo](https://github.com/MetaCubeX/mihomo) 코어를 사용하는 [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev)의 비공식 포크입니다.
 
@@ -26,7 +28,7 @@ Lane은 설정을 `%APPDATA%\io.clashverge.lane`에 별도로 저장합니다. �
 
 수동 테스트에는 소량의 데이터가 사용됩니다. 응답 시간으로 대역폭을 알 수 없으며, 응답이 와도 실제 서비스 이용이 가능하다는 보장은 없습니다.
 
-[소스 코드](https://github.com/red-wind/clash-verge-lane/tree/lane-0.1.0) · [GPL-3.0-only](../../LICENSE)
+[소스 코드](https://github.com/red-wind/clash-verge-lane/tree/lane-0.2.0) · [GPL-3.0-only](../../LICENSE)
 
 ---
 
