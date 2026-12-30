@@ -30,6 +30,7 @@
     "running": "Running",
     "byName": "Process name",
     "unavailableProcesses": "Could not read running processes. Try refreshing or choose a file.",
+    "bundleHint": "Launch the app and refresh the list. Select the executables you need, including any helpers that make network connections.",
     "noMatches": "No matching path or name. Try a different search or match by name.",
     "noTun": "TUN is off. Only connections that reach Clash are covered. For other apps, enable TUN under Home → Network settings or point the app to the local proxy port.",
     "noCore": "The core is stopped. Restart the core in Settings to resume routing and live statistics.",

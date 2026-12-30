@@ -30,6 +30,7 @@
     "running": "Sedang berjalan",
     "byName": "Nama proses",
     "unavailableProcesses": "Daftar proses yang berjalan tidak dapat dibaca. Coba segarkan atau pilih berkas.",
+    "bundleHint": "Jalankan aplikasi dan segarkan daftar. Pilih berkas yang dapat dieksekusi sesuai kebutuhan, termasuk proses pembantu yang terhubung ke jaringan.",
     "noMatches": "Tidak ada jalur atau nama yang cocok. Coba kata kunci lain atau cocokkan berdasarkan nama proses.",
     "noTun": "TUN nonaktif. Hanya koneksi yang mencapai Clash yang diproses. Untuk aplikasi lain, aktifkan TUN di Home → Network Settings atau atur aplikasi agar menggunakan port proksi lokal.",
     "noCore": "Inti berhenti. Mulai ulang inti di Pengaturan untuk melanjutkan perutean dan statistik waktu nyata.",

@@ -30,6 +30,7 @@
     "running": "Em execução",
     "byName": "Nome do processo",
     "unavailableProcesses": "Não foi possível listar os processos em execução. Atualize a lista ou escolha um arquivo.",
+    "bundleHint": "Abra o aplicativo e atualize a lista. Selecione os executáveis necessários, incluindo os processos auxiliares que se conectam à rede.",
     "noMatches": "Nenhum caminho ou nome corresponde à busca. Tente outros termos ou use o nome do processo como critério.",
     "noTun": "O TUN está desativado. Só as conexões que passam pelo Clash são consideradas. Para incluir outros aplicativos, ative o TUN em “Início → Configurações de rede” ou configure a porta do proxy local no aplicativo.",
     "noCore": "O núcleo está parado. Reinicie-o em “Ajustes” para retomar as rotas por aplicativo e as estatísticas em tempo real.",

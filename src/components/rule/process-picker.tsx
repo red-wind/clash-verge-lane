@@ -30,19 +30,25 @@ import { showNotice } from '@/services/notice-service'
 import getSystem from '@/utils/get-system'
 
 import { type AppRoute, processOverlaps, processTarget } from './app-routing'
-import { processOptions } from './process-options'
+import { macAppBundle, processOptions } from './process-options'
 
 interface PickerProps {
   apps: AppRoute[]
   onAdd: (apps: AppRoute[]) => void
 }
 
+interface ProcessSelection {
+  recent: string[]
+  bundle?: string
+}
+
 function ProcessList({
   apps,
   recent,
+  bundle,
   onAdd,
   onClose,
-}: PickerProps & { recent: string[]; onClose: () => void }) {
+}: PickerProps & ProcessSelection & { onClose: () => void }) {
   const { t } = useTranslation()
   const [running, setRunning] = useState<string[]>()
   const [failed, setFailed] = useState(false)
@@ -68,12 +74,23 @@ function ProcessList({
     }
   }, [attempt])
 
-  const options = processOptions(running ?? [], recent, query, byName)
+  const options = processOptions(
+    running ?? [],
+    recent,
+    query,
+    byName,
+    getSystem() === 'macos' ? { bundle } : undefined,
+  )
   return (
     <Dialog open fullWidth maxWidth="sm" onClose={onClose}>
       <DialogTitle>{t('rules.appRouting.pick')}</DialogTitle>
       <DialogContent dividers>
         <Stack spacing={1.5}>
+          {bundle && (
+            <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}>
+              {bundle}
+            </Typography>
+          )}
           <Stack direction="row" spacing={1}>
             <TextField
               autoFocus
@@ -109,15 +126,17 @@ function ProcessList({
             <ToggleButton value={false}>
               {t('connections.ruleDialog.fullPath')}
             </ToggleButton>
-            <ToggleButton value={true}>
+            <ToggleButton value={true} disabled={Boolean(bundle)}>
               {t('rules.appRouting.byName')}
             </ToggleButton>
           </ToggleButtonGroup>
           <Typography variant="caption" color="text.secondary">
             {t(
-              byName
-                ? 'connections.ruleDialog.processNameHint'
-                : 'connections.ruleDialog.processPathHint',
+              bundle
+                ? 'rules.appRouting.bundleHint'
+                : byName
+                  ? 'connections.ruleDialog.processNameHint'
+                  : 'connections.ruleDialog.processPathHint',
             )}
           </Typography>
           {failed && (
@@ -128,7 +147,11 @@ function ProcessList({
           <List dense disablePadding sx={{ height: '40vh', overflowY: 'auto' }}>
             {running && !options.length && (
               <Typography variant="body2">
-                {t('rules.appRouting.noMatches')}
+                {t(
+                  bundle
+                    ? 'shared.statuses.empty'
+                    : 'rules.appRouting.noMatches',
+                )}
               </Typography>
             )}
             {options.map(({ name, target, running, recent }) => {
@@ -208,7 +231,8 @@ export function ProcessPicker({
     response: { data },
   } = useConnectionData()
   const [input, setInput] = useState('')
-  const [recent, setRecent] = useState<string[]>()
+  const [selection, setSelection] = useState<ProcessSelection>()
+  const system = getSystem()
   const processes = new Set<string>()
   for (const { metadata } of [
     ...data.activeConnections,
@@ -217,25 +241,37 @@ export function ProcessPicker({
     const value = metadata.processPath || metadata.process
     if (value) processes.add(value)
   }
+  const bundleFor = (entry: AppRoute) =>
+    system === 'macos' ? macAppBundle(entry.value) : undefined
+  const isDuplicate = (entry: AppRoute) =>
+    !bundleFor(entry) && apps.some((app) => processOverlaps(app, entry))
   const target = processTarget(input.trim())
-  const duplicate = target && apps.some((app) => processOverlaps(app, target))
+  const duplicate = target && isDuplicate(target)
+  const add = (entry: AppRoute) => {
+    const bundle = bundleFor(entry)
+    if (bundle) {
+      setSelection({ recent: [...processes], bundle })
+      return
+    }
+    onAdd([entry])
+    setInput('')
+  }
   const browse = useLockFn(async () => {
     try {
       const file = await open({
         multiple: false,
         filters:
-          getSystem() === 'windows'
+          system === 'windows'
             ? [{ name: 'EXE', extensions: ['exe'] }]
             : undefined,
       })
       if (!file) return
       const entry = processTarget(file)
-      if (!entry || apps.some((app) => processOverlaps(app, entry))) {
+      if (!entry || isDuplicate(entry)) {
         setInput(file)
         return
       }
-      onAdd([entry])
-      setInput('')
+      add(entry)
     } catch (error) {
       showNotice.error(error)
     }
@@ -253,7 +289,7 @@ export function ProcessPicker({
         variant="contained"
         startIcon={<ViewListOutlined />}
         disabled={disabled}
-        onClick={() => setRecent([...processes])}
+        onClick={() => setSelection({ recent: [...processes] })}
       >
         {t('rules.appRouting.pick')}
       </Button>
@@ -299,21 +335,21 @@ export function ProcessPicker({
           variant="outlined"
           disabled={disabled || !target || duplicate}
           onClick={() => {
-            if (target) {
-              onAdd([target])
-              setInput('')
-            }
+            if (target) add(target)
           }}
         >
           {t('rules.appRouting.add')}
         </Button>
       </Stack>
-      {recent && (
+      {selection && (
         <ProcessList
           apps={apps}
-          recent={recent}
-          onAdd={onAdd}
-          onClose={() => setRecent(undefined)}
+          {...selection}
+          onAdd={(added) => {
+            onAdd(added)
+            if (selection.bundle) setInput('')
+          }}
+          onClose={() => setSelection(undefined)}
         />
       )}
     </Box>
