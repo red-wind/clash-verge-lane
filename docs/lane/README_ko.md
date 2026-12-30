@@ -1,12 +1,10 @@
 # Clash Verge Lane
 
-[简体中文](../../.github/README.md) · [English](./README_en.md) · [繁體中文](./README_zhtw.md) · [日本語](./README_ja.md) · **한국어** · [Deutsch](./README_de.md) · [Español](./README_es.md) · [Português](./README_pt.md) · [Русский](./README_ru.md) · [Türkçe](./README_tr.md) · [Bahasa Indonesia](./README_id.md) · [Tiếng Việt](./README_vi.md) · [Татарча](./README_tt.md) · [العربية](./README_ar.md) · [فارسی](./README_fa.md)
+[**다운로드 Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0-preview.1/Clash-Verge-Lane-0.1.0-preview.1-windows-x64.zip) · [0.1.0 Preview 1](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0-preview.1) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0-preview.1/Clash-Verge-Lane-0.1.0-preview.1-windows-x64.zip.sha256)
 
-Clash Verge Lane은 [Mihomo](https://github.com/MetaCubeX/mihomo)를 사용하는 [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev)의 Windows x64용 비공식 포크로, 커뮤니티에서 개발합니다.
+Clash Verge Lane은 [Mihomo](https://github.com/MetaCubeX/mihomo) 코어를 사용하는 [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev)의 비공식 포크입니다.
 
-## 다운로드와 실행
-
-[GitHub Releases](https://github.com/red-wind/clash-verge-lane/releases)에서 `windows-x64.zip`을 받아 압축을 풉니다. 다른 프록시 클라이언트를 완전히 종료한 뒤 `clash-verge.exe`를 실행하세요. 이 미리 보기 버전은 디지털 서명이 없습니다. 업데이트하려면 새 버전을 직접 내려받으세요.
+ZIP 파일을 모두 압축 해제하세요. 시스템 트레이에서 Clash Verge를 종료하고 `clash-verge.exe`를 실행하세요. 이 버전에는 디지털 서명이 없습니다. 업데이트는 수동으로 진행하세요.
 
 Lane은 설정을 `%APPDATA%\io.clashverge.lane`에 별도로 저장합니다. 포트, Windows 서비스, TUN은 다른 클라이언트와 공유합니다.
 
@@ -28,6 +26,8 @@ Lane은 설정을 `%APPDATA%\io.clashverge.lane`에 별도로 저장합니다. �
 
 수동 테스트에는 소량의 데이터가 사용됩니다. 응답 시간으로 대역폭을 알 수 없으며, 응답이 와도 실제 서비스 이용이 가능하다는 보장은 없습니다.
 
+[GPL-3.0](../../LICENSE)
+
 ---
 
-[Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) · [#8582](https://github.com/clash-verge-rev/clash-verge-rev/issues/8582) · [#8108](https://github.com/clash-verge-rev/clash-verge-rev/issues/8108) · [#8175](https://github.com/clash-verge-rev/clash-verge-rev/issues/8175) · [#9021](https://github.com/clash-verge-rev/clash-verge-rev/issues/9021) · [GPL-3.0](../../LICENSE)
+[简体中文](../../.github/README.md) · [English](./README_en.md) · [繁體中文](./README_zhtw.md) · [日本語](./README_ja.md) · **한국어** · [Deutsch](./README_de.md) · [Español](./README_es.md) · [Português](./README_pt.md) · [Русский](./README_ru.md) · [Türkçe](./README_tr.md) · [Bahasa Indonesia](./README_id.md) · [Tiếng Việt](./README_vi.md) · [Татарча](./README_tt.md) · [العربية](./README_ar.md) · [فارسی](./README_fa.md)

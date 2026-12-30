@@ -1,12 +1,10 @@
 # Clash Verge Lane
 
-[简体中文](../../.github/README.md) · [English](./README_en.md) · [繁體中文](./README_zhtw.md) · [日本語](./README_ja.md) · [한국어](./README_ko.md) · [Deutsch](./README_de.md) · [Español](./README_es.md) · [Português](./README_pt.md) · [Русский](./README_ru.md) · **Türkçe** · [Bahasa Indonesia](./README_id.md) · [Tiếng Việt](./README_vi.md) · [Татарча](./README_tt.md) · [العربية](./README_ar.md) · [فارسی](./README_fa.md)
+[**İndir Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0-preview.1/Clash-Verge-Lane-0.1.0-preview.1-windows-x64.zip) · [0.1.0 Preview 1](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0-preview.1) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0-preview.1/Clash-Verge-Lane-0.1.0-preview.1-windows-x64.zip.sha256)
 
-Clash Verge Lane, [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) projesinin topluluk tarafından Windows x64 için geliştirilen, [Mihomo](https://github.com/MetaCubeX/mihomo) çekirdeğini kullanan gayriresmî bir dalıdır.
+Clash Verge Lane, [Mihomo](https://github.com/MetaCubeX/mihomo) çekirdeğini kullanan, [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) tabanlı resmî olmayan bir sürümdür.
 
-## İndirme ve çalıştırma
-
-[GitHub Releases](https://github.com/red-wind/clash-verge-lane/releases) sayfasından `windows-x64.zip` dosyasını indirin ve içeriğini bir klasöre çıkarın. Diğer Clash istemcilerini tamamen kapatın, ardından `clash-verge.exe` dosyasını çalıştırın. Bu önizleme sürümü dijital olarak imzalanmamıştır. Güncellemek için Lane’i kapatıp yeni sürümü elle indirin.
+ZIP arşivinin tamamını bir klasöre çıkarın. Sistem tepsisinden Clash Verge uygulamasını kapatın ve `clash-verge.exe` dosyasını çalıştırın. Bu sürüm dijital olarak imzalanmamıştır. Güncellemeleri elle yükleyin.
 
 Lane ayarlarını ayrı bir klasörde, `%APPDATA%\io.clashverge.lane` altında saklar. Bağlantı noktaları, sistem hizmeti ve TUN arayüzü diğer istemcilerle paylaşılır.
 
@@ -26,6 +24,8 @@ Kaydettikten sonra uygulamayı yeniden bağlayın. Trafik Clash’e ulaşmıyors
 
 **Site yanıt testi** bölümünde `x.com` adresini hedef olarak ayarlayın. Vekiller sayfasındaki değerler **normal gecikme | düğüm üzerinden site yanıt süresi** sırasıyla gösterilir. Sayfa değiştirince sonuçlar korunur. Elle başlattığınız testler veri kullanır. Yanıt süresi bant genişliğini ölçmez ve hizmete erişimi doğrulamaz.
 
+[GPL-3.0](../../LICENSE)
+
 ---
 
-[Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) · [#8582](https://github.com/clash-verge-rev/clash-verge-rev/issues/8582) · [#8108](https://github.com/clash-verge-rev/clash-verge-rev/issues/8108) · [#8175](https://github.com/clash-verge-rev/clash-verge-rev/issues/8175) · [#9021](https://github.com/clash-verge-rev/clash-verge-rev/issues/9021) · [GPL-3.0](../../LICENSE)
+[简体中文](../../.github/README.md) · [English](./README_en.md) · [繁體中文](./README_zhtw.md) · [日本語](./README_ja.md) · [한국어](./README_ko.md) · [Deutsch](./README_de.md) · [Español](./README_es.md) · [Português](./README_pt.md) · [Русский](./README_ru.md) · **Türkçe** · [Bahasa Indonesia](./README_id.md) · [Tiếng Việt](./README_vi.md) · [Татарча](./README_tt.md) · [العربية](./README_ar.md) · [فارسی](./README_fa.md)

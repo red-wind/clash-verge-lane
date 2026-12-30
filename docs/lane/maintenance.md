@@ -2,7 +2,7 @@
 
 Lane 的集成分支是 `lane/main`，上游为 [Clash Verge Rev 的 dev 分支](https://github.com/clash-verge-rev/clash-verge-rev/tree/dev)。本次从 [117bfb56](https://github.com/clash-verge-rev/clash-verge-rev/commit/117bfb56d5e36635400dad21df295837b06a7c6e) 开始开发，已合并到 [44f9f846](https://github.com/clash-verge-rev/clash-verge-rev/commit/44f9f8465d7a5e41120d9ae6cbc19d121ef37f03)。这批变更只涉及四个依赖文件。后续更新仍需核对接口、配置渲染顺序和运行行为。
 
-## 先试合并
+## 合并 Clash Verge Rev 的更新
 
 在干净的工作区运行。若已有 `upstream`，请用 `git remote get-url upstream` 核对地址，跳过添加命令。
 
@@ -38,14 +38,21 @@ node --test scripts/build/lane-stage.test.mjs
 | 节点标识或测速接口 | 同名节点、切换订阅、停止队列、普通延迟与站点读数互不覆盖。 |
 | 启动、应用身份或更新器 | 重新运行下方构建脚本，检查独立配置目录和手动更新。若脚本找不到预期的代码，请检查上游差异后再调整。 |
 
-## 单独向上游提交
+## 向 Clash Verge Rev 提交改动
 
-从上游当前的 `dev` 建分支，按问题选择一项改动。以下两个提交可分别试用 `git cherry-pick -x`，应用前先看 `git show --stat`。
+从 Clash Verge Rev 当前的 `dev` 建分支，按问题选择一项改动。以下两个提交可分别试用 `git cherry-pick -x`，应用前先看 `git show --stat`。
 
 - `3deff3e6` 延迟写入首页的默认测试列表，避免首次打开时发起多余的配置更新。附回归测试。
 - `b0c92819` 清理策略组时保留内置的 `COMPATIBLE` 出口。附配置渲染测试。
 
 流量统计、站点测试、应用分流各自涉及多个提交。优先使用基于相同上游版本整理的单功能补丁。用 `git apply --check` 检查，再用 `git apply --index` 应用。用 `git diff --cached --stat` 确认没有混入 Lane 首页、发行脚本、更新策略或其他页面。每个补丁单独验证，多个补丁涉及同一导航或语言文件时要重新合并。请先核对[上游贡献要求](https://github.com/clash-verge-rev/clash-verge-rev/blob/dev/CONTRIBUTING.md)及议题状态。
+
+## Clash Verge Rev 的相关讨论
+
+- [#8582 在 Windows 上选择使用代理的应用](https://github.com/clash-verge-rev/clash-verge-rev/issues/8582)
+- [#8108 汇总连接流量](https://github.com/clash-verge-rev/clash-verge-rev/issues/8108)
+- [#8175 在本地保存流量统计](https://github.com/clash-verge-rev/clash-verge-rev/issues/8175)
+- [#9021 保存节点测速结果](https://github.com/clash-verge-rev/clash-verge-rev/issues/9021)
 
 ## 制作 Windows x64 压缩包
 
@@ -66,4 +73,4 @@ cargo build --locked --release -p clash-verge --bin clash-verge
 if ($LASTEXITCODE) { throw 'Desktop build failed' }
 ```
 
-核对 `target/release` 中的主程序、`verge-mihomo.exe` 和 `resources`。随包附上 `LANE_REVISION`、许可证、[组件来源](components.md)和使用说明。应用本体手动升级，订阅和内核保留各自的更新方式。预构建脚本会获取当前资源，重新构建时版本可能不同。发行标签使用 `lane-` 前缀，避免触发上游的 `v*.*.*` 发布流程。
+核对 `target/release` 中的主程序、`verge-mihomo.exe` 和 `resources`。随包附上 `LANE_REVISION`、许可证、[组件来源](components.md)和使用说明。应用本体手动升级，订阅和内核保留各自的更新方式。预构建脚本会获取当前资源，重新构建时版本可能不同。发行包和校验文件只上传到 Releases。更新各语言首页的下载链接时，核对标签、文件名和 SHA-256。发行标签使用 `lane-` 前缀，避免触发上游的 `v*.*.*` 发布流程。

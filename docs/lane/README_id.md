@@ -1,12 +1,10 @@
 # Clash Verge Lane
 
-[简体中文](../../.github/README.md) · [English](./README_en.md) · [繁體中文](./README_zhtw.md) · [日本語](./README_ja.md) · [한국어](./README_ko.md) · [Deutsch](./README_de.md) · [Español](./README_es.md) · [Português](./README_pt.md) · [Русский](./README_ru.md) · [Türkçe](./README_tr.md) · **Bahasa Indonesia** · [Tiếng Việt](./README_vi.md) · [Татарча](./README_tt.md) · [العربية](./README_ar.md) · [فارسی](./README_fa.md)
+[**Unduh Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0-preview.1/Clash-Verge-Lane-0.1.0-preview.1-windows-x64.zip) · [0.1.0 Preview 1](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0-preview.1) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0-preview.1/Clash-Verge-Lane-0.1.0-preview.1-windows-x64.zip.sha256)
 
-Clash Verge Lane adalah versi turunan tidak resmi [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) untuk Windows x64 yang dikembangkan komunitas dengan inti [Mihomo](https://github.com/MetaCubeX/mihomo).
+Clash Verge Lane adalah cabang tidak resmi dari [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) yang menggunakan inti [Mihomo](https://github.com/MetaCubeX/mihomo).
 
-## Unduh dan jalankan
-
-Unduh `windows-x64.zip` dari [GitHub Releases](https://github.com/red-wind/clash-verge-lane/releases) lalu ekstrak isinya. Tutup klien proksi lain sebelum menjalankan `clash-verge.exe`. Versi pratinjau ini belum ditandatangani secara digital. Pembaruan dilakukan secara manual.
+Ekstrak seluruh isi ZIP. Tutup Clash Verge melalui ikon di area notifikasi, lalu jalankan `clash-verge.exe`. Versi ini tidak ditandatangani secara digital. Unduh pembaruan secara manual.
 
 Lane menyimpan pengaturan sendiri di `%APPDATA%\io.clashverge.lane`. Port, layanan Windows, dan TUN dipakai bersama dengan klien lain.
 
@@ -28,6 +26,8 @@ Aktifkan **Proksi → Uji situs** dan simpan `x.com`. Setiap simpul menampilkan 
 
 Uji manual memakai data dan tidak mengukur lebar pita. Respons tidak menjamin layanan dapat diakses.
 
+[GPL-3.0](../../LICENSE)
+
 ---
 
-[Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) · [#8582](https://github.com/clash-verge-rev/clash-verge-rev/issues/8582) · [#8108](https://github.com/clash-verge-rev/clash-verge-rev/issues/8108) · [#8175](https://github.com/clash-verge-rev/clash-verge-rev/issues/8175) · [#9021](https://github.com/clash-verge-rev/clash-verge-rev/issues/9021) · [GPL-3.0](../../LICENSE)
+[简体中文](../../.github/README.md) · [English](./README_en.md) · [繁體中文](./README_zhtw.md) · [日本語](./README_ja.md) · [한국어](./README_ko.md) · [Deutsch](./README_de.md) · [Español](./README_es.md) · [Português](./README_pt.md) · [Русский](./README_ru.md) · [Türkçe](./README_tr.md) · **Bahasa Indonesia** · [Tiếng Việt](./README_vi.md) · [Татарча](./README_tt.md) · [العربية](./README_ar.md) · [فارسی](./README_fa.md)

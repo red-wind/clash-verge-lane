@@ -1,12 +1,10 @@
 # Clash Verge Lane
 
-[简体中文](../../.github/README.md) · [English](./README_en.md) · [繁體中文](./README_zhtw.md) · [日本語](./README_ja.md) · [한국어](./README_ko.md) · [Deutsch](./README_de.md) · [Español](./README_es.md) · [Português](./README_pt.md) · [Русский](./README_ru.md) · [Türkçe](./README_tr.md) · [Bahasa Indonesia](./README_id.md) · [Tiếng Việt](./README_vi.md) · **Татарча** · [العربية](./README_ar.md) · [فارسی](./README_fa.md)
+[**Йөкләү Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0-preview.1/Clash-Verge-Lane-0.1.0-preview.1-windows-x64.zip) · [0.1.0 Preview 1](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0-preview.1) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0-preview.1/Clash-Verge-Lane-0.1.0-preview.1-windows-x64.zip.sha256)
 
-Clash Verge Lane — [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) проектының Windows x64 өчен кулланучылар бергәлеге әзерләгән рәсми булмаган тармагы, ул [Mihomo](https://github.com/MetaCubeX/mihomo) төшендә эшли.
+Clash Verge Lane — [Mihomo](https://github.com/MetaCubeX/mihomo) төшен кулланган [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) проектының рәсми булмаган тармагы.
 
-## Йөкләү һәм эшләтеп җибәрү
-
-[GitHub Releases](https://github.com/red-wind/clash-verge-lane/releases) битеннән `windows-x64.zip` файлын йөкләп, архивтан чыгарыгыз. Башка Clash клиентларын тулысынча ябыгыз, аннары `clash-verge.exe` файлын эшләтеп җибәрегез. Сынау версиясенең санлы имзасы юк. Яңартуларны кулдан йөкләргә кирәк.
+ZIP архивын тулысынча ачыгыз. Хәбәрләр өлкәсендәге меню аша Clash Verge эшен тәмамлагыз һәм `clash-verge.exe` файлын эшләтеп җибәрегез. Бу версиянең санлы имзасы юк. Яңартуларны кулдан урнаштырыгыз.
 
 Lane көйләүләре аерым `%APPDATA%\io.clashverge.lane` папкасында саклана. Портлар, система хезмәте һәм TUN интерфейсы башка клиентлар белән уртак.
 
@@ -26,6 +24,8 @@ Lane көйләүләре аерым `%APPDATA%\io.clashverge.lane` папкас
 
 «Сайт җавабын тикшерү» бүлегендә `x.com` адресын сайлагыз. Прокси битендәге саннар «гадәти тоткарлык | төен аша сайттан җавап алу вакыты» тәртибендә күрсәтелә. Башка биткә күчкәч тә нәтиҗәләр саклана. Кулдан тикшерү бераз трафик сарыф итә. Тикшерү каналның үткәрү сәләтен үлчәми, җавап алу хезмәттән файдаланып булуын расламый.
 
+[GPL-3.0](../../LICENSE)
+
 ---
 
-[Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) · [#8582](https://github.com/clash-verge-rev/clash-verge-rev/issues/8582) · [#8108](https://github.com/clash-verge-rev/clash-verge-rev/issues/8108) · [#8175](https://github.com/clash-verge-rev/clash-verge-rev/issues/8175) · [#9021](https://github.com/clash-verge-rev/clash-verge-rev/issues/9021) · [GPL-3.0](../../LICENSE)
+[简体中文](../../.github/README.md) · [English](./README_en.md) · [繁體中文](./README_zhtw.md) · [日本語](./README_ja.md) · [한국어](./README_ko.md) · [Deutsch](./README_de.md) · [Español](./README_es.md) · [Português](./README_pt.md) · [Русский](./README_ru.md) · [Türkçe](./README_tr.md) · [Bahasa Indonesia](./README_id.md) · [Tiếng Việt](./README_vi.md) · **Татарча** · [العربية](./README_ar.md) · [فارسی](./README_fa.md)

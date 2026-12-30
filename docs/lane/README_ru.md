@@ -1,12 +1,10 @@
 # Clash Verge Lane
 
-[简体中文](../../.github/README.md) · [English](./README_en.md) · [繁體中文](./README_zhtw.md) · [日本語](./README_ja.md) · [한국어](./README_ko.md) · [Deutsch](./README_de.md) · [Español](./README_es.md) · [Português](./README_pt.md) · **Русский** · [Türkçe](./README_tr.md) · [Bahasa Indonesia](./README_id.md) · [Tiếng Việt](./README_vi.md) · [Татарча](./README_tt.md) · [العربية](./README_ar.md) · [فارسی](./README_fa.md)
+[**Скачать Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0-preview.1/Clash-Verge-Lane-0.1.0-preview.1-windows-x64.zip) · [0.1.0 Preview 1](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0-preview.1) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0-preview.1/Clash-Verge-Lane-0.1.0-preview.1-windows-x64.zip.sha256)
 
-Clash Verge Lane — неофициальная ветка [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) для Windows x64, которую сообщество развивает на базе ядра [Mihomo](https://github.com/MetaCubeX/mihomo).
+Clash Verge Lane — неофициальная версия [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) на ядре [Mihomo](https://github.com/MetaCubeX/mihomo).
 
-## Скачивание и запуск
-
-В разделе [GitHub Releases](https://github.com/red-wind/clash-verge-lane/releases) скачайте архив, имя которого заканчивается на `windows-x64.zip`, и распакуйте его. Завершите работу других прокси-клиентов, затем запустите `clash-verge.exe`. У предварительной версии нет цифровой подписи. Обновления устанавливаются вручную.
+Распакуйте ZIP-архив целиком. Закройте Clash Verge через меню в области уведомлений и запустите `clash-verge.exe`. У этой версии нет цифровой подписи. Обновления устанавливаются вручную.
 
 Lane хранит настройки отдельно в `%APPDATA%\io.clashverge.lane`. Порты, служба и интерфейс TUN общие с другими клиентами.
 
@@ -24,6 +22,8 @@ Lane хранит настройки отдельно в `%APPDATA%\io.clashverg
 
 Откройте **Тест → Отклик сайтов** и нажмите **Выбрать** на карточке `x.com`. В разделе **Прокси** вы увидите `обычная задержка | отклик через узел`. Нажмите на правое значение, чтобы запустить проверку. Она расходует трафик, не измеряет пропускную способность и не подтверждает доступ к сервису. При переходе между страницами результаты сохраняются.
 
+[GPL-3.0](../../LICENSE)
+
 ---
 
-[Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) · [#8582](https://github.com/clash-verge-rev/clash-verge-rev/issues/8582) · [#8108](https://github.com/clash-verge-rev/clash-verge-rev/issues/8108) · [#8175](https://github.com/clash-verge-rev/clash-verge-rev/issues/8175) · [#9021](https://github.com/clash-verge-rev/clash-verge-rev/issues/9021) · [GPL-3.0](../../LICENSE)
+[简体中文](../../.github/README.md) · [English](./README_en.md) · [繁體中文](./README_zhtw.md) · [日本語](./README_ja.md) · [한국어](./README_ko.md) · [Deutsch](./README_de.md) · [Español](./README_es.md) · [Português](./README_pt.md) · **Русский** · [Türkçe](./README_tr.md) · [Bahasa Indonesia](./README_id.md) · [Tiếng Việt](./README_vi.md) · [Татарча](./README_tt.md) · [العربية](./README_ar.md) · [فارسی](./README_fa.md)

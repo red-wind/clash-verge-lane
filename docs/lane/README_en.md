@@ -1,33 +1,39 @@
 # Clash Verge Lane
 
-[简体中文](../../.github/README.md) · **English** · [繁體中文](./README_zhtw.md) · [日本語](./README_ja.md) · [한국어](./README_ko.md) · [Deutsch](./README_de.md) · [Español](./README_es.md) · [Português](./README_pt.md) · [Русский](./README_ru.md) · [Türkçe](./README_tr.md) · [Bahasa Indonesia](./README_id.md) · [Tiếng Việt](./README_vi.md) · [Татарча](./README_tt.md) · [العربية](./README_ar.md) · [فارسی](./README_fa.md)
+[**Download Windows x64 (ZIP)**](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0-preview.1/Clash-Verge-Lane-0.1.0-preview.1-windows-x64.zip) · [0.1.0 Preview 1](https://github.com/red-wind/clash-verge-lane/releases/tag/lane-0.1.0-preview.1) · [SHA-256](https://github.com/red-wind/clash-verge-lane/releases/download/lane-0.1.0-preview.1/Clash-Verge-Lane-0.1.0-preview.1-windows-x64.zip.sha256) · [简体中文](../../.github/README.md)
 
-Clash Verge Lane is an unofficial Windows x64 fork of [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) using [Mihomo](https://github.com/MetaCubeX/mihomo). Pick which apps may use a proxy, check where their traffic went and compare how quickly nodes reach a site.
+Clash Verge Lane is an unofficial fork of [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev). It uses [Mihomo](https://github.com/MetaCubeX/mihomo) to route traffic by app, track proxy usage and time requests to a site you choose.
 
-## Run Lane
+Extract the whole ZIP. Quit any running Clash Verge client from the system tray, then start `clash-verge.exe` and import your profile. The Windows build is unsigned.
 
-Download the archive ending in `windows-x64.zip` from [GitHub Releases](https://github.com/red-wind/clash-verge-lane/releases). Extract it with the `resources` folder intact. Exit any other Clash Verge client from the tray, then run `clash-verge.exe`.
+## App routing
 
-This preview is unsigned. For manual updates, exit Lane and extract the next version into a new folder. Lane keeps its settings in `%APPDATA%\io.clashverge.lane`. Clients share the system service, ports and TUN.
+To use your profile for Chrome and ChatGPT and connect everything else directly, switch to **Rule** mode. Open **App Routing → Proxy only selected apps**, select `chrome.exe` and `ChatGPT.exe`, and keep **Follow existing rules**. Save, apply and reconnect.
 
-## Route apps
+For example, if your profile routes `192.168.0.0/16` directly, Chrome will still connect directly to your router at `192.168.1.1`. For `chatgpt.com`, Chrome follows the matching rule in the same profile. Check the rule and chain in **Connections**.
 
-Choose **Rule** mode. In **App Routing**, select **Proxy only selected apps**. Add a running process or an executable, keep **Follow existing rules**, save and reconnect. Check the rule and chain in **Connections**.
+Apps that already use the local proxy port can work without TUN. Enable TUN to capture traffic from other apps. With **Proxy only selected apps**, unselected apps and unidentified processes go direct. Mihomo’s own requests follow the profile.
 
-If the profile sends `192.168.0.0/16` directly, Chrome still connects directly to `192.168.1.15` when selected. A group override applies only to ordinary rules with a known proxy-only destination. Mixed groups, dynamic groups, existing process rules and complex conditions retain their policies. If a saved group disappears, the affected app's new connections are rejected until you change its policy.
+Lane saves your choices per profile. A group override only applies to simple rules with a known proxy-only destination. Mixed groups, dynamic groups, existing process rules and complex conditions keep their original policies. If a profile update removes your chosen group, Lane rejects new connections from that app until you pick another group or restore **Follow existing rules**.
 
-Other apps and unknown processes connect directly. Core traffic follows the original rules. Use TUN for apps that would otherwise bypass Mihomo. Apps using its local proxy port can work without TUN.
+## Traffic
 
-## Check usage
+Open **Traffic** and sort the proxied traffic by total bytes. Expand an app to see sample rules and the nodes it used. You can add the app to **App Routing** from the same row.
 
-**Traffic** starts counting when the main window opens. Sort usage by app and exit, or view live rates by domain. Recreating the window resets the session. Local history is optional. Brief connections can be missed between samples.
+The session starts when the main window opens. Recreating the window resets the counters. Turn on local history if you want to keep totals between sessions. Sampling can miss short connections. The live speed view uses existing connections and sends no test requests.
 
-## Compare sites
+## Site response time
 
-In **Site Response Test**, check the selected group and node, then set `x.com` as the target. In **Proxies**, `186 | 320 ms` shows the regular latency and the response time for that site through the node. Completed site readings survive page changes in the same window.
+In **Site Response Test**, set `x.com` as the target. In **Proxies**, click the site reading on a node to test it, or the globe to test the group.
 
-Manual tests use data and can affect automatic node selection. A response does not establish service access or measure bandwidth. The optional HTTP check follows local rules and may connect directly.
+In `74 | 228 ms`, 74 ms is the usual latency and 228 ms is the time the node took to get a response from `x.com`. Both pages share the site result. Tests use data and may affect automatic node selection. A response alone tells you little about bandwidth or whether you can sign in.
+
+## Updates
+
+Quit Lane and extract the new release into a fresh folder, including `resources`. Lane reads your existing settings from `%APPDATA%\io.clashverge.lane`. Lane and Clash Verge Rev have separate settings but share the system service, ports and TUN. Run one client at a time.
+
+[App routing](./routing.png) · [Traffic](./traffic.png) · [Site tests](./sites.png) · [GPL-3.0](../../LICENSE)
 
 ---
 
-[Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) · [#8582](https://github.com/clash-verge-rev/clash-verge-rev/issues/8582) · [#8108](https://github.com/clash-verge-rev/clash-verge-rev/issues/8108) · [#8175](https://github.com/clash-verge-rev/clash-verge-rev/issues/8175) · [#9021](https://github.com/clash-verge-rev/clash-verge-rev/issues/9021) · [GPL-3.0](../../LICENSE)
+[简体中文](../../.github/README.md) · **English** · [繁體中文](./README_zhtw.md) · [日本語](./README_ja.md) · [한국어](./README_ko.md) · [Deutsch](./README_de.md) · [Español](./README_es.md) · [Português](./README_pt.md) · [Русский](./README_ru.md) · [Türkçe](./README_tr.md) · [Bahasa Indonesia](./README_id.md) · [Tiếng Việt](./README_vi.md) · [Татарча](./README_tt.md) · [العربية](./README_ar.md) · [فارسی](./README_fa.md)
